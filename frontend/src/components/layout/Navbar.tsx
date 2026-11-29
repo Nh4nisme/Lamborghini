@@ -1,16 +1,21 @@
-import { Link, useLocation } from 'react-router-dom'
-import { Search, Globe, Menu, X, ChevronDown } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Search, Globe, Menu, X, ChevronDown, User, LogOut } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { useDongXe } from '../../features/model/hooks'
+import { useAuth } from '../../contexts/AuthContext'
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [modelsDropdownOpen, setModelsDropdownOpen] = useState(false)
   const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false)
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false)
   const modelsDropdownRef = useRef<HTMLDivElement>(null)
   const aboutDropdownRef = useRef<HTMLDivElement>(null)
+  const userDropdownRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
+  const navigate = useNavigate()
   const { data: dongXeList } = useDongXe()
+  const { user, isAuthenticated, logout } = useAuth()
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -20,11 +25,28 @@ export function Navbar() {
       if (aboutDropdownRef.current && !aboutDropdownRef.current.contains(event.target as Node)) {
         setAboutDropdownOpen(false)
       }
+      if (userDropdownRef.current && !userDropdownRef.current.contains(event.target as Node)) {
+        setUserDropdownOpen(false)
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  const handleUserIconClick = () => {
+    if (isAuthenticated) {
+      navigate('/my-space')
+    } else {
+      navigate('/login')
+    }
+  }
+
+  const handleLogout = async () => {
+    await logout()
+    setUserDropdownOpen(false)
+    navigate('/')
+  }
 
   return (
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#1a1a1a]/95 backdrop-blur-md border-b border-[#2a2a2a]">
@@ -140,14 +162,6 @@ export function Navbar() {
                         Contact
                       </Link>
                       {/* My Space - Desktop */}
-                      <div className="border-t border-lambo-primary/20 my-2"></div>
-                      <Link
-                          to="/my-space"
-                          onClick={() => setAboutDropdownOpen(false)}
-                          className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors uppercase tracking-wide"
-                      >
-                        My Space
-                      </Link>
                     </div>
                   </div>
               )}
@@ -170,6 +184,52 @@ export function Navbar() {
             <button className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Language">
               <Globe className="w-5 h-5" />
             </button>
+
+            {/* User Icon - Login/Profile */}
+            {isAuthenticated ? (
+              <div className="relative" ref={userDropdownRef}>
+                <button
+                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors"
+                  aria-label="User menu"
+                >
+                  <User className="w-5 h-5" />
+                </button>
+
+                {userDropdownOpen && (
+                  <div className="absolute top-full right-0 mt-2 w-56 bg-[#0a0a0a] border border-[#2a2a2a] shadow-2xl animate-fadeIn rounded-md">
+                    <div className="p-2">
+                      <div className="px-4 py-3 border-b border-white/10">
+                        <p className="text-sm font-semibold text-white">{user?.hoTen}</p>
+                        <p className="text-xs text-white/60">{user?.email}</p>
+                      </div>
+                      <Link
+                        to="/my-space"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors"
+                      >
+                        My Space
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors flex items-center gap-2"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Đăng xuất
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                onClick={handleUserIconClick}
+                className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors"
+                aria-label="Login"
+              >
+                <User className="w-5 h-5" />
+              </button>
+            )}
             
             {/* Hamburger Menu Container - Mobile Only */}
             <div className="relative lg:hidden">
@@ -293,15 +353,6 @@ export function Navbar() {
                           onClick={() => setMobileMenuOpen(false)}
                       >
                         News
-                      </Link>
-
-                      {/* My Space - Mobile */}
-                      <Link
-                          to="/my-space"
-                          className="hover:text-lambo-primary transition-colors py-2 border-t border-lambo-primary/20 mt-2 pt-4"
-                          onClick={() => setMobileMenuOpen(false)}
-                      >
-                        My Space
                       </Link>
                     </nav>
                   </div>
