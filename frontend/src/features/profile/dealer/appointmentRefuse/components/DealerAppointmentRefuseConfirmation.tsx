@@ -16,7 +16,7 @@ export function DealerAppointmentRefuseConfirmation({ detail, lyDoTuChoi }: Deal
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [success, setSuccess] = useState(false)
-    const goBackToDetail = () => navigate(`/profile/dealer/appointment/${detail.maLichHen}`)
+    const goBackToDetail = () => navigate(`/my-space/dealer/appointment/${detail.maLichHen}`)
 
     const handleReject = async () => {
         if (!lyDoTuChoi.trim()) {
@@ -30,7 +30,7 @@ export function DealerAppointmentRefuseConfirmation({ detail, lyDoTuChoi }: Deal
         try {
             await dealerDetailApi.rejectAppointment(detail.maLichHen, lyDoTuChoi)
             setSuccess(true)
-            setTimeout(() => navigate('/profile/dealer/appointment'), 1500)
+            setTimeout(() => navigate('/my-space/dealer/appointment'), 1500)
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Không thể từ chối lịch hẹn. Vui lòng thử lại.')
         } finally {
