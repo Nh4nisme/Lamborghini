@@ -139,6 +139,15 @@ export function Navbar() {
                       >
                         Contact
                       </Link>
+                      {/* My Space - Desktop */}
+                      <div className="border-t border-lambo-primary/20 my-2"></div>
+                      <Link
+                          to="/my-space"
+                          onClick={() => setAboutDropdownOpen(false)}
+                          className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors uppercase tracking-wide"
+                      >
+                        My Space
+                      </Link>
                     </div>
                   </div>
               )}
@@ -162,8 +171,8 @@ export function Navbar() {
               <Globe className="w-5 h-5" />
             </button>
             
-            {/* Hamburger Menu Container */}
-            <div className="relative">
+            {/* Hamburger Menu Container - Mobile Only */}
+            <div className="relative lg:hidden">
               <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors"
@@ -174,18 +183,18 @@ export function Navbar() {
 
               {/* Hamburger Menu Dropdown */}
               {mobileMenuOpen && (
-                  <div className="absolute top-full right-0 mt-2 lg:w-64 w-screen lg:max-w-xs bg-[#0d0d0d] border border-[#2a2a2a] animate-fadeInDown shadow-2xl lg:rounded-md z-50">
+                  <div className="absolute top-full right-0 mt-2 w-screen bg-[#0d0d0d] border border-[#2a2a2a] animate-fadeInDown shadow-2xl z-50">
                     <nav className="px-6 py-6 flex flex-col gap-4 text-sm uppercase tracking-wider font-semibold text-white/80">
                       {/* Mobile Only - Navigation Items */}
                       <Link
                           to="/"
-                          className="lg:hidden hover:text-lambo-primary transition-colors py-2"
+                          className="hover:text-lambo-primary transition-colors py-2"
                           onClick={() => setMobileMenuOpen(false)}
                       >
                         Trang chủ
                       </Link>
 
-                      <div className="lg:hidden">
+                      <div>
                         <button
                             onClick={() => setModelsDropdownOpen(!modelsDropdownOpen)}
                             className="text-left hover:text-lambo-primary py-2 flex items-center justify-between w-full"
@@ -217,13 +226,13 @@ export function Navbar() {
 
                       <Link
                           to="/showroom"
-                          className="lg:hidden hover:text-lambo-primary transition-colors py-2"
+                          className="hover:text-lambo-primary transition-colors py-2"
                           onClick={() => setMobileMenuOpen(false)}
                       >
                         Dealership
                       </Link>
 
-                      <div className="lg:hidden">
+                      <div>
                         <button
                             onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
                             className="text-left hover:text-lambo-primary py-2 flex items-center justify-between w-full"
@@ -280,16 +289,16 @@ export function Navbar() {
 
                       <Link
                           to="/news"
-                          className="lg:hidden hover:text-lambo-primary transition-colors py-2"
+                          className="hover:text-lambo-primary transition-colors py-2"
                           onClick={() => setMobileMenuOpen(false)}
                       >
                         News
                       </Link>
 
-                      {/* My Space - Visible on both Desktop and Mobile */}
+                      {/* My Space - Mobile */}
                       <Link
                           to="/my-space"
-                          className="hover:text-lambo-primary transition-colors py-2 lg:border-t-0 border-t border-lambo-primary/20 lg:mt-0 mt-2 lg:pt-0 pt-4"
+                          className="hover:text-lambo-primary transition-colors py-2 border-t border-lambo-primary/20 mt-2 pt-4"
                           onClick={() => setMobileMenuOpen(false)}
                       >
                         My Space
