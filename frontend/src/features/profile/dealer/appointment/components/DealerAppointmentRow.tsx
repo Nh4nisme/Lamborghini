@@ -1,6 +1,9 @@
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../../../../components/ui/Button'
 import { AppointmentStatusBadge } from '../../../user/appointment/components/AppointmentStatusBadge'
+import { dealerDetailApi } from '../../appointmentDetail/api'
 import { formatDealerSchedule, type DealerAppointmentDTO } from '../types'
 
 interface DealerAppointmentRowProps {
@@ -10,7 +13,19 @@ interface DealerAppointmentRowProps {
 
 export function DealerAppointmentRow({ appointment, striped }: DealerAppointmentRowProps) {
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
+    const [isConfirming, setIsConfirming] = useState(false)
     const isPending = appointment.trangThai === 'CHO_XAC_NHAN'
+
+    const handleConfirm = async () => {
+        setIsConfirming(true)
+        try {
+            await dealerDetailApi.confirmAppointment(appointment.maLichHen)
+            await queryClient.invalidateQueries({ queryKey: ['dealer-appointments'] })
+        } finally {
+            setIsConfirming(false)
+        }
+    }
 
     return (
         <article
@@ -35,23 +50,29 @@ export function DealerAppointmentRow({ appointment, striped }: DealerAppointment
                 <Button
                     variant="light"
                     className="h-10 px-4 text-[11px]"
-                    onClick={() => navigate(`/profile/dealer/appointment/${appointment.maLichHen}`)}
+                    onClick={() => navigate(`/my-space/dealer/appointment/${appointment.maLichHen}`)}
                 >
                     Chi tiết
                 </Button>
                 {isPending ? (
-                    <Button variant="primary" className="h-10 px-4 text-[11px]">
-                        Xác nhận
+                    <Button
+                        variant="primary"
+                        className="h-10 px-4 text-[11px]"
+                        onClick={handleConfirm}
+                        disabled={isConfirming}
+                    >
+                        {isConfirming ? 'Đang duyệt...' : 'Xác nhận'}
                     </Button>
                 ) : (
-                    <Button variant="light" className="h-10 px-4 text-[11px]">
+                    <Button variant="light" className="h-10 px-4 text-[11px]" disabled>
                         Đã duyệt
                     </Button>
                 )}
                 <Button
                     variant="light"
                     className="h-10 px-4 text-[11px]"
-                    onClick={() => navigate(`/profile/dealer/appointment/${appointment.maLichHen}/refuse`)}
+                    onClick={() => navigate(`/my-space/dealer/appointment/${appointment.maLichHen}/refuse`)}
+                    disabled={!isPending}
                 >
                     Từ chối
                 </Button>

@@ -11,6 +11,8 @@ interface ExportSettingsPanelProps {
     onIncludeOptionsChange: (checked: boolean) => void
     shareLink: string
     onCopyLink: () => void
+    copied?: boolean
+    onDownload?: () => void
 }
 
 export function ExportSettingsPanel({
@@ -20,6 +22,8 @@ export function ExportSettingsPanel({
     onIncludeOptionsChange,
     shareLink,
     onCopyLink,
+    copied = false,
+    onDownload,
 }: ExportSettingsPanelProps) {
     return (
         <aside data-node-id="226:5832" className="border border-lambo-pressed bg-lambo-tertiary p-6">
@@ -63,6 +67,7 @@ export function ExportSettingsPanel({
                 className="mt-12 h-10! w-full justify-center"
                 icon={<Download className="h-4 w-4" />}
                 iconPosition="left"
+                onClick={onDownload}
                 data-node-id="226:5836"
             >
                 Tải bản cấu hình
@@ -84,7 +89,7 @@ export function ExportSettingsPanel({
                 onClick={onCopyLink}
                 data-node-id="226:5839"
             >
-                Sao chép liên kết
+                {copied ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}
             </Button>
 
             <p className="mt-7 text-xs text-lambo-hover" data-node-id="226:5840">

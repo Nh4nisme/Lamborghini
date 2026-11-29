@@ -11,6 +11,20 @@ export default function DealerAppointmentRefusePage() {
     const { id = '' } = useParams()
     const { data, isLoading, isError } = useDealerAppointmentDetail(id)
     const [lyDoTuChoi, setLyDoTuChoi] = useState('')
+    const [proposedDate, setProposedDate] = useState('')
+    const [proposedStartTime, setProposedStartTime] = useState('')
+    const [proposedEndTime, setProposedEndTime] = useState('')
+
+    const formattedProposal = proposedDate
+        ? `${proposedDate.split('-').reverse().join('/')}${
+              proposedStartTime
+                  ? ` · ${proposedStartTime}${proposedEndTime ? ` – ${proposedEndTime}` : ''}`
+                  : ''
+          }`
+        : ''
+    const combinedReason = formattedProposal
+        ? `${lyDoTuChoi.trim()} (Đề xuất thời gian khác: ${formattedProposal})`
+        : lyDoTuChoi
 
     return (
         <div data-node-id="2024:5445" className="min-h-screen bg-lambo-bold-black pb-20 text-[#e5e5e5]">
@@ -36,8 +50,17 @@ export default function DealerAppointmentRefusePage() {
                 {!isLoading && !isError && data && (
                     <>
                         <DealerAppointmentRefuseHeader detail={data} />
-                        <DealerAppointmentRefuseForm value={lyDoTuChoi} onChange={setLyDoTuChoi} />
-                        <DealerAppointmentRefuseConfirmation detail={data} lyDoTuChoi={lyDoTuChoi} />
+                        <DealerAppointmentRefuseForm
+                            value={lyDoTuChoi}
+                            onChange={setLyDoTuChoi}
+                            proposedDate={proposedDate}
+                            onProposedDateChange={setProposedDate}
+                            proposedStartTime={proposedStartTime}
+                            onProposedStartTimeChange={setProposedStartTime}
+                            proposedEndTime={proposedEndTime}
+                            onProposedEndTimeChange={setProposedEndTime}
+                        />
+                        <DealerAppointmentRefuseConfirmation detail={data} lyDoTuChoi={combinedReason} />
                     </>
                 )}
             </div>
