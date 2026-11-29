@@ -12,6 +12,7 @@ import AboutBrandPage from "./pages/AboutBrandPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import NewsPage from "./pages/NewsPage.tsx";
+import MySpaceLayout from "./pages/MySpaceLayout.tsx";
 import {
     AppointmentPage,
     ProfilePage,
@@ -27,6 +28,7 @@ import {
 function App() {
     const location = useLocation()
     const isConfigurator = location.pathname.startsWith('/configurator')
+    const isMySpace = location.pathname.startsWith('/my-space')
 
     if (isConfigurator) {
         return (
@@ -35,6 +37,30 @@ function App() {
                 <Route path="/configurator/:maXe" element={<ConfiguratorIntroPage />} />
                 <Route path="/configurator" element={<Navigate to="/configurator/1" replace />} />
             </Routes>
+        )
+    }
+
+    if (isMySpace) {
+        return (
+            <>
+                <Navbar />
+                <Routes>
+                    <Route path="/my-space" element={<MySpaceLayout />}>
+                        {/* Customer routes */}
+                        <Route path="appointments" element={<AppointmentPage />} />
+                        <Route path="saved-configurations" element={<SavedConfigurationsPage />} />
+                        <Route path="configuration-export" element={<ConfigurationExportPage />} />
+                        <Route path="information" element={<ProfilePage />} />
+                        
+                        {/* Dealer routes */}
+                        <Route path="dealer/appointment" element={<DealerAppointmentsPage />} />
+                        <Route path="dealer/appointment/:id" element={<DealerAppointmentDetailPage />} />
+                        <Route path="dealer/appointment/:id/refuse" element={<DealerAppointmentRefusePage />} />
+                        <Route path="dealer/my-customer" element={<MyCustomerPage />} />
+                        <Route path="dealer/information" element={<DealerInformationPage />} />
+                    </Route>
+                </Routes>
+            </>
         )
     }
 
@@ -55,15 +81,6 @@ function App() {
                     <Route path="/news" element={<NewsPage />} />
                     <Route path="/news/:slug" element={<NewsPage />} />
                     <Route path="/newsroom" element={<NewsPage />} />
-                    <Route path="/profile/user/appointments" element={<AppointmentPage />} />
-                    <Route path="/profile/user/information" element={<ProfilePage />} />
-                    <Route path="/profile/user/saved-configurations" element={<SavedConfigurationsPage />} />
-                    <Route path="/profile/user/configuration-export" element={<ConfigurationExportPage />} />
-                    <Route path="/profile/dealer/appointment" element={<DealerAppointmentsPage />} />
-                    <Route path="/profile/dealer/appointment/:id" element={<DealerAppointmentDetailPage />} />
-                    <Route path="/profile/dealer/appointment/:id/refuse" element={<DealerAppointmentRefusePage />} />
-                    <Route path="/profile/dealer/my-customer" element={<MyCustomerPage />} />
-                    <Route path="/profile/dealer/information" element={<DealerInformationPage />} />
                 </Routes>
             </main>
             <Footer />
