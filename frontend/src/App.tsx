@@ -24,11 +24,22 @@ import {
     DealerInformationPage,
     DealerAppointmentRefusePage,
 } from './pages/profile'
+import LoginPage from "./pages/LoginPage.tsx";
+import RegisterPage from "./pages/RegisterPage.tsx";
 
 function App() {
     const location = useLocation()
     const isConfigurator = location.pathname.startsWith('/configurator')
     const isMySpace = location.pathname.startsWith('/my-space')
+
+    if (location.pathname === '/login' || location.pathname === '/register') {
+        return (
+            <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+            </Routes>
+        )
+    }
 
     if (isConfigurator) {
         return (
