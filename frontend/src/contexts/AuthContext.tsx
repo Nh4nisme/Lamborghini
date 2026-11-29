@@ -1,0 +1,170 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+
+interface User {
+  maTK: number
+  hoTen: string
+  email: string
+  vaiTro: 'CUSTOMER' | 'DEALER' | 'ADMIN'
+}
+
+interface AuthContextType {
+  user: User | null
+  token: string | null
+  isAuthenticated: boolean
+  login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: (idToken: string) => Promise<void>
+  logout: () => Promise<void>
+  register: (data: RegisterData) => Promise<void>
+  isLoading: boolean
+}
+
+interface RegisterData {
+  ho: string
+  ten: string
+  email: string
+  sdt: string
+  quocGia: string
+  matKhau: string
+  xacNhanMatKhau: string
+  emailVerificationToken: string
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  // Load user from localStorage on mount
+  useEffect(() => {
+    const storedToken = localStorage.getItem('accessToken')
+    const storedUser = localStorage.getItem('user')
+    
+    if (storedToken && storedUser) {
+      setToken(storedToken)
+      setUser(JSON.parse(storedUser))
+    }
+    setIsLoading(false)
+  }, [])
+
+  const login = async (email: string, matKhau: string) => {
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, matKhau })
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.message || 'Đăng nhập thất bại')
+      }
+
+      const data = await response.json()
+      
+      // Save to state and localStorage
+      setToken(data.accessToken)
+      setUser(data.nguoiDung)
+      localStorage.setItem('accessToken', data.accessToken)
+      localStorage.setItem('user', JSON.stringify(data.nguoiDung))
+      
+    } catch (error) {
+      console.error('Login error:', error)
+      throw error
+    }
+  }
+
+  const loginWithGoogle = async (idToken: string) => {
+    try {
+      const response = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken })
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.message || 'Đăng nhập Google thất bại')
+      }
+
+      const data = await response.json()
+      
+      setToken(data.accessToken)
+      setUser(data.nguoiDung)
+      localStorage.setItem('accessToken', data.accessToken)
+      localStorage.setItem('user', JSON.stringify(data.nguoiDung))
+      
+    } catch (error) {
+      console.error('Google login error:', error)
+      throw error
+    }
+  }
+
+  const logout = async () => {
+    try {
+      if (token) {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        })
+      }
+    } catch (error) {
+      console.error('Logout error:', error)
+    } finally {
+      // Clear state and localStorage regardless of API call result
+      setUser(null)
+      setToken(null)
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('user')
+    }
+  }
+
+  const register = async (data: RegisterData) => {
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.message || 'Đăng ký thất bại')
+      }
+
+      return await response.json()
+      
+    } catch (error) {
+      console.error('Register error:', error)
+      throw error
+    }
+  }
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isAuthenticated: !!user,
+        login,
+        loginWithGoogle,
+        logout,
+        register,
+        isLoading
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider')
+  }
+  return context
+}

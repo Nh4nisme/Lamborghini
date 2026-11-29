@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useLocation, Link } from 'react-router-dom'
 import { Menu, X, LayoutGrid, Car, Key, FileText, Settings, LogOut, Users, CalendarDays } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
 import MySpaceWelcome from './MySpaceWelcome'
 
 type UserRole = 'customer' | 'dealer' | 'admin'
@@ -9,12 +10,6 @@ interface MenuItem {
   icon: React.ComponentType<{ className?: string }>
   label: string
   path: string
-}
-
-// Mock data - sau này sẽ lấy từ auth context
-const mockUser = {
-  role: 'customer' as UserRole,
-  name: 'Nguyễn Minh Anh'
 }
 
 const roleConfigs: Record<UserRole, {
@@ -60,10 +55,22 @@ const roleConfigs: Record<UserRole, {
 export default function MySpaceLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const location = useLocation()
-  const config = roleConfigs[mockUser.role]
+  const { user, logout } = useAuth()
+  
+  // Map backend role to frontend role format
+  const userRole: UserRole = user?.vaiTro === 'CUSTOMER' ? 'customer' 
+    : user?.vaiTro === 'DEALER' ? 'dealer' 
+    : 'admin'
+  
+  const config = roleConfigs[userRole]
   
   // Check if we're at the root /my-space path
   const isRootPath = location.pathname === '/my-space'
+
+  const handleLogout = async () => {
+    await logout()
+    window.location.href = '/'
+  }
 
   return (
     <div className="flex min-h-screen pt-16 bg-lambo-bold-black">
@@ -91,7 +98,7 @@ export default function MySpaceLayout() {
               {config.title}
             </h2>
             <p className="text-white/60 text-xs font-barlow-body">
-              {mockUser.name} · {mockUser.role === 'customer' ? 'Customer' : mockUser.role === 'dealer' ? 'Dealer' : 'Administrator'}
+              {user?.hoTen} · {user?.vaiTro === 'CUSTOMER' ? 'Customer' : user?.vaiTro === 'DEALER' ? 'Dealer' : 'Administrator'}
             </p>
           </div>
 
@@ -151,9 +158,7 @@ export default function MySpaceLayout() {
           {/* Footer - Logout */}
           <div className="px-4 py-4 border-t border-white/10">
             <button
-              onClick={() => {
-                console.log('Logout clicked')
-              }}
+              onClick={handleLogout}
               className="w-full flex items-center gap-3 px-4 py-3 text-white/70 hover:text-lambo-primary hover:bg-white/5 rounded-sm transition-all duration-200"
             >
               <LogOut className="w-5 h-5" />

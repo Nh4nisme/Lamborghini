@@ -1,7 +1,16 @@
+import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AuthHeading, AuthLayout } from '../components/auth/AuthLayout'
 import { Checkbox, EmailField, PasswordField, PrimaryButton } from '../components/auth/Fields'
+import { useAuth } from '../contexts/AuthContext'
+
+// Declare google globally
+declare global {
+  interface Window {
+    google: any
+  }
+}
 
 function GoogleIcon() {
   return (
@@ -15,14 +24,90 @@ function GoogleIcon() {
 }
 
 export default function LoginPage() {
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  const { login, loginWithGoogle } = useAuth()
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    // Initialize Google Sign-In
+    const initializeGoogle = () => {
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({
+          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID || 'YOUR_GOOGLE_CLIENT_ID',
+          callback: handleGoogleCallback,
+          auto_select: false,
+          cancel_on_tap_outside: true
+        })
+      }
+    }
+
+    // Delay to ensure Google SDK is loaded
+    if (window.google) {
+      initializeGoogle()
+    } else {
+      const checkGoogle = setInterval(() => {
+        if (window.google) {
+          initializeGoogle()
+          clearInterval(checkGoogle)
+        }
+      }, 100)
+      
+      return () => clearInterval(checkGoogle)
+    }
+  }, [])
+
+  async function handleGoogleCallback(response: any) {
+    setError('')
+    setIsLoading(true)
+
+    try {
+      await loginWithGoogle(response.credential)
+      navigate('/my-space')
+    } catch (err: any) {
+      setError(err.message || 'Đăng nhập Google thất bại')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  function handleGoogleLogin() {
+    if (window.google) {
+      window.google.accounts.id.prompt()
+    } else {
+      setError('Google Sign-In chưa sẵn sàng. Vui lòng thử lại.')
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    // TODO: kết nối API đăng nhập
+    setError('')
+    setIsLoading(true)
+
+    const data = new FormData(e.currentTarget)
+    const email = String(data.get('email') ?? '')
+    const matKhau = String(data.get('password') ?? '')
+
+    try {
+      await login(email, matKhau)
+      navigate('/my-space')
+    } catch (err: any) {
+      setError(err.message || 'Đăng nhập thất bại')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
     <AuthLayout headline={['WELCOME', 'TO YOUR WORLD.']} overline="LAMBORGHINI / EXCLUSIVE ACCESS">
       <AuthHeading overline="PRIVATE AREA / SIGN IN" title="Chào mừng trở lại" subtitle="Đăng nhập để tiếp tục hành trình Lamborghini." />
+      
+      {error && (
+        <div className="mt-6 p-4 bg-red-500/10 border border-red-500/30 rounded text-red-400 text-sm">
+          {error}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="mt-20 flex flex-col gap-6">
         <EmailField label="Email" name="email" placeholder="Nhập địa chỉ email" required autoComplete="email" />
         <PasswordField label="Mật khẩu" name="password" placeholder="Nhập mật khẩu" required autoComplete="current-password" />
@@ -32,7 +117,9 @@ export default function LoginPage() {
             Quên mật khẩu?
           </a>
         </div>
-        <PrimaryButton type="submit" className="mt-2">Đăng nhập</PrimaryButton>
+        <PrimaryButton type="submit" className="mt-2" disabled={isLoading}>
+          {isLoading ? 'Đang xử lý...' : 'Đăng nhập'}
+        </PrimaryButton>
       </form>
       <div className="relative my-6 flex items-center justify-center">
         <div className="absolute inset-x-0 top-1/2 h-px bg-lambo-pressed/60" />
@@ -40,7 +127,9 @@ export default function LoginPage() {
       </div>
       <button
         type="button"
-        className="flex h-12 w-full items-center justify-center gap-3 border border-lambo-primary bg-lambo-bold-black text-sm font-medium text-lambo-secondary transition-colors hover:bg-lambo-primary hover:text-lambo-bold-black active:bg-lambo-pressed"
+        onClick={handleGoogleLogin}
+        disabled={isLoading}
+        className="flex h-12 w-full items-center justify-center gap-3 border border-lambo-primary bg-lambo-bold-black text-sm font-medium text-lambo-secondary transition-colors hover:bg-lambo-primary hover:text-lambo-bold-black active:bg-lambo-pressed disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <GoogleIcon />
         Đăng nhập bằng Google

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Navbar, Footer, Breadcrumb } from './components/layout'
 import { ChatWindow } from './features/ai-assistant/components'
+import { AuthProvider } from './contexts/AuthContext'
 import HomePage from './pages/HomePage'
 import ShowroomPage from './pages/ShowroomPage'
 import ModelShowcasePage from './pages/ModelShowcasePage'
@@ -12,6 +13,8 @@ import AboutBrandPage from "./pages/AboutBrandPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import NewsPage from "./pages/NewsPage.tsx";
+import LoginPage from "./pages/LoginPage.tsx";
+import RegisterPage from "./pages/RegisterPage.tsx";
 import MySpaceLayout from "./pages/MySpaceLayout.tsx";
 import {
     AppointmentPage,
@@ -24,15 +27,14 @@ import {
     DealerInformationPage,
     DealerAppointmentRefusePage,
 } from './pages/profile'
-import LoginPage from "./pages/LoginPage.tsx";
-import RegisterPage from "./pages/RegisterPage.tsx";
 
-function App() {
+function AppContent() {
     const location = useLocation()
     const isConfigurator = location.pathname.startsWith('/configurator')
     const isMySpace = location.pathname.startsWith('/my-space')
+    const isAuth = location.pathname === '/login' || location.pathname === '/register'
 
-    if (location.pathname === '/login' || location.pathname === '/register') {
+    if (isAuth) {
         return (
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
@@ -97,6 +99,14 @@ function App() {
             <Footer />
             <ChatWindow />
         </div>
+    )
+}
+
+function App() {
+    return (
+        <AuthProvider>
+            <AppContent />
+        </AuthProvider>
     )
 }
 
