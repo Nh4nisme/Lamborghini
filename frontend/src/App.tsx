@@ -26,6 +26,7 @@ import {
     MyCustomerPage,
     DealerInformationPage,
     DealerAppointmentRefusePage,
+    AdminModelsPage,
 } from './pages/profile'
 
 function AppContent() {
@@ -71,6 +72,9 @@ function AppContent() {
                         <Route path="dealer/appointment/:id/refuse" element={<DealerAppointmentRefusePage />} />
                         <Route path="dealer/my-customer" element={<MyCustomerPage />} />
                         <Route path="dealer/information" element={<DealerInformationPage />} />
+                        
+                        {/* Admin routes */}
+                        <Route path="admin/models" element={<AdminModelsPage />} />
                     </Route>
                 </Routes>
             </>

@@ -30,4 +30,6 @@ public interface DongXeRepository extends JpaRepository<DongXe, Integer> {
 
     // tìm tất cả dòng xe có trạng thái hiển thị phục vụ riêng cho chức năng AI Assistant
     List<DongXe> findByTrangThai(TrangThaiDongXe trangThai);
+
+
 }
