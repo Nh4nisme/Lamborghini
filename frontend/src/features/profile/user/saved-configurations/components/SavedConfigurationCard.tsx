@@ -31,11 +31,15 @@ export function SavedConfigurationCard({ configuration }: SavedConfigurationCard
     const { maCauHinh, tenCauHinh, tongGia, ngayTao, maChiaSe } = configuration
     const [copied, setCopied] = useState(false)
 
+    // GET /configuration/my returns no maXe, so the car comes from the share-code detail.
+    // No fallback id: while it loads (or if it fails) show a neutral label, never another car.
     const { data: sharedDetail } = useSharedConfiguration(maChiaSe)
-    const carId = sharedDetail?.maXe ?? 1
-    const { data: carData } = useXeConfigurator(carId)
-    const modelName = carData?.tenPhienBan || 'Lamborghini'
-    const imageSrc = getModelExteriorImage(carData?.tenPhienBan)
+    const carId = sharedDetail?.maXe ?? 0
+    const { data: carData, isPlaceholderData: isCarPlaceholder } = useXeConfigurator(carId)
+    // useXeConfigurator has a hard-coded Revuelto placeholder; ignore it.
+    const carName = carId > 0 && !isCarPlaceholder ? carData?.tenPhienBan : undefined
+    const modelName = carName || 'Lamborghini'
+    const imageSrc = getModelExteriorImage(carName)
 
     const handleCopyCode = () => {
         if (!maChiaSe) return
@@ -94,7 +98,7 @@ export function SavedConfigurationCard({ configuration }: SavedConfigurationCard
                         icon={<SlidersHorizontal className="h-4 w-4" />}
                         iconPosition="left"
                         onClick={() => navigate(`/configurator/${carId}?code=${encodeURIComponent(maChiaSe || '')}`)}
-                        disabled={!maChiaSe}
+                        disabled={!maChiaSe || carId <= 0}
                     >
                         Tiếp tục config
                     </Button>

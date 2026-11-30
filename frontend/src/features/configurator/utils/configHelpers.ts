@@ -12,20 +12,22 @@ import {
     CALIPERS,
     INTERIOR_TRIMS,
 } from '../data/lamborghiniData'
-import { findCarModelById } from '../data/modelCatalog'
+import { findCarModelByName } from '../data/modelCatalog'
 
 /**
- * Maps a database car ID (`ma_xe`) to its 3D GLB studio model.
- * Returns null for a car without a GLB, so no default model gets downloaded for it.
+ * Maps a car's version name (`ten_phien_ban`, e.g. "Huracán EVO Spyder") to its 3D GLB studio model.
+ * The lookup goes by name, not by `ma_xe`: the backend has many versions per family
+ * (ma_xe 4 is a Huracán, Urus starts at 8), so a fixed id table picks the wrong car.
+ * Returns null while the name is unknown or for a car without a GLB, so no wrong model gets downloaded.
  */
-export function getModelForCarId(id: number): { url: string; name: string } | null {
-    const model = findCarModelById(id)
+export function getModelForCar(tenPhienBan?: string | null): { url: string; name: string } | null {
+    const model = tenPhienBan ? findCarModelByName(tenPhienBan) : undefined
     return model ? { url: model.modelUrl, name: `${model.displayName} (3D Studio)` } : null
 }
 
-/** Creates the baseline CarConfiguration for a given car ID. */
-export function createDefaultConfig(carId: number): CarConfiguration {
-    const modelData = getModelForCarId(carId)
+/** Creates the baseline CarConfiguration for a car, identified by its version name. */
+export function createDefaultConfig(tenPhienBan?: string | null): CarConfiguration {
+    const modelData = getModelForCar(tenPhienBan)
     return {
         model: 'Revuelto HPEV',
         exteriorColor: PAINT_COLORS[0],

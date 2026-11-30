@@ -36,7 +36,7 @@ import { useXeConfigurator, useTuyChonTheoNhom, useSharedConfiguration } from '.
 import {
     applySharedOptionsToConfig,
     createDefaultConfig,
-    getModelForCarId,
+    getModelForCar,
 } from '../features/configurator/utils/configHelpers'
 import {
     mapTuyChonToPaintColors,
@@ -48,6 +48,7 @@ import {
 import { X, ShieldAlert } from 'lucide-react'
 import SaveConfigDrawer from '../features/configurator/components/SaveConfigDrawer'
 import { saveConfiguration, sendShareEmail } from '../features/configurator/api'
+import { getCarModel } from '../features/configurator/data/modelCatalog'
 
 // ---------------------------------------------------------------------------
 // EX08 - Cấu hình tạm theo phiên (sessionStorage)
@@ -206,7 +207,12 @@ export default function ConfiguratorPage() {
     const [isSaveDrawerOpen, setIsSaveDrawerOpen] = useState(false)
     const isLoggedIn = !!localStorage.getItem('accessToken')
 
-    const { data: carData } = useXeConfigurator(carId)
+    const { data: carData, isPlaceholderData: isCarPlaceholder } = useXeConfigurator(carId)
+    // Real version name only: the hook's placeholder is a hard-coded Revuelto.
+    const carName = isCarPlaceholder ? null : (carData?.tenPhienBan ?? null)
+    // Trang chi tiết dùng maDongXe (/models/:maDongXe), không phải maXe: lấy từ API,
+    // chưa có thì về danh sách dòng xe thay vì đoán sai (maXe 4 != Urus).
+    const modelPageUrl = !isCarPlaceholder && carData?.maDongXe ? `/models/${carData.maDongXe}` : '/models'
     const { data: rawPaintOptions = [] } = useTuyChonTheoNhom(carId, 1)
     const { data: rawRimOptions = [] } = useTuyChonTheoNhom(carId, 2)
     const { data: rawInteriorOptions = [] } = useTuyChonTheoNhom(carId, 3)
@@ -224,7 +230,7 @@ export default function ConfiguratorPage() {
 
     // EX08: khôi phục cấu hình tạm của phiên (nếu có) ngay từ lần render đầu.
     const [config, setConfig] = useState<CarConfiguration>(() => {
-        const base = createDefaultConfig(carId)
+        const base = createDefaultConfig(carName)
         const stored = loadStoredConfig(carId)
         return stored ? { ...base, ...stored } : base
     })
@@ -233,7 +239,7 @@ export default function ConfiguratorPage() {
     const [activeCarId, setActiveCarId] = useState(carId)
     if (activeCarId !== carId) {
         setActiveCarId(carId)
-        const base = createDefaultConfig(carId)
+        const base = createDefaultConfig(carName)
         const stored = loadStoredConfig(carId)
         setConfig(stored ? { ...base, ...stored } : base)
     }
@@ -242,9 +248,9 @@ export default function ConfiguratorPage() {
     const skipNextPersistRef = useRef(false)
 
     useEffect(() => {
-        const tenPhienBan = carData?.tenPhienBan
+        const tenPhienBan = carName
         if (!tenPhienBan) return
-        const modelData = getModelForCarId(carId)
+        const modelData = getModelForCar(tenPhienBan)
         const url = modelData?.url ?? null
         setConfig((prev) =>
             prev.model === tenPhienBan && (prev.customModelUrl ?? null) === url
@@ -256,7 +262,7 @@ export default function ConfiguratorPage() {
                       customModelName: modelData?.name ?? null,
                   }
         )
-    }, [carData?.tenPhienBan, carId])
+    }, [carName])
 
     useEffect(() => {
         if (apiPaintColors.length > 0 && config.exteriorColor === PAINT_COLORS[0]) {
@@ -421,13 +427,7 @@ export default function ConfiguratorPage() {
     }
 
     const isLight = theme === 'light'
-    const carSlug = carData?.tenPhienBan?.toLowerCase().includes('huracan')
-        ? 'huracan'
-        : carData?.tenPhienBan?.toLowerCase().includes('temerario')
-        ? 'temerario'
-        : carData?.tenPhienBan?.toLowerCase().includes('urus')
-        ? 'urus'
-        : 'revuelto'
+    const carSlug = getCarModel(carName ?? undefined).slug
 
     // Keyboard shortcuts for studio controls
     useEffect(() => {
@@ -609,7 +609,7 @@ export default function ConfiguratorPage() {
                             <button
                                 onClick={() => {
                                     setIsExitModalOpen(false)
-                                    navigate(`/models/${carId}`)
+                                    navigate(modelPageUrl)
                                 }}
                                 className="px-4 py-2 text-xs font-bold uppercase tracking-wider border border-neutral-600 hover:border-neutral-400 cursor-pointer font-barlow"
                             >

@@ -1,6 +1,7 @@
 package com.lamborghini.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.lamborghini.enums.TrangThaiXe;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -52,6 +53,13 @@ public class Xe {
     @JoinColumn(name = "ma_dong_xe")
     @JsonIgnore
     private DongXe dongXe;
+
+    // Xuất maDongXe ra JSON để frontend biết phiên bản thuộc dòng xe nào
+    // (vd. quay từ /configurator/{maXe} về /models/{maDongXe}) mà không phải đoán theo maXe.
+    @JsonProperty("maDongXe")
+    public Integer getMaDongXe() {
+        return dongXe != null ? dongXe.getMaDongXe() : null;
+    }
 
     @OneToMany(mappedBy = "xe")
     @JsonIgnore

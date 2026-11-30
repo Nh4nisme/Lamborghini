@@ -17,7 +17,7 @@ import {
     mapTuyChonToTires,
 } from '../features/configurator/utils/apiMappers'
 import {
-    getModelForCarId,
+    getModelForCar,
     createDefaultConfig,
     applySharedOptionsToConfig,
 } from '../features/configurator/utils/configHelpers'
@@ -49,7 +49,12 @@ export default function ConfiguratorIntroPage() {
     const isLoggedIn = !!localStorage.getItem('accessToken')
 
     // Fetch car details & all option pools for this carId
-    const { data: carData } = useXeConfigurator(carId)
+    const { data: carData, isPlaceholderData: isCarPlaceholder } = useXeConfigurator(carId)
+    // Real version name only: the hook's placeholder is a hard-coded Revuelto.
+    const carName = isCarPlaceholder ? null : (carData?.tenPhienBan ?? null)
+    // Trang chi tiết dùng maDongXe (/models/:maDongXe), không phải maXe: lấy từ API,
+    // chưa có thì về danh sách dòng xe thay vì đoán sai (maXe 4 != Urus).
+    const modelPageUrl = !isCarPlaceholder && carData?.maDongXe ? `/models/${carData.maDongXe}` : '/models'
     const { data: rawPaintOptions = EMPTY_OPTIONS } = useTuyChonTheoNhom(carId, 1)
     const { data: rawRimOptions = EMPTY_OPTIONS } = useTuyChonTheoNhom(carId, 2)
     const { data: rawInteriorOptions = EMPTY_OPTIONS } = useTuyChonTheoNhom(carId, 3)
@@ -68,19 +73,19 @@ export default function ConfiguratorIntroPage() {
         isError: isSharedError,
     } = useSharedConfiguration(shareCodeFromUrl)
 
-    const [config, setConfig] = useState<CarConfiguration>(() => createDefaultConfig(carId))
+    const [config, setConfig] = useState<CarConfiguration>(() => createDefaultConfig(carName))
 
     // Reset base config when carId changes
     useEffect(() => {
-        const modelUrl = getModelForCarId(carId)?.url ?? null
-        const nextModelName = carData?.tenPhienBan ?? 'Lamborghini'
+        const modelUrl = getModelForCar(carName)?.url ?? null
+        const nextModelName = carName ?? 'Lamborghini'
         setConfig((prev) => {
             if ((prev.customModelUrl ?? null) === modelUrl && prev.model === nextModelName) {
                 return prev
             }
-            return { ...createDefaultConfig(carId), model: nextModelName }
+            return { ...createDefaultConfig(carName), model: nextModelName }
         })
-    }, [carId, carData?.tenPhienBan])
+    }, [carId, carName])
 
     // If URL code resolves to a different carId, reload into that carId's URL
     useEffect(() => {
@@ -489,7 +494,7 @@ export default function ConfiguratorIntroPage() {
                 <div className="flex items-start gap-4">
                     <button
                         type="button"
-                        onClick={() => navigate(`/models/${carId}`)}
+                        onClick={() => navigate(modelPageUrl)}
                         aria-label="Quay lại"
                         className="w-10 h-10 bg-[#f5f5f1] text-[#101110] hover:bg-[#eac500] transition-colors flex items-center justify-center shrink-0 cursor-pointer"
                     >

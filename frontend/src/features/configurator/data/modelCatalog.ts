@@ -1,15 +1,17 @@
 /**
  * Catalog 3D models Lamborghini trong `frontend/public/models`.
  *
- * Mỗi xe ánh xạ tới một file `.glb` duy nhất, dùng cho 3D Studio của configurator.
- * Ánh xạ cố định theo `carId` (maXe của backend): 1 = Revuelto, 2 = Temerario,
- * 3 = Huracan, 4 = Urus.
+ * Mỗi dòng xe ánh xạ tới một file `.glb` duy nhất, dùng cho 3D Studio của configurator.
+ *
+ * LƯU Ý: `carId` ở đây chỉ là số thứ tự nội bộ của catalog, KHÔNG phải `maXe` của backend.
+ * Backend có nhiều phiên bản cho mỗi dòng (vd. maXe 4 = Huracán EVO Spyder, Urus bắt đầu từ 8),
+ * nên phải tra theo tên phiên bản (`tenPhienBan`) bằng `findCarModelByName` / `getCarModel(name)`.
  */
 
 export type CarModelSlug = 'revuelto' | 'temerario' | 'huracan' | 'urus';
 
 export interface Car3DModel {
-    /** maXe của backend (1..4) */
+    /** số thứ tự nội bộ của catalog (1..4), không phải maXe của backend */
     carId: number;
     /** slug chuẩn dùng để tra cứu */
     slug: CarModelSlug;
