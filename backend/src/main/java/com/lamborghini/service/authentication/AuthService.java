@@ -18,6 +18,7 @@ import com.lamborghini.dto.login.response.UserInfo;
 import com.lamborghini.entity.KhachHang;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.entity.TokenBiThuHoi;
+import com.lamborghini.enums.LoaiLichHen;
 import com.lamborghini.enums.TrangThaiTaiKhoan;
 import com.lamborghini.enums.VaiTro;
 import com.lamborghini.exception.AccountLockedException;
@@ -205,7 +206,9 @@ public class AuthService {
             khachHang.setTaiKhoan(tk);
             khachHangRepository.save(khachHang);
         } else {
+            LocalDateTime now = LocalDateTime.now();
             // đã có tài khoản -> kiểm tra trạng thái khóa
+            if (taiKhoanRepository.khoaTamThoi(tk.getMaTaiKhoan(), now.plusSeconds(KHOA_GIAY), TOI_DA_SAI) > 0) throw new AccountLockedException(60);
             if (tk.getTrangThai() == TrangThaiTaiKhoan.BI_KHOA) {
                 throw new FieldValidationExcrption("locked",
                         "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
