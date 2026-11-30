@@ -185,8 +185,7 @@ public class AuthService {
         GoogleIdToken.Payload payload = idToken.getPayload();
         String email = payload.getEmail().trim().toLowerCase();
         String name = (String) payload.get("name");
-        String locale = payload.get("locale").toString();
-        String maQuocGia = CountryUtils.getCountryCodeFromLocale(locale);
+        String maQuocGia = "VN";
         if (name == null || name.isBlank()) {
             name = email.split("@")[0]; // fallback nếu tài khoản google không có tên
         }
