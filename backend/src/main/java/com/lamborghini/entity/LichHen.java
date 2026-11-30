@@ -6,7 +6,9 @@ import com.lamborghini.enums.TrangThaiLichHen;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 
@@ -68,6 +70,14 @@ public class LichHen {
     @JsonIgnore
     @JoinColumn(name = "ma_xe")
     private Xe xe;
+
+    // Dealer đang phụ trách lịch hẹn (null nếu chưa ai tiếp nhận)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @JoinColumn(name = "ma_nv")
+    private NhanVien nhanVien;
 
 }
 

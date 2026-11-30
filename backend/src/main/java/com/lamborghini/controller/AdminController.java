@@ -6,7 +6,9 @@ import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
+import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.global.MessageResponse;
+import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class AdminController {
 
     private final AdminService adminService;
     private final ModelService modelService;
+    private final AdminAppointmentService adminAppointmentService;
 
     // ------------ chức năng danh mục xe cuar admin -----------------------
     // lấy toàn bộ xe trong hệ thống
@@ -64,6 +67,13 @@ public class AdminController {
         return new MessageResponse("Xóa xe thành công");
     }
 
+    // ------------ yêu cầu / lịch hẹn của admin -----------------------
+    // UC036: xem chi tiết yêu cầu
+    @GetMapping("/appointments/{id}")
+    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'SUPER_ADMIN')")
+    public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id) {
+        return adminAppointmentService.getChiTietYeuCau(id);
+    }
     //Xóa tài khoản customer
     @DeleteMapping("/customers/{maKH}")
     @PreAuthorize("hasRole('ADMIN')")

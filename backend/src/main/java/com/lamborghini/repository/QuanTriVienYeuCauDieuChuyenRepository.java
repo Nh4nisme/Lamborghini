@@ -1,0 +1,19 @@
+package com.lamborghini.repository;
+
+import com.lamborghini.entity.QuanTriVienYeuCauDieuChuyen;
+import com.lamborghini.entity.QuanTriVienYeuCauDieuChuyenId;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface QuanTriVienYeuCauDieuChuyenRepository extends JpaRepository<QuanTriVienYeuCauDieuChuyen, QuanTriVienYeuCauDieuChuyenId> {
+
+    // UC036: các lần admin xử lý của một yêu cầu điều chuyển (kèm tên admin)
+    @Query("SELECT q FROM QuanTriVienYeuCauDieuChuyen q " +
+            "JOIN FETCH q.quanTriVien qt JOIN FETCH qt.taiKhoan " +
+            "WHERE q.yeuCauDieuChuyen.maYeuCauDieuChuyen = :maYeuCau " +
+            "ORDER BY q.ngayDieuChuyen DESC")
+    List<QuanTriVienYeuCauDieuChuyen> findTheoYeuCau(@Param("maYeuCau") Integer maYeuCau);
+}
