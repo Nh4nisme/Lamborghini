@@ -2,6 +2,9 @@ package com.lamborghini.service;
 
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
+import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
+import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
+import com.lamborghini.exception.NotFoundException;
 import com.lamborghini.entity.CauHinh;
 import com.lamborghini.entity.KhachHang;
 import com.lamborghini.entity.TaiKhoan;
@@ -27,6 +30,7 @@ public class AdminService {
     private final KhachHangRepository khachHangRepository;
     private final LichHenRepository lichHenRepository;
     private final CauHinhRepository cauHinhRepository;
+    private final PhuTungCoBanRepository phuTungCoBanRepository;
 
     // --------------- Chức năng danh mục xe --------------
     // admin trả về tất cả model xe trong hệ thống để quản lý
@@ -147,6 +151,36 @@ public class AdminService {
             log.error("Lỗi khi xóa customer {}: {}", maKH, e.getMessage(), e);
             throw new RuntimeException("Lỗi khi xóa tài khoản: " + e.getMessage(), e);
         }
+    }
+
+    // UC026: admin xem chi tiết một xe (thông số, hình ảnh, phụ tùng cơ bản)
+    @Transactional
+    public XeChiTietResponse getChiTietXe(Integer maXe) {
+        Xe xe = xeRepository.findById(maXe)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy xe có id là: " + maXe));
+
+        List<PhuTungResponse> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(maXe).stream()
+                .map(p -> new PhuTungResponse(p.getMaPhuTung(), p.getTenPhuTung(), p.getMoTa()))
+                .toList();
+
+        return new XeChiTietResponse(
+                xe.getMaXe(),
+                String.format("MD-%03d", xe.getMaXe()),
+                xe.getTenPhienBan(),
+                xe.getGiaKhoiDiem(),
+                xe.getDongCo(),
+                xe.getCongSuat(),
+                xe.getTocDoToiDa(),
+                xe.getGiaToc(),
+                xe.getTocDoDongCo(),
+                xe.getPhanKhoi(),
+                xe.getHinhAnh(),
+                xe.getMoTa(),
+                xe.getTrangThai(),
+                xe.getDongXe() != null ? xe.getDongXe().getMaDongXe() : null,
+                xe.getDongXe() != null ? xe.getDongXe().getTenDongXe() : null,
+                danhSachPhuTung
+        );
     }
 
 }

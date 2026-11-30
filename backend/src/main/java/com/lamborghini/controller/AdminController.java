@@ -5,6 +5,7 @@ import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
+import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +48,12 @@ public class AdminController {
     @PatchMapping("/cars/{maXe}")
     public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @RequestBody CapNhatXeRequest request) {
         return ResponseEntity.ok(modelService.capNhatXeMotPhan(maXe, request));
+    }
+    // UC026: xem chi tiết một xe
+    @GetMapping("/cars/{maXe}")
+    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'QUAN_LY_SAN_PHAM')")
+    public XeChiTietResponse getChiTietXe(@PathVariable Integer maXe) {
+        return adminService.getChiTietXe(maXe);
     }
     //Xóa tài khoản customer
     @DeleteMapping("/customers/{maKH}")
