@@ -47,7 +47,7 @@ public class CauHinh {
     @JoinColumn(name = "ma_tk")
     private TaiKhoan taiKhoan;
 
-    @OneToOne(mappedBy = "cauHinh", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "cauHinh", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private ChiTietCauHinh chiTietCauHinh;
 

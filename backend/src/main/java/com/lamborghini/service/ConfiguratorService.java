@@ -124,7 +124,7 @@ public class ConfiguratorService {
         String normalizedMaChiaSe = maChiaSe.trim().toUpperCase();
 
         CauHinh cauHinh = cauHinhRepository.findByMaChiaSe(normalizedMaChiaSe)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mã chia sẻ không tồn tại"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mã chia sẻ không tồn tại"));
 
         ChiTietCauHinh chiTiet = cauHinh.getChiTietCauHinh();
 
@@ -134,20 +134,20 @@ public class ConfiguratorService {
             if (maTuyChonJson == null || maTuyChonJson.isBlank()) {
                 danhSachMaTuyChon = List.of();
             } else {
-                danhSachMaTuyChon = objectMapper.readValue(maTuyChonJson, 
-                    objectMapper.getTypeFactory().constructCollectionType(List.class, Integer.class));
+                danhSachMaTuyChon = objectMapper.readValue(maTuyChonJson,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, Integer.class));
             }
         } catch (Exception e) {
             danhSachMaTuyChon = List.of();
         }
 
         return new ChiTietChiaSeResponse(
-            cauHinh.getMaCauHinh(),
-            cauHinh.getTenCauHinh(),
-            cauHinh.getTongGia(),
-            cauHinh.getMaChiaSe(),
-            chiTiet.getXe().getMaXe(),
-            danhSachMaTuyChon
+                cauHinh.getMaCauHinh(),
+                cauHinh.getTenCauHinh(),
+                cauHinh.getTongGia(),
+                cauHinh.getMaChiaSe(),
+                chiTiet.getXe().getMaXe(),
+                danhSachMaTuyChon
         );
     }
 

@@ -9,9 +9,11 @@ import com.lamborghini.service.AdminService;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -45,5 +47,16 @@ public class AdminController {
     @PatchMapping("/cars/{maXe}")
     public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @RequestBody CapNhatXeRequest request) {
         return ResponseEntity.ok(modelService.capNhatXeMotPhan(maXe, request));
+    }
+    //Xóa tài khoản customer
+    @DeleteMapping("/customers/{maKH}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, String>> deleteCustomer(@PathVariable Integer maKH) {
+        adminService.xoaTaiKhoanKhachHang(maKH);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Xóa tài khoản customer thành công",
+                "maKH", maKH.toString()
+        ));
     }
 }
