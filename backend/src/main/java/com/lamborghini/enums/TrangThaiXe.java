@@ -2,6 +2,6 @@ package com.lamborghini.enums;
 
 
 public enum TrangThaiXe {
-    DANG_BAN,
-    NGUNG_BAN
+    HIEN_THI,
+    BAN_NHAP
 }
