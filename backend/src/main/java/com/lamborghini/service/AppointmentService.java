@@ -267,37 +267,60 @@ public class AppointmentService {
         return getDealerAppointmentDetail(id);
     }
 
+    // UC019: Dealer xác nhận lịch hẹn, ghi nhận Dealer tiếp nhận (ma_nv)
+    @Transactional
     public AppointmentDetailDTO confirmAppointment(Integer id) {
-        TaiKhoan dealer = getCurrentDealer();
-
         LichHen lh = lichHenRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch hẹn có id là: " + id));
 
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ có thể xác nhận lịch hẹn đang chờ xác nhận");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã được xử lý");
         }
 
+        ghiNhanDealerTiepNhan(lh);
         lh.setTrangThaiLichHen(TrangThaiLichHen.DA_XAC_NHAN);
         lichHenRepository.save(lh);
 
         return getDealerAppointmentDetail(id);
     }
 
+    // UC019: Dealer từ chối lịch hẹn, bắt buộc nhập lý do
+    @Transactional
     public AppointmentDetailDTO rejectAppointment(Integer id, RejectAppointmentRequest request) {
-        TaiKhoan dealer = getCurrentDealer();
-
         LichHen lh = lichHenRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch hẹn có id là: " + id));
 
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ có thể từ chối lịch hẹn đang chờ xác nhận");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã được xử lý");
         }
 
+        String lyDo = request != null && request.lyDoTuChoi() != null ? request.lyDoTuChoi().trim() : "";
+        if (lyDo.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do từ chối");
+        }
+
+        ghiNhanDealerTiepNhan(lh);
         lh.setTrangThaiLichHen(TrangThaiLichHen.TU_CHOI);
-        lh.setLyDoTuChoi(request.lyDoTuChoi());
+        lh.setLyDoTuChoi(lyDo);
         lichHenRepository.save(lh);
 
         return getDealerAppointmentDetail(id);
+    }
+
+    // Gán Dealer đang đăng nhập làm người phụ trách lịch hẹn nếu lịch chưa có ai nhận.
+    // DB bắt buộc ma_nv khi lịch DA_XAC_NHAN, và (ma_nv, ma_showroom) phải khớp nhau nên Dealer phải cùng showroom.
+    private void ghiNhanDealerTiepNhan(LichHen lh) {
+        TaiKhoan dealer = getCurrentDealer();
+        NhanVien nhanVien = dealer != null ? nhanVienRepository.findByTaiKhoan_MaTaiKhoan(dealer.getMaTaiKhoan()) : null;
+        if (nhanVien == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không tìm thấy thông tin Dealer đang đăng nhập");
+        }
+        if (!nhanVien.getShowroom().getMaShowroom().equals(lh.getShowroom().getMaShowroom())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lịch hẹn không thuộc showroom của bạn");
+        }
+        if (lh.getNhanVien() == null) {
+            lh.setNhanVien(nhanVien);
+        }
     }
 
     //UC020: trả veef danh sách khách hàng của dealer cụ thể
