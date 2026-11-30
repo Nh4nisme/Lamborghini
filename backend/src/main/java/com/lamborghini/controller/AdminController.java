@@ -6,10 +6,13 @@ import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
+import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -74,6 +77,16 @@ public class AdminController {
     public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id) {
         return adminAppointmentService.getChiTietYeuCau(id);
     }
+    // UC037: điều chuyển yêu cầu sang Dealer khác
+    @PutMapping("/appointments/{id}/transfer")
+    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'SUPER_ADMIN')")
+    public AdminAppointmentDetailResponse dieuChuyenYeuCau(@PathVariable Integer id,
+                                                           @RequestBody DieuChuyenRequest request,
+                                                           @AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminAppointmentService.dieuChuyen(id, request, maTK);
+    }
+
     //Xóa tài khoản customer
     @DeleteMapping("/customers/{maKH}")
     @PreAuthorize("hasRole('ADMIN')")
