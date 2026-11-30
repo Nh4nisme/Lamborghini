@@ -2,8 +2,13 @@ package com.lamborghini.service;
 
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
+import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.entity.Xe;
+import com.lamborghini.enums.VaiTro;
+import com.lamborghini.exception.FieldValidationExcrption;
+import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.repository.XeRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +20,7 @@ import java.util.List;
 public class AdminService {
 
     private final XeRepository xeRepository;
+    private final TaiKhoanRepository taiKhoanRepository;
 
     // --------------- Chức năng danh mục xe --------------
     // admin trả về tất cả model xe trong hệ thống để quản lý
@@ -78,4 +84,17 @@ public class AdminService {
                 )).toList();
 
     }
+    // admin Xóa tài khoản customer
+    @Transactional
+    public void xoaTaiKhoanKhachHang(Integer maKH) {
+        TaiKhoan tk = taiKhoanRepository.findByMaTaiKhoan(maKH);
+        if(tk == null) {
+            throw new FieldValidationExcrption("maTK","Không tìm thấy tài khoản của khách hàng để xóa");
+        }
+
+        if(tk.getVaiTro() != VaiTro.CUSTOMER) {
+            throw new FieldValidationExcrption("maTK","Chỉ được phép xóa tài khoản của khách hàng, không được phép xóa dealer và admin");
+        }
+    }
+
 }

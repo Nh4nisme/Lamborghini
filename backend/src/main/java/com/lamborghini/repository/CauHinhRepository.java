@@ -16,4 +16,9 @@ public interface CauHinhRepository extends JpaRepository<CauHinh, Integer> {
 
     Optional<CauHinh> findByMaChiaSe(String maChiaSe);
 
+    //Xóa tất cả cấu hình của tài khoản
+    void deleteByTaiKhoan_MaTaiKhoan(Integer maTaiKhoan);
+
+    //Đếm số cấu hình của tài khoản
+    long countByTaiKhoan_MaTaiKhoan(Integer maTaiKhoan);
 }

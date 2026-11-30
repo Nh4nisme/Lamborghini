@@ -9,7 +9,13 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
-    
+
+    // Kiểm tra xem customer có lịch hẹn nào không
+    boolean existsByKhachHang_MaKhachHang(Integer maKhachHang);
+
+    // Đếm số lượng lịch hẹn của customer
+    long countByKhachHang_MaKhachHang(Integer maKhachHang);
+
     @Query("SELECT lh FROM LichHen lh WHERE lh.emailLienHe = :email ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findByEmailLienHe(@Param("email") String email);
     
@@ -64,4 +70,5 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
             "WHERE ds.rn = 1\n" +
             "ORDER BY ds.thoi_gian_hen ASC;", nativeQuery = true)
     List<KhachHangLichHen> getDanhSachKhachHangCuaDealer(@Param("maNV") Integer maNV);
+
 }

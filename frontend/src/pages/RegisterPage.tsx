@@ -212,12 +212,55 @@ export default function RegisterPage() {
         
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <TextField label="Số điện thoại" name="phone" type="tel" placeholder="+84 912 345 678" required autoComplete="tel" disabled={verificationStep !== 'verified'} />
-          <SelectField label="Quốc gia / Khu vực" name="country" defaultValue="VN" required disabled={verificationStep !== 'verified'}>
-            <option value="VN">Việt Nam</option>
-            <option value="US">United States</option>
-            <option value="JP">Japan</option>
-            <option value="SG">Singapore</option>
-            <option value="TH">Thailand</option>
+          <SelectField label="Country / Region" name="country" defaultValue="Vietnam" required disabled={verificationStep !== 'verified'}>
+            <option value="Vietnam">Vietnam</option>
+            <option value="United States">United States</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Japan">Japan</option>
+            <option value="Singapore">Singapore</option>
+            <option value="Thailand">Thailand</option>
+            <option value="Malaysia">Malaysia</option>
+            <option value="Indonesia">Indonesia</option>
+            <option value="Philippines">Philippines</option>
+            <option value="Australia">Australia</option>
+            <option value="China">China</option>
+            <option value="South Korea">South Korea</option>
+            <option value="Hong Kong">Hong Kong</option>
+            <option value="Taiwan">Taiwan</option>
+            <option value="India">India</option>
+            <option value="United Arab Emirates">United Arab Emirates</option>
+            <option value="Saudi Arabia">Saudi Arabia</option>
+            <option value="Qatar">Qatar</option>
+            <option value="Kuwait">Kuwait</option>
+            <option value="Germany">Germany</option>
+            <option value="France">France</option>
+            <option value="Italy">Italy</option>
+            <option value="Switzerland">Switzerland</option>
+            <option value="Netherlands">Netherlands</option>
+            <option value="Belgium">Belgium</option>
+            <option value="Austria">Austria</option>
+            <option value="Spain">Spain</option>
+            <option value="Portugal">Portugal</option>
+            <option value="Sweden">Sweden</option>
+            <option value="Norway">Norway</option>
+            <option value="Denmark">Denmark</option>
+            <option value="Finland">Finland</option>
+            <option value="Poland">Poland</option>
+            <option value="Czech Republic">Czech Republic</option>
+            <option value="Russia">Russia</option>
+            <option value="Canada">Canada</option>
+            <option value="Mexico">Mexico</option>
+            <option value="Brazil">Brazil</option>
+            <option value="Argentina">Argentina</option>
+            <option value="Chile">Chile</option>
+            <option value="Colombia">Colombia</option>
+            <option value="South Africa">South Africa</option>
+            <option value="Egypt">Egypt</option>
+            <option value="Morocco">Morocco</option>
+            <option value="Turkey">Turkey</option>
+            <option value="Israel">Israel</option>
+            <option value="New Zealand">New Zealand</option>
+            <option value="Other">Other</option>
           </SelectField>
         </div>
         
