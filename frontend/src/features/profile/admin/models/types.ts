@@ -2,13 +2,15 @@ export type ModelStatus = 'visible' | 'draft'
 
 export type TabKey = 'all' | 'visible' | 'draft'
 
+/**
+ * AdminModel theo DanhMucXeResponse từ backend
+ */
 export interface AdminModel {
-    id: string
-    code: string
-    name: string
-    engine: string
-    version: string
-    status: ModelStatus
+    mauXe: string        // Tên mẫu xe (VD: "REVUELTO")
+    maXe: string         // Mã xe (VD: "MD-001")
+    dongCo: string       // Loại động cơ (VD: "V12 HPEV")
+    tocDoToiDa: number   // Tốc độ tối đa (VD: 350)
+    trangThai: string    // Trạng thái: "HIEN_THI" hoặc "BAN_NHAP"
 }
 
 export interface AdminModelFilters {
