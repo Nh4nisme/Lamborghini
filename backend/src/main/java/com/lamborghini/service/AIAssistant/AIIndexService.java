@@ -58,7 +58,8 @@ public class AIIndexService {
             if (count == null || count == 0) {
                 reindexAll();
             } else {
-                log.info("Vector store đã có {} documents, bỏ qua lập chỉ mục khi khởi động", count);
+                    // cho nay dung tieng anh vi loi font tieng viet
+                    log.info("Vector store có {} documents, skip reindex when restart", count);
             }
         } catch (Exception e) {
             // Không làm ứng dụng dừng; gọi POST /api/ai-assistant/reindex để thử lại
@@ -80,7 +81,7 @@ public class AIIndexService {
                             "hinhAnh", nz(dx.getHinhAnh()))));
         }
 
-        for (Xe xe : xeRepository.findByTrangThai(TrangThaiXe.DANG_BAN)) {
+        for (Xe xe : xeRepository.findByTrangThai(TrangThaiXe.HIEN_THI)) {
             documents.add(new Document(
                     String.format("Phiên bản: %s. Giá: %s VNĐ. Động cơ: %s. Công suất: %s HP. "
                                     + "Tốc độ tối đa: %s km/h. Mô tả: %s",
