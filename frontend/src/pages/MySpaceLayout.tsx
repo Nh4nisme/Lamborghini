@@ -23,7 +23,6 @@ const roleConfigs: Record<UserRole, {
     menuItems: [
       { icon: LayoutGrid, label: 'Lịch hẹn của tôi', path: '/my-space/appointments' },
       { icon: Car, label: 'Cấu hình đã lưu', path: '/my-space/saved-configurations' },
-      { icon: Key, label: 'Xuất & chia sẻ', path: '/my-space/configuration-export' },
       { icon: FileText, label: 'Thông tin cá nhân', path: '/my-space/information' },
       { icon: Settings, label: 'Trợ giúp', path: '' },
     ]

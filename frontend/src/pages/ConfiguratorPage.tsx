@@ -33,7 +33,11 @@ import {
     stopV12Engine,
 } from '../features/configurator/audio/engineAudio'
 import { useXeConfigurator, useTuyChonTheoNhom, useSharedConfiguration } from '../features/configurator/hooks'
-import { applySharedOptionsToConfig } from '../features/configurator/utils/configHelpers'
+import {
+    applySharedOptionsToConfig,
+    createDefaultConfig,
+    getModelForCarId,
+} from '../features/configurator/utils/configHelpers'
 import {
     mapTuyChonToPaintColors,
     mapTuyChonToRims,
@@ -185,67 +189,6 @@ const clearStoredConfig = (carId: number) => {
     }
 }
 
-// Map carId to correct GLB model
-const getModelForCarId = (id: number): { url: string; name: string } => {
-    switch (id) {
-        case 1: // Revuelto
-            return {
-                url: '/models/lamborghini_revuelto-v1.glb',
-                name: 'Lamborghini Revuelto (3D Studio)',
-            }
-        case 2: // Temerario
-            return {
-                url: '/models/lamborghini_sc18_draco.glb',
-                name: 'Lamborghini Temerario (3D Studio)',
-            }
-        case 3: // Huracan
-            return {
-                url: '/models/2019_lamborghini_huracan-v3.glb',
-                name: 'Lamborghini Huracan (3D Studio)',
-            }
-        case 4: // Urus
-            return {
-                url: '/models/2023_lamborghini_urus_performante-v2.glb',
-                name: 'Lamborghini Urus (3D Studio)',
-            }
-        default:
-            return {
-                url: '/models/lamborghini_revuelto-v1.glb',
-                name: 'Lamborghini Revuelto (3D Studio)',
-            }
-    }
-}
-
-/** Cấu hình mặc định của dòng xe (dùng khi chưa có hoặc vừa xoá cấu hình tạm). */
-const createDefaultConfig = (carId: number): CarConfiguration => {
-    const modelData = getModelForCarId(carId)
-    return {
-        model: 'Revuelto HPEV',
-        exteriorColor: PAINT_COLORS[0],
-        rim: RIMS[0],
-        caliper: CALIPERS[0],
-        tire: null,
-        carbonLower: 'body',
-        carbonUpper: 'body',
-        exhaust: 'matt_black',
-        spoilerPosition: 'retracted',
-        doorsOpen: false,
-        lightsOn: true,
-        engineStarted: false,
-        interiorTrim: INTERIOR_TRIMS[0],
-        contrastStitchingHex: '#ffcc00',
-        carbonInterior: false,
-        environment: 'envstudionewnight',
-        currency: 'VND',
-        language: 'VIE',
-        loungeMode: false,
-        activeTab: 'colors',
-        viewMode: 'exterior',
-        customModelUrl: modelData.url,
-        customModelName: modelData.name,
-    }
-}
-
 export default function ConfiguratorPage() {
     const { maXe } = useParams<{ maXe?: string }>()
     const [searchParams] = useSearchParams()
@@ -299,16 +242,21 @@ export default function ConfiguratorPage() {
     const skipNextPersistRef = useRef(false)
 
     useEffect(() => {
-        if (carData?.tenPhienBan) {
-            const modelData = getModelForCarId(carId)
-            setConfig((prev) => ({
-                ...prev,
-                model: carData.tenPhienBan,
-                customModelUrl: modelData.url,
-                customModelName: modelData.name,
-            }))
-        }
-    }, [carData, carId])
+        const tenPhienBan = carData?.tenPhienBan
+        if (!tenPhienBan) return
+        const modelData = getModelForCarId(carId)
+        const url = modelData?.url ?? null
+        setConfig((prev) =>
+            prev.model === tenPhienBan && (prev.customModelUrl ?? null) === url
+                ? prev
+                : {
+                      ...prev,
+                      model: tenPhienBan,
+                      customModelUrl: url,
+                      customModelName: modelData?.name ?? null,
+                  }
+        )
+    }, [carData?.tenPhienBan, carId])
 
     useEffect(() => {
         if (apiPaintColors.length > 0 && config.exteriorColor === PAINT_COLORS[0]) {

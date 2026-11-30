@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Navbar, Footer, Breadcrumb } from './components/layout'
 import { ChatWindow } from './features/ai-assistant/components'
@@ -5,8 +6,6 @@ import { AuthProvider } from './contexts/AuthContext'
 import HomePage from './pages/HomePage'
 import ShowroomPage from './pages/ShowroomPage'
 import ModelShowcasePage from './pages/ModelShowcasePage'
-import ConfiguratorIntroPage from './pages/ConfiguratorIntroPage'
-import ConfiguratorPage from './pages/ConfiguratorPage'
 import ModelsPage from './pages/ModelsPage'
 import AboutUsPage from "./pages/AboutUsPage.tsx";
 import AboutBrandPage from "./pages/AboutBrandPage.tsx";
@@ -20,7 +19,6 @@ import {
     AppointmentPage,
     ProfilePage,
     SavedConfigurationsPage,
-    ConfigurationExportPage,
     DealerAppointmentsPage,
     DealerAppointmentDetailPage,
     MyCustomerPage,
@@ -28,6 +26,18 @@ import {
     DealerAppointmentRefusePage,
     AdminModelsPage,
 } from './pages/profile'
+
+// The configurator pulls in three.js and the 3D studio; load it only when a configurator route opens.
+const ConfiguratorIntroPage = lazy(() => import('./pages/ConfiguratorIntroPage'))
+const ConfiguratorPage = lazy(() => import('./pages/ConfiguratorPage'))
+
+function ConfiguratorFallback() {
+    return (
+        <div className="w-screen h-screen bg-[#101110] flex items-center justify-center">
+            <span className="text-xs uppercase tracking-widest text-[#9ea39b]">Loading configurator...</span>
+        </div>
+    )
+}
 
 function AppContent() {
     const location = useLocation()
@@ -46,11 +56,14 @@ function AppContent() {
 
     if (isConfigurator) {
         return (
-            <Routes>
-                <Route path="/configurator/:maXe/edit" element={<ConfiguratorPage />} />
-                <Route path="/configurator/:maXe" element={<ConfiguratorIntroPage />} />
-                <Route path="/configurator" element={<Navigate to="/configurator/1" replace />} />
-            </Routes>
+            <Suspense fallback={<ConfiguratorFallback />}>
+                <Routes>
+                    <Route path="/configurator/:maXe/edit" element={<ConfiguratorPage />} />
+                    <Route path="/configurator/:maXe" element={<ConfiguratorIntroPage />} />
+                    {/* No car chosen yet: send the user to pick one instead of loading a default 3D model. */}
+                    <Route path="/configurator" element={<Navigate to="/models" replace />} />
+                </Routes>
+            </Suspense>
         )
     }
 
@@ -63,7 +76,6 @@ function AppContent() {
                         {/* Customer routes */}
                         <Route path="appointments" element={<AppointmentPage />} />
                         <Route path="saved-configurations" element={<SavedConfigurationsPage />} />
-                        <Route path="configuration-export" element={<ConfigurationExportPage />} />
                         <Route path="information" element={<ProfilePage />} />
                         
                         {/* Dealer routes */}

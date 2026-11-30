@@ -2,7 +2,6 @@
 export { default as ProfilePage } from './user/account/ProfilePage'
 export { default as AppointmentPage } from './user/appointment/AppointmentPage'
 export { default as SavedConfigurationsPage } from './user/saved-configurations/SavedConfigurationsPage'
-export { default as ConfigurationExportPage } from './user/configuration-export/ConfigurationExportPage'
 
 // Dealer Pages
 export { default as DealerAppointmentsPage } from './dealer/appointment/DealerAppointmentsPage'

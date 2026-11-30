@@ -345,151 +345,56 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
       envMapIntensity: 1.1,
     });
 
-  // Reusable loader for GLB files with Draco decompression support
+  /**
+   * Loads the selected car's GLB (Draco supported). The file is fetched first and
+   * only parsed if it is still the current request: FileLoader shares one download
+   * between concurrent requests for the same URL (StrictMode remount), and a
+   * superseded download is dropped without the expensive parse.
+   */
   const loadCustomModel = (url: string) => {
     if (!sceneRef.current) return;
 
     const loadSeq = ++loadSeqRef.current;
+    const isCurrent = () => !!sceneRef.current && loadSeq === loadSeqRef.current;
     setLoadProgress('Loading 3D model...');
-    const loader = new GLTFLoader();
 
-    // Use locally hosted Draco WASM decoder for fast, offline-safe loading
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('/draco/');
-    loader.setDRACOLoader(dracoLoader);
+    const handleError = (error: unknown) => {
+      if (!isCurrent()) return;
+      console.error('Error loading GLB:', error);
+      setLoadProgress(null);
+      // Show procedural model if GLB fails
+      if (carModelRef.current) {
+        carModelRef.current.root.visible = true;
+      }
+      requestRenderRef.current();
+    };
 
-    loader.load(
+    const fileLoader = new THREE.FileLoader();
+    fileLoader.setResponseType('arraybuffer');
+    fileLoader.load(
       url,
-      (gltf) => {
-        dracoLoader.dispose();
-        const model = gltf.scene;
+      (data) => {
+        if (!isCurrent()) return;
+        setLoadProgress('Preparing 3D model...');
 
-        // A newer car was requested while this one was downloading.
-        if (!sceneRef.current || loadSeq !== loadSeqRef.current) {
-          disposeObject(model);
-          return;
-        }
+        const loader = new GLTFLoader();
+        // Use locally hosted Draco WASM decoder for fast, offline-safe loading
+        const dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath('/draco/');
+        loader.setDRACOLoader(dracoLoader);
 
-        // Hide procedural model when custom GLB is loaded
-        if (carModelRef.current) {
-          carModelRef.current.root.visible = false;
-        }
-
-        removeCustomModel();
-
-        const profile = getGlbModelProfile(url);
-
-        // Reset material buckets
-        bodyMaterialsRef.current = [];
-        caliperMaterialsRef.current = [];
-        wheelMaterialsRef.current = [];
-        carbonMaterialsRef.current = [];
-        lightMaterialsRef.current = [];
-
-        // Nose toward +Z so the camera presets and wheel detection see every car the same way.
-        model.rotation.y = profile.rotationY;
-
-        // Compute bounding box to normalize scale and center model
-        const initialBox = new THREE.Box3().setFromObject(model);
-        const size = initialBox.getSize(new THREE.Vector3());
-
-        // Target length approx 4.7m
-        const maxDim = Math.max(size.x, size.y, size.z);
-        const scale = 4.7 / (maxDim || 1);
-        model.scale.setScalar(scale);
-
-        // Recompute box after scaling to position flush on floor
-        const scaledBox = new THREE.Box3().setFromObject(model);
-        const center = scaledBox.getCenter(new THREE.Vector3());
-
-        model.position.x = -center.x;
-        model.position.z = -center.z;
-        model.position.y = -scaledBox.min.y + 0.005;
-
-        const currentCfg = configRef.current;
-        const wheelColor = new THREE.Color(currentCfg.rim.hex);
-        const bodyPaint = createBodyPaint(currentCfg.exteriorColor);
-        const caliperPaint = createCaliperPaint(currentCfg.caliper.hex);
-        const interiorSet = createInteriorMaterialSet(interiorPaletteFor(currentCfg.interiorTrim));
-        interiorSetRef.current = interiorSet;
-        const rimMeshes: THREE.Mesh[] = [];
-
-        model.traverse((child) => {
-          if (!(child instanceof THREE.Mesh) || !child.material) return;
-          child.castShadow = true;
-          child.receiveShadow = true;
-
-          const isArray = Array.isArray(child.material);
-          const materials: THREE.Material[] = isArray ? [...child.material] : [child.material];
-          let replacedPaint = false;
-          let isRim = false;
-
-          materials.forEach((m, index) => {
-            if (profile.isRim(child, m)) isRim = true;
-
-            // Body paint replaces the slot outright: the source materials are often
-            // shared with trim or wheels, textured, or nearly black, and tinting them
-            // in place would either leak onto other parts or stay dark.
-            if (profile.isBody(child, m)) {
-              materials[index] = bodyPaint;
-              replacedPaint = true;
-              return;
-            }
-            if (profile.isCaliper(child, m)) {
-              materials[index] = caliperPaint;
-              replacedPaint = true;
-              return;
-            }
-            // Cabin slots follow the interior trim; screens, glass and logos have no role.
-            const interiorRole = profile.interiorRole(child, m);
-            if (interiorRole) {
-              materials[index] = interiorMaterialFor(interiorSet, interiorRole, m, profile.atlasKeepRects);
-              replacedPaint = true;
-              return;
-            }
-
-            const name = (m.name || '').toLowerCase();
-            if (!(m instanceof THREE.MeshStandardMaterial)) return;
-
-            // Only rim slots: tyres and brake discs can carry "wheel" in their names too.
-            if (profile.isRim(child, m) && (name.includes('wheel') || name.includes('rim'))) {
-              wheelMaterialsRef.current.push(m);
-              m.color.copy(wheelColor);
-            } else if (name.includes('carbon')) {
-              carbonMaterialsRef.current.push(m);
-            } else if (name.includes('light')) {
-              lightMaterialsRef.current.push(m);
-            }
-          });
-
-          if (replacedPaint) child.material = isArray ? materials : materials[0];
-          if (isRim) rimMeshes.push(child);
-        });
-
-        bodyMaterialsRef.current = [bodyPaint];
-        caliperMaterialsRef.current = [caliperPaint];
-
-        sceneRef.current.add(model);
-        customModelGroupRef.current = model;
-
-        model.updateMatrixWorld(true);
-        originalRimMeshesRef.current = rimMeshes;
-        originalWheelsRef.current = detectWheels(rimMeshes);
-        rimIncludesTyreRef.current = profile.rimIncludesTyre;
-        requestRenderRef.current();
-
-        loadWheelPack()
-          .then(() => {
-            if (loadSeq !== loadSeqRef.current) return;
-            applyWheelSwap(configRef.current.rim, configRef.current.tire);
-            requestRenderRef.current();
-          })
-          .catch(() => {
-            console.warn('Wheel pack not available, using original wheels');
-            requestRenderRef.current();
-          });
-
-        setLoadProgress(null);
+        loader.parse(
+          data as ArrayBuffer,
+          THREE.LoaderUtils.extractUrlBase(url),
+          (gltf) => {
+            dracoLoader.dispose();
+            onModelParsed(gltf.scene, url, loadSeq);
+          },
+          (error) => {
+            dracoLoader.dispose();
+            handleError(error);
+          }
+        );
       },
       (xhr) => {
         if (xhr.total > 0 && loadSeq === loadSeqRef.current) {
@@ -497,18 +402,137 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
           setLoadProgress(`Loading 3D model ${pct}%`);
         }
       },
-      (error) => {
-        dracoLoader.dispose();
-        if (loadSeq !== loadSeqRef.current) return;
-        console.error('Error loading GLB:', error);
-        setLoadProgress(null);
-        // Show procedural model if GLB fails
-        if (carModelRef.current) {
-          carModelRef.current.root.visible = true;
-        }
-        requestRenderRef.current();
-      }
+      handleError
     );
+  };
+
+  const onModelParsed = (model: THREE.Group, url: string, loadSeq: number) => {
+    // A newer car was requested while this one was being parsed.
+    if (!sceneRef.current || loadSeq !== loadSeqRef.current) {
+      disposeObject(model);
+      return;
+    }
+
+    // Hide procedural model when custom GLB is loaded
+    if (carModelRef.current) {
+      carModelRef.current.root.visible = false;
+    }
+
+    removeCustomModel();
+
+    const profile = getGlbModelProfile(url);
+
+    // Reset material buckets
+    bodyMaterialsRef.current = [];
+    caliperMaterialsRef.current = [];
+    wheelMaterialsRef.current = [];
+    carbonMaterialsRef.current = [];
+    lightMaterialsRef.current = [];
+
+    // Nose toward +Z so the camera presets and wheel detection see every car the same way.
+    model.rotation.y = profile.rotationY;
+
+    // Compute bounding box to normalize scale and center model
+    const initialBox = new THREE.Box3().setFromObject(model);
+    const size = initialBox.getSize(new THREE.Vector3());
+
+    // Target length approx 4.7m
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const scale = 4.7 / (maxDim || 1);
+    model.scale.setScalar(scale);
+
+    // Recompute box after scaling to position flush on floor
+    const scaledBox = new THREE.Box3().setFromObject(model);
+    const center = scaledBox.getCenter(new THREE.Vector3());
+
+    model.position.x = -center.x;
+    model.position.z = -center.z;
+    model.position.y = -scaledBox.min.y + 0.005;
+
+    const currentCfg = configRef.current;
+    const wheelColor = new THREE.Color(currentCfg.rim.hex);
+    const bodyPaint = createBodyPaint(currentCfg.exteriorColor);
+    const caliperPaint = createCaliperPaint(currentCfg.caliper.hex);
+    const interiorSet = createInteriorMaterialSet(interiorPaletteFor(currentCfg.interiorTrim));
+    interiorSetRef.current = interiorSet;
+    const rimMeshes: THREE.Mesh[] = [];
+
+    model.traverse((child) => {
+      if (!(child instanceof THREE.Mesh) || !child.material) return;
+      child.castShadow = true;
+      child.receiveShadow = true;
+
+      const isArray = Array.isArray(child.material);
+      const materials: THREE.Material[] = isArray ? [...child.material] : [child.material];
+      let replacedPaint = false;
+      let isRim = false;
+
+      materials.forEach((m, index) => {
+        if (profile.isRim(child, m)) isRim = true;
+
+        // Body paint replaces the slot outright: the source materials are often
+        // shared with trim or wheels, textured, or nearly black, and tinting them
+        // in place would either leak onto other parts or stay dark.
+        if (profile.isBody(child, m)) {
+          materials[index] = bodyPaint;
+          replacedPaint = true;
+          return;
+        }
+        if (profile.isCaliper(child, m)) {
+          materials[index] = caliperPaint;
+          replacedPaint = true;
+          return;
+        }
+        // Cabin slots follow the interior trim; screens, glass and logos have no role.
+        const interiorRole = profile.interiorRole(child, m);
+        if (interiorRole) {
+          materials[index] = interiorMaterialFor(interiorSet, interiorRole, m, profile.atlasKeepRects);
+          replacedPaint = true;
+          return;
+        }
+
+        const name = (m.name || '').toLowerCase();
+        if (!(m instanceof THREE.MeshStandardMaterial)) return;
+
+        // Only rim slots: tyres and brake discs can carry "wheel" in their names too.
+        if (profile.isRim(child, m) && (name.includes('wheel') || name.includes('rim'))) {
+          wheelMaterialsRef.current.push(m);
+          m.color.copy(wheelColor);
+        } else if (name.includes('carbon')) {
+          carbonMaterialsRef.current.push(m);
+        } else if (name.includes('light')) {
+          lightMaterialsRef.current.push(m);
+        }
+      });
+
+      if (replacedPaint) child.material = isArray ? materials : materials[0];
+      if (isRim) rimMeshes.push(child);
+    });
+
+    bodyMaterialsRef.current = [bodyPaint];
+    caliperMaterialsRef.current = [caliperPaint];
+
+    sceneRef.current.add(model);
+    customModelGroupRef.current = model;
+
+    model.updateMatrixWorld(true);
+    originalRimMeshesRef.current = rimMeshes;
+    originalWheelsRef.current = detectWheels(rimMeshes);
+    rimIncludesTyreRef.current = profile.rimIncludesTyre;
+    requestRenderRef.current();
+
+    loadWheelPack()
+      .then(() => {
+        if (loadSeq !== loadSeqRef.current) return;
+        applyWheelSwap(configRef.current.rim, configRef.current.tire);
+        requestRenderRef.current();
+      })
+      .catch(() => {
+        console.warn('Wheel pack not available, using original wheels');
+        requestRenderRef.current();
+      });
+
+    setLoadProgress(null);
   };
 
   useEffect(() => {
@@ -605,19 +629,6 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     }
     requestRenderRef.current();
   }, [theme]);
-
-  // Trigger loading when customModelUrl changes after mount
-  useEffect(() => {
-    if (config.customModelUrl && sceneRef.current) {
-      loadCustomModel(config.customModelUrl);
-    } else if (!config.customModelUrl && carModelRef.current) {
-      loadSeqRef.current++;
-      removeCustomModel();
-      bodyMaterialsRef.current = [];
-      carModelRef.current.root.visible = true;
-      requestRenderRef.current();
-    }
-  }, [config.customModelUrl]);
 
   // Drag & drop handlers
   const handleDragOver = (e: React.DragEvent) => {
@@ -759,11 +770,7 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     carModel.updateConfiguration(configRef.current);
     scene.add(carModel.root);
     carModelRef.current = carModel;
-
-    // Load custom GLB model immediately on mount if provided
-    if (configRef.current.customModelUrl) {
-      loadCustomModel(configRef.current.customModelUrl);
-    }
+    // The selected car's GLB is loaded by the customModelUrl effect below.
 
     // 9. OrbitControls (disable damping on software WebGL so renders settle immediately)
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -929,8 +936,25 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
+      sceneRef.current = null;
+      carModelRef.current = null;
     };
   }, []);
+
+  // Load only the selected car's GLB. Declared after the scene setup effect so the
+  // scene exists on mount; no URL (no car chosen) means no GLB request at all.
+  useEffect(() => {
+    if (config.customModelUrl) {
+      loadCustomModel(config.customModelUrl);
+    } else if (carModelRef.current) {
+      loadSeqRef.current++;
+      removeCustomModel();
+      bodyMaterialsRef.current = [];
+      setLoadProgress(null);
+      carModelRef.current.root.visible = true;
+      requestRenderRef.current();
+    }
+  }, [config.customModelUrl]);
 
   return (
     <div

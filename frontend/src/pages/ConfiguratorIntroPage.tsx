@@ -72,18 +72,13 @@ export default function ConfiguratorIntroPage() {
 
     // Reset base config when carId changes
     useEffect(() => {
-        const modelData = getModelForCarId(carId)
+        const modelUrl = getModelForCarId(carId)?.url ?? null
         const nextModelName = carData?.tenPhienBan ?? 'Lamborghini'
         setConfig((prev) => {
-            if (prev.customModelUrl === modelData.url && prev.model === nextModelName) {
+            if ((prev.customModelUrl ?? null) === modelUrl && prev.model === nextModelName) {
                 return prev
             }
-            return {
-                ...createDefaultConfig(carId),
-                model: nextModelName,
-                customModelUrl: modelData.url,
-                customModelName: modelData.name,
-            }
+            return { ...createDefaultConfig(carId), model: nextModelName }
         })
     }, [carId, carData?.tenPhienBan])
 
