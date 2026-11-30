@@ -1,5 +1,3 @@
-import type { ModelStatus } from '../types'
-
 interface AdminModelsStatusBadgeProps {
     status: string
 }

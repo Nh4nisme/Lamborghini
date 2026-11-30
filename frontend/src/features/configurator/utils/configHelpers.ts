@@ -12,36 +12,15 @@ import {
     CALIPERS,
     INTERIOR_TRIMS,
 } from '../data/lamborghiniData'
+import { findCarModelById } from '../data/modelCatalog'
 
-/** Maps a database car ID (`ma_xe`) to its 3D GLB studio model. */
-export function getModelForCarId(id: number): { url: string; name: string } {
-    switch (id) {
-        case 1: // Revuelto
-            return {
-                url: '/models/lamborghini_revuelto-v1.glb',
-                name: 'Lamborghini Revuelto (3D Studio)',
-            }
-        case 2: // Temerario
-            return {
-                url: '/models/lamborghini_sc18_draco.glb',
-                name: 'Lamborghini Temerario (3D Studio)',
-            }
-        case 3: // Huracan
-            return {
-                url: '/models/2019_lamborghini_huracan-v3.glb',
-                name: 'Lamborghini Huracan (3D Studio)',
-            }
-        case 4: // Urus
-            return {
-                url: '/models/2023_lamborghini_urus_performante-v2.glb',
-                name: 'Lamborghini Urus (3D Studio)',
-            }
-        default:
-            return {
-                url: '/models/lamborghini_revuelto-v1.glb',
-                name: 'Lamborghini Revuelto (3D Studio)',
-            }
-    }
+/**
+ * Maps a database car ID (`ma_xe`) to its 3D GLB studio model.
+ * Returns null for a car without a GLB, so no default model gets downloaded for it.
+ */
+export function getModelForCarId(id: number): { url: string; name: string } | null {
+    const model = findCarModelById(id)
+    return model ? { url: model.modelUrl, name: `${model.displayName} (3D Studio)` } : null
 }
 
 /** Creates the baseline CarConfiguration for a given car ID. */
@@ -69,8 +48,8 @@ export function createDefaultConfig(carId: number): CarConfiguration {
         loungeMode: false,
         activeTab: 'colors',
         viewMode: 'exterior',
-        customModelUrl: modelData.url,
-        customModelName: modelData.name,
+        customModelUrl: modelData?.url ?? null,
+        customModelName: modelData?.name ?? null,
     }
 }
 
