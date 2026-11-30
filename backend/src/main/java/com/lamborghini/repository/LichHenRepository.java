@@ -16,6 +16,9 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
     // Đếm số lượng lịch hẹn của customer
     long countByKhachHang_MaKhachHang(Integer maKhachHang);
 
+    // UC028: đếm số lịch hẹn đang gắn với xe
+    long countByXe_MaXe(Integer maXe);
+
     @Query("SELECT lh FROM LichHen lh WHERE lh.emailLienHe = :email ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findByEmailLienHe(@Param("email") String email);
     

@@ -6,6 +6,7 @@ import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
+import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +56,14 @@ public class AdminController {
     public XeChiTietResponse getChiTietXe(@PathVariable Integer maXe) {
         return adminService.getChiTietXe(maXe);
     }
+    // UC028: xóa xe (chỉ khi chưa có trong lịch hẹn/bản cấu hình nào)
+    @DeleteMapping("/cars/{maXe}")
+    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'QUAN_LY_SAN_PHAM')")
+    public MessageResponse xoaXe(@PathVariable Integer maXe) {
+        adminService.xoaXe(maXe);
+        return new MessageResponse("Xóa xe thành công");
+    }
+
     //Xóa tài khoản customer
     @DeleteMapping("/customers/{maKH}")
     @PreAuthorize("hasRole('ADMIN')")
