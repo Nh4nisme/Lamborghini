@@ -26,6 +26,7 @@ import com.lamborghini.exception.FieldValidationExcrption;
 import com.lamborghini.repository.KhachHangRepository;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.repository.TokenBiThuHoiRepository;
+import com.lamborghini.utils.CountryUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -151,6 +152,8 @@ public class AuthService {
         KhachHang khachHang = new KhachHang();
 
         khachHang.setTaiKhoan(tk);
+        String quocGia = CountryUtils.getCountryCode(req.quocGia());
+        khachHang.setMaQuocGia(quocGia);
         khachHangRepository.save(khachHang);
 
         eventPublisher.publishEvent(new DangKyThanhCongEvent(email, tk.getHoTen()));
@@ -182,6 +185,8 @@ public class AuthService {
         GoogleIdToken.Payload payload = idToken.getPayload();
         String email = payload.getEmail().trim().toLowerCase();
         String name = (String) payload.get("name");
+        String locale = payload.get("locale").toString();
+        String maQuocGia = CountryUtils.getCountryCodeFromLocale(locale);
         if (name == null || name.isBlank()) {
             name = email.split("@")[0]; // fallback nếu tài khoản google không có tên
         }
@@ -204,6 +209,7 @@ public class AuthService {
             // tạo bản ghi KhachHang liên kết
             KhachHang khachHang = new KhachHang();
             khachHang.setTaiKhoan(tk);
+            khachHang.setMaQuocGia(maQuocGia);
             khachHangRepository.save(khachHang);
         } else {
             LocalDateTime now = LocalDateTime.now();

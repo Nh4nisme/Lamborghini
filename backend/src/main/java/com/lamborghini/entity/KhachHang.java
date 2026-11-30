@@ -27,10 +27,8 @@ public class KhachHang {
     private TaiKhoan taiKhoan;
 
 
-    @Column(name = "dia_chi")
-    private String diaChi;
+    @Column(name = "ma_quoc_gia")
+    private String maQuocGia;
 
-    @Column(name = "ngay_sinh")
-    private LocalDateTime ngaySinh;
 
 }
