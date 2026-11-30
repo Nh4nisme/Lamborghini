@@ -42,7 +42,7 @@ public class AdminController {
         return adminService.searchXeCuaDanhMucXeAdmin(req);
     }
     //Cập nhật xe trong hệ thống
-    @PatchMapping("/car/{maXe}")
+    @PatchMapping("/cars/{maXe}")
     public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @RequestBody CapNhatXeRequest request) {
         return ResponseEntity.ok(modelService.capNhatXeMotPhan(maXe, request));
     }

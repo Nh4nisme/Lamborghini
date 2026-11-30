@@ -105,6 +105,7 @@ public class SecurityConfig {
                                 "/api/appointments/**"
                         ).permitAll()
                         // theo vai trò
+                        .requestMatchers("/api/admin/cars/**").hasRole("ADMIN_QUAN_LY_SAN_PHAM")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/dealer/**").hasRole("DEALER")
                         // còn lại phải đăng nhập
