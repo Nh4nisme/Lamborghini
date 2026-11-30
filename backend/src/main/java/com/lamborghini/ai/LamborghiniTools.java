@@ -29,7 +29,7 @@ public class LamborghiniTools {
             @ToolParam(description = "Giá tối thiểu (VNĐ)", required = false) Long minPrice,
             @ToolParam(description = "Giá tối đa (VNĐ)", required = false) Long maxPrice) {
         String k = keyword == null ? "" : keyword.toLowerCase(Locale.ROOT);
-        return xeRepository.findByTrangThai(TrangThaiXe.DANG_BAN).stream()
+        return xeRepository.findByTrangThai(TrangThaiXe.HIEN_THI).stream()
                 .filter(x -> x.getTenPhienBan() != null
                         && x.getTenPhienBan().toLowerCase(Locale.ROOT).contains(k))
                 .filter(x -> inRange(x.getGiaKhoiDiem(), minPrice, maxPrice))

@@ -1,14 +1,15 @@
 package com.lamborghini.controller;
 
 
+import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
+import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.service.AdminService;
+import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,6 +19,7 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final ModelService modelService;
 
     // ------------ chức năng danh mục xe cuar admin -----------------------
     // lấy toàn bộ xe trong hệ thống
@@ -39,6 +41,9 @@ public class AdminController {
     public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(@RequestBody SearchDanhMucXeRequest req) {
         return adminService.searchXeCuaDanhMucXeAdmin(req);
     }
-
-
+    //Cập nhật xe trong hệ thống
+    @PatchMapping("/car/{maXe}")
+    public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @RequestBody CapNhatXeRequest request) {
+        return ResponseEntity.ok(modelService.capNhatXeMotPhan(maXe, request));
+    }
 }

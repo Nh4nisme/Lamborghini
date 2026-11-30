@@ -41,10 +41,10 @@ const roleConfigs: Record<UserRole, {
   },
   admin: {
     title: 'ADMIN AREA',
-    defaultPath: '/my-space/admin/search',
+    defaultPath: '/my-space/admin/models',
     menuItems: [
+      { icon: Car, label: 'Danh mục xe', path: '/my-space/admin/models' },
       { icon: LayoutGrid, label: 'Tìm kiếm', path: '' },
-      { icon: Car, label: 'Danh mục xe', path: '' },
       { icon: Users, label: 'Tài khoản', path: '' },
       { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '' },
       { icon: Settings, label: 'Showroom', path: '' },
