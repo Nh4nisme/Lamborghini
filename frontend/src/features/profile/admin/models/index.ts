@@ -9,8 +9,6 @@ export {
     useDeleteAdminModel,
     useCreateAdminModel,
     useUpdateAdminModel,
-    usePatchAdminModel,
-    useToggleModelStatus,
 } from './hooks'
 
 // API

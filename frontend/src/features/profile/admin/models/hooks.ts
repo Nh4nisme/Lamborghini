@@ -52,7 +52,7 @@ export const useCreateAdminModel = () => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (data: Omit<AdminModel, 'id'>) => adminModelsApi.createModel(data),
+        mutationFn: (data: Omit<AdminModel, 'maXe'>) => adminModelsApi.createModel(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin', 'models'] })
         },
@@ -66,53 +66,10 @@ export const useUpdateAdminModel = () => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: ({ maDongXe, data }: { maDongXe: string; data: Partial<AdminModel> }) =>
-            adminModelsApi.updateModel(maDongXe, data),
+        mutationFn: ({ maXe, data }: { maXe: string; data: Partial<AdminModel> }) =>
+            adminModelsApi.updateModel(maXe, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin', 'models'] })
         },
     })
-}
-
-/**
- * Hook cập nhật xe một phần (partial update)
- * Chỉ update các field được cung cấp
- */
-export const usePatchAdminModel = () => {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn: ({ maXe, data }: { maXe: string; data: Partial<AdminModel> }) =>
-            adminModelsApi.patchModel(maXe, data),
-        onSuccess: (updatedModel) => {
-            // Optimistic update: Cập nhật cache ngay lập tức
-            queryClient.setQueryData(['admin', 'models'], (oldData: AdminModel[] | undefined) => {
-                if (!oldData) return oldData
-                return oldData.map((model) => (model.id === updatedModel.id ? updatedModel : model))
-            })
-
-            // Invalidate để refetch (backup)
-            queryClient.invalidateQueries({ queryKey: ['admin', 'models'] })
-        },
-    })
-}
-
-/**
- * Hook toggle trạng thái xe
- * Shorthand cho use case phổ biến nhất
- */
-export const useToggleModelStatus = () => {
-    const patchMutation = usePatchAdminModel()
-
-    return {
-        toggleStatus: (maXe: string, currentStatus: 'visible' | 'draft') => {
-            const newStatus = currentStatus === 'visible' ? 'draft' : 'visible'
-            return patchMutation.mutate({
-                maXe,
-                data: { status: newStatus },
-            })
-        },
-        isLoading: patchMutation.isPending,
-        error: patchMutation.error,
-    }
 }

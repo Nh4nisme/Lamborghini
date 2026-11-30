@@ -8,86 +8,89 @@ function getAuthHeaders(): HeadersInit {
 
 export const adminModelsApi = {
     /**
-     * Lấy tất cả dòng xe trong hệ thống (admin)
+     * Lấy tất cả xe trong hệ thống (admin)
+     * GET /api/admin/cars
      */
-    getAllModels: async (): Promise<AdminModel[]> => {
-        const response = await http.get('/api/admin/dong-xe', {
-            headers: getAuthHeaders(),
-        })
-        return response.json()
-    },
-
-    /**
-     * Lấy dòng xe theo trạng thái
-     */
-    getModelsByStatus: async (status: 'visible' | 'draft'): Promise<AdminModel[]> => {
-        const endpoint = status === 'visible' ? '/api/admin/dong-xe/hienThi' : '/api/admin/dong-xe/banNhap'
-        const response = await http.get(endpoint, {
-            headers: getAuthHeaders(),
-        })
-        return response.json()
-    },
-
-    /**
-     * Tìm kiếm dòng xe
-     */
-    searchModels: async (keyword: string): Promise<AdminModel[]> => {
-        const response = await http.get('/api/admin/dong-xe/search', {
-            params: { keyword },
-            headers: getAuthHeaders(),
-        })
-        return response.json()
-    },
-
-    /**
-     * Xóa dòng xe
-     */
-    deleteModel: async (maDongXe: string): Promise<void> => {
-        await http.delete(`/api/admin/dong-xe/${maDongXe}`, {
+    getAllModels: (): Promise<AdminModel[]> => {
+        return http<AdminModel[]>('/admin/cars', {
             headers: getAuthHeaders(),
         })
     },
 
     /**
-     * Thêm dòng xe mới
+     * Lấy xe theo trạng thái
+     * GET /api/admin/cars/hienThi hoặc /api/admin/cars/banNhap
      */
-    createModel: async (data: Omit<AdminModel, 'id'>): Promise<AdminModel> => {
-        const response = await http.post('/api/admin/dong-xe', {
+    getModelsByStatus: (status: 'visible' | 'draft'): Promise<AdminModel[]> => {
+        const endpoint = status === 'visible' ? '/admin/cars/hienThi' : '/admin/cars/banNhap'
+        return http<AdminModel[]>(endpoint, {
+            headers: getAuthHeaders(),
+        })
+    },
+
+    /**
+     * Tìm kiếm xe
+     * GET /api/admin/cars/searchDanhMucXe
+     */
+    searchModels: (keyword: string): Promise<AdminModel[]> => {
+        return http<AdminModel[]>(`/admin/cars/searchDanhMucXe?keyword=${encodeURIComponent(keyword)}`, {
+            headers: getAuthHeaders(),
+        })
+    },
+
+    /**
+     * Xóa xe
+     * DELETE /api/admin/car/{maXe}
+     */
+    deleteModel: (maXe: string): Promise<void> => {
+        return http<void>(`/admin/car/${maXe}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders(),
+        })
+    },
+
+    /**
+     * Thêm xe mới
+     * POST /api/admin/car
+     */
+    createModel: (data: Omit<AdminModel, 'maXe'>): Promise<AdminModel> => {
+        return http<AdminModel>('/admin/car', {
+            method: 'POST',
             body: JSON.stringify(data),
             headers: {
                 'Content-Type': 'application/json',
                 ...getAuthHeaders(),
             },
         })
-        return response.json()
     },
 
     /**
-     * Cập nhật dòng xe (full update)
+     * Cập nhật xe (full update)
+     * PUT /api/admin/car/{maXe}
      */
-    updateModel: async (maDongXe: string, data: Partial<AdminModel>): Promise<AdminModel> => {
-        const response = await http.put(`/api/admin/dong-xe/${maDongXe}`, {
+    updateModel: (maXe: string, data: Partial<AdminModel>): Promise<AdminModel> => {
+        return http<AdminModel>(`/admin/car/${maXe}`, {
+            method: 'PUT',
             body: JSON.stringify(data),
             headers: {
                 'Content-Type': 'application/json',
                 ...getAuthHeaders(),
             },
         })
-        return response.json()
     },
 
     /**
      * Cập nhật xe một phần (partial update)
-     * Chỉ gửi các field cần thay đổi
+     * PATCH /api/admin/car/{maXe}
      */
-    patchModel: async (maXe: string, data: Partial<AdminModel>): Promise<AdminModel> => {
-        const response = await http.patch(`/api/admin/car/${maXe}`, {
+    patchModel: (maXe: string, data: Partial<AdminModel>): Promise<AdminModel> => {
+        return http<AdminModel>(`/admin/car/${maXe}`, {
+            method: 'PATCH',
             body: JSON.stringify(data),
             headers: {
                 'Content-Type': 'application/json',
                 ...getAuthHeaders(),
             },
         })
-        return response.json()
     },
 }

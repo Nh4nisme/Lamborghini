@@ -1,16 +1,21 @@
-import { CheckCircle2, AlertTriangle } from 'lucide-react'
 import type { ModelStatus } from '../types'
 
 interface AdminModelsStatusBadgeProps {
-    status: ModelStatus
+    status: string
 }
 
 export function AdminModelsStatusBadge({ status }: AdminModelsStatusBadgeProps) {
-    const isVisible = status === 'visible'
-    const Icon = isVisible ? CheckCircle2 : AlertTriangle
+    const isVisible = status === 'HIEN_THI'
+    
     return (
-        <span className="inline-flex items-center gap-1.5 border border-lambo-primary bg-lambo-bold-black px-2 py-1 font-barlow-text text-xs font-medium tracking-wide text-lambo-secondary">
-            <Icon className="h-3.5 w-3.5 text-lambo-primary" />
+        <span
+            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-barlow-text text-xs font-medium tracking-wide ${
+                isVisible
+                    ? 'border-green-500 bg-green-500/10 text-green-500'
+                    : 'border-yellow-500 bg-yellow-500/10 text-yellow-500'
+            }`}
+        >
+            <span className="h-2 w-2 rounded-full bg-current"></span>
             {isVisible ? 'Hiển thị' : 'Bản nháp'}
         </span>
     )
