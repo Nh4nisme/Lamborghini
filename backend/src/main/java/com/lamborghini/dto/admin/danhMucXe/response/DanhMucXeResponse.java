@@ -1,4 +1,4 @@
-package com.lamborghini.dto.admin.xe.response;
+package com.lamborghini.dto.admin.danhMucXe.response;
 
 public record DanhMucXeResponse(
         String mauXe,

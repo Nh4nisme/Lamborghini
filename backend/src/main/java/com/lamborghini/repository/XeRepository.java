@@ -52,6 +52,13 @@ public interface XeRepository extends JpaRepository<Xe, Integer> {
     @Query(value = "SELECT x.*\n" +
             "FROM xe x\n" +
             "WHERE x.trang_thai = 'BAN_NHAP'", nativeQuery = true)
-    List<Xe> getAddXeDangLaBanNhap();
+    List<Xe> getAllXeDangLaBanNhap();
+    // tìm kiếm xe theo tên, mã xe, dòng xe
+    @Query(value = "SELECT x.*\n" +
+            "FROM xe x\n" +
+            "WHERE\n" +
+            "    LOWER(x.ten_phien_ban) LIKE LOWER(CONCAT('%', :keyword, '%'))\n" +
+            "    OR CAST(x.ma_xe AS CHAR) = TRIM(:keyword);", nativeQuery = true)
+    List<Xe> searchXeCuaDanhMucXeAdmin(@Param("keyword") String keyword);
 
 }

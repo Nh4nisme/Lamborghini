@@ -1,6 +1,7 @@
 package com.lamborghini.service;
 
-import com.lamborghini.dto.admin.xe.response.DanhMucXeResponse;
+import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
+import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.entity.Xe;
 import com.lamborghini.repository.XeRepository;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +51,22 @@ public class AdminService {
     // admin lấy tất cả model có trạng thái BAN_NHAP trong hệ thống
     public List<DanhMucXeResponse> getAllXeDangLaBanNhap() {
 
-        List<Xe> danhSachXe = xeRepository.getAddXeDangLaBanNhap();
+        List<Xe> danhSachXe = xeRepository.getAllXeDangLaBanNhap();
+
+        return danhSachXe.stream()
+                .map(x -> new DanhMucXeResponse(
+                        x.getTenPhienBan(),
+                        String.format("MD-%03d", x.getMaXe()),
+                        x.getDongCo(),
+                        x.getTocDoToiDa(),
+                        x.getTrangThai().toString()
+                )).toList();
+
+    }
+    // admin tìm kiếm xe trong phần danh mục xe của admin
+    public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(SearchDanhMucXeRequest req) {
+
+        List<Xe> danhSachXe = xeRepository.searchXeCuaDanhMucXeAdmin(req.keyword());
 
         return danhSachXe.stream()
                 .map(x -> new DanhMucXeResponse(

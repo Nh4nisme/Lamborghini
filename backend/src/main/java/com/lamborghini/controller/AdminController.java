@@ -1,10 +1,12 @@
 package com.lamborghini.controller;
 
 
-import com.lamborghini.dto.admin.xe.response.DanhMucXeResponse;
+import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
+import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,6 +34,10 @@ public class AdminController {
     @GetMapping("/cars/banNhap")
     public List<DanhMucXeResponse> getAllXeDangLaBanNhap() {
         return adminService.getAllXeDangLaBanNhap();
+    }
+    @GetMapping("/cars/searchDanhMucXe")
+    public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(@RequestBody SearchDanhMucXeRequest req) {
+        return adminService.searchXeCuaDanhMucXeAdmin(req);
     }
 
 
