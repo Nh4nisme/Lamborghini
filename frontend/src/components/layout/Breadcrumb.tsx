@@ -72,7 +72,8 @@ const getFallbackLabel = (segment: string, id: string): string => {
         '4': 'Urus',
     }
 
-    if (segment === 'models' || segment === 'configurator') {
+    // Chỉ /models/:id là maDongXe. /configurator/:id là maXe (Urus = 8..10), không tra bảng này.
+    if (segment === 'models') {
         return modelNames[id] || `Model ${id}`
     }
 
@@ -88,9 +89,8 @@ export default function Breadcrumb() {
 
     // Detect dynamic IDs from path
     const pathSegments = location.pathname.split('/').filter(Boolean)
-    const modelId = pathSegments[0] === 'models' && pathSegments[1] ? pathSegments[1] : 
-                    pathSegments[0] === 'configurator' && pathSegments[1] ? pathSegments[1] : 
-                    undefined
+    // API modeldetail nhận maDongXe, nên chỉ lấy id từ /models/:id (không lấy maXe của /configurator/:id)
+    const modelId = pathSegments[0] === 'models' && pathSegments[1] ? pathSegments[1] : undefined
     const newsId = pathSegments[0] === 'news' && pathSegments[1] ? pathSegments[1] : undefined
 
     // Fetch dynamic data
@@ -124,7 +124,7 @@ export default function Breadcrumb() {
                 let label = getFallbackLabel(previousSegment, segment)
                 
                 // Only use API data if it's loaded and available
-                if (previousSegment === 'models' || previousSegment === 'configurator') {
+                if (previousSegment === 'models') {
                     // Use modelName if loaded, otherwise keep fallback
                     if (modelName) {
                         label = modelName

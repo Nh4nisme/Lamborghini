@@ -10,7 +10,7 @@ import java.math.BigInteger;
 import java.util.List;
 
 public interface XeRepository extends JpaRepository<Xe, Integer> {
-    Xe findFirstByDongXe_MaDongXe(Integer maDongXe);
+    Xe findFirstByDongXe_MaDongXeOrderByMaXeAsc(Integer maDongXe);
 
     Xe findByMaXe(Integer maXe);
 

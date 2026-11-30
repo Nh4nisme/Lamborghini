@@ -18,6 +18,8 @@ export interface TuyChon {
 
 export interface XeConfigurator {
     maXe: number
+    /** dòng xe chứa phiên bản này (Urus: maXe 8..10 -> maDongXe 4) */
+    maDongXe?: number
     tenPhienBan: string
     giaKhoiDiem: number
     dongCo: string

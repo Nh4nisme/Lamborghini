@@ -41,8 +41,13 @@ public class ModelService {
     // api cho trang model detail của một xe cụ thể
     @Transactional
     public ModelDetailResponse getModelDetailTheoMaDongXe(Integer maDongXe) {
-        Xe xe = xeRepository.findFirstByDongXe_MaDongXe(maDongXe);
-        List<PhuTungCoBan> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(maDongXe);
+        // Phiên bản đại diện = phiên bản có maXe nhỏ nhất của dòng (Revuelto 1, Temerario 2, Huracán 3, Urus 8)
+        Xe xe = xeRepository.findFirstByDongXe_MaDongXeOrderByMaXeAsc(maDongXe);
+        if (xe == null) {
+            throw new FieldValidationExcrption("maDongXe", "Không tìm thấy xe thuộc dòng xe này");
+        }
+        // Phụ tùng gắn với maXe, không phải maDongXe (Urus: maDongXe 4 nhưng maXe 8)
+        List<PhuTungCoBan> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(xe.getMaXe());
         return new ModelDetailResponse(xe, danhSachPhuTung);
     }
 

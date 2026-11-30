@@ -64,11 +64,16 @@ const ModelShowcasePage: React.FC = () => {
     );
   }
 
+  // `modelId` là maDongXe (route /models/:id), còn configurator cần maXe của phiên bản.
+  // API modeldetail trả về phiên bản đại diện của dòng xe, nên dùng maXe của nó
+  // (vd. Urus: maDongXe = 4 -> maXe = 8; maXe = 4 là Huracán EVO Spyder).
+  const openConfigurator = () => navigate(`/configurator/${modelDetail.xe.maXe}`);
+
   return (
     <div className="bg-lambo-bold-black min-h-screen">
       <HeroSection
         carData={carData}
-        onOpenConfigurator={() => navigate(`/configurator/${modelId}`)}
+        onOpenConfigurator={openConfigurator}
         onOpenEnquiry={() => setIsEnquiryOpen(true)}
       />
       
@@ -81,14 +86,14 @@ const ModelShowcasePage: React.FC = () => {
       {/* Detail Gallery (In Detail) */}
       <DetailGallerySection carData={carData} />
       <TechnicalSpecsSection carData={carData} onOpenEnquiry={() => setIsEnquiryOpen(true)} />
-      <AdPersonamSection carData={carData} onOpenConfigurator={() => navigate(`/configurator/${modelId}`)} />
+      <AdPersonamSection carData={carData} onOpenConfigurator={openConfigurator} />
       <JourneySection 
         carData={carData}
         onOpenEnquiry={() => setIsEnquiryOpen(true)}
-        onOpenConfigurator={() => navigate(`/configurator/${modelId}`)}
+        onOpenConfigurator={openConfigurator}
       />
       <NextChapterCTA 
-        onOpenConfigurator={() => navigate(`/configurator/${modelId}`)}
+        onOpenConfigurator={openConfigurator}
         onOpenEnquiry={() => setIsEnquiryOpen(true)}
       />
 
