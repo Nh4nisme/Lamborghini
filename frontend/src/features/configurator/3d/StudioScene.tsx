@@ -32,6 +32,12 @@ import {
 } from './wheelSwap';
 import { UploadCloud, CheckCircle2 } from 'lucide-react';
 
+// Nền studio 3D: đen hoặc trắng tuyệt đối theo theme
+const studioBackground = (theme: string | undefined) => (theme === 'light' ? '#ffffff' : '#000000');
+// Độ đậm bóng xe trên sàn (sàn dùng ShadowMaterial nên chỉ thấy bóng)
+const FLOOR_SHADOW_OPACITY_LIGHT = 0.18;
+const FLOOR_SHADOW_OPACITY_DARK = 0.6;
+
 interface StudioSceneProps {
   config: CarConfiguration;
   activeCameraPreset: CameraPreset;
@@ -88,7 +94,7 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
   const carModelRef = useRef<LamborghiniRevueltoModel | null>(null);
   const customModelGroupRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
-  const floorMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const floorMatRef = useRef<THREE.ShadowMaterial | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const targetCamPos = useRef<THREE.Vector3>(CAMERA_POSITIONS.three_quarter_front.pos.clone());
@@ -614,17 +620,14 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
   useEffect(() => {
     if (!sceneRef.current) return;
     const isLight = theme === 'light';
-    const bgColor = isLight ? '#f2f3f5' : '#0a0b0e';
-    const floorColor = isLight ? '#e6e8eb' : '#14161d';
+    const bgColor = studioBackground(theme);
 
     sceneRef.current.background = new THREE.Color(bgColor);
     if (sceneRef.current.fog) {
       sceneRef.current.fog.color.set(bgColor);
     }
     if (floorMatRef.current) {
-      floorMatRef.current.color.set(floorColor);
-      floorMatRef.current.roughness = isLight ? 0.38 : 0.28;
-      floorMatRef.current.metalness = isLight ? 0.15 : 0.55;
+      floorMatRef.current.opacity = isLight ? FLOOR_SHADOW_OPACITY_LIGHT : FLOOR_SHADOW_OPACITY_DARK;
       floorMatRef.current.needsUpdate = true;
     }
     requestRenderRef.current();
@@ -676,8 +679,7 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     const scene = new THREE.Scene();
     sceneRef.current = scene;
     const isLightInitial = theme === 'light';
-    const initBg = isLightInitial ? '#f2f3f5' : '#0a0b0e';
-    const initFloor = isLightInitial ? '#e6e8eb' : '#14161d';
+    const initBg = studioBackground(theme);
     scene.background = new THREE.Color(initBg);
     scene.fog = new THREE.Fog(initBg, 12, 38);
 
@@ -736,10 +738,9 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
 
     // 7. Reflective Studio Floor & Runway Grid
     const floorGeo = new THREE.PlaneGeometry(60, 60);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: initFloor,
-      roughness: isLightInitial ? 0.38 : 0.28,
-      metalness: isLightInitial ? 0.15 : 0.55,
+    // Sàn trong suốt, chỉ hiện bóng đổ: nền phía sau giữ nguyên đen/trắng tuyệt đối, không lộ mép sàn
+    const floorMat = new THREE.ShadowMaterial({
+      opacity: isLightInitial ? FLOOR_SHADOW_OPACITY_LIGHT : FLOOR_SHADOW_OPACITY_DARK,
     });
     floorMatRef.current = floorMat;
     const floor = new THREE.Mesh(floorGeo, floorMat);
