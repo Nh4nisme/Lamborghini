@@ -26,3 +26,32 @@ export interface PaginationInfo {
     to: number
     total: number
 }
+
+export interface AdminPhuTung {
+    maPhuTung: number
+    tenPhuTung: string
+    moTa: string | null
+}
+
+/** Theo XeChiTietResponse từ GET /api/admin/cars/{maXe} (UC026) */
+export interface AdminModelDetail {
+    maXe: number
+    maHienThi: string
+    tenPhienBan: string
+    giaKhoiDiem: number
+    dongCo: string
+    congSuat: number
+    tocDoToiDa: number
+    giaToc: number | null
+    tocDoDongCo: number | null
+    phanKhoi: number | null
+    hinhAnh: string
+    moTa: string | null
+    trangThai: string
+    maDongXe: number | null
+    tenDongXe: string | null
+    danhSachPhuTung: AdminPhuTung[]
+}
+
+// Danh sách trả mã hiển thị "MD-001" (backend format MD-%03d từ maXe); API chi tiết và xóa cần maXe dạng số.
+export const maXeSo = (code: string) => Number(code.replace(/\D/g, ''))

@@ -1,26 +1,30 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ScrollToTop } from '../../../../components/feedback'
 import {
     PAGE_SIZE,
+    maXeSo,
     type AdminModel,
+    type DeleteTarget,
     type TabKey,
+    AdminModelDeleteDialog,
     AdminModelsHeader,
     AdminModelsToolbar,
     AdminModelsStatusTabs,
     AdminModelsTable,
     AdminModelsTableFooter,
     useAdminModels,
-    useDeleteAdminModel,
 } from '../../../../features/profile/admin/models'
 
 export default function AdminModelsPage() {
     const [query, setQuery] = useState('')
     const [tab, setTab] = useState<TabKey>('all')
     const [page, setPage] = useState(1)
+    const [deleting, setDeleting] = useState<DeleteTarget | null>(null)
+    const navigate = useNavigate()
 
     // Fetch data từ API
     const { data: models = [], isLoading, isError, error } = useAdminModels()
-    const { mutate: deleteModel } = useDeleteAdminModel()
 
     const counts = useMemo<Record<TabKey, number>>(
         () => ({
@@ -47,18 +51,7 @@ export default function AdminModelsPage() {
     const start = (currentPage - 1) * PAGE_SIZE
     const pageItems = filtered.slice(start, start + PAGE_SIZE)
 
-    const handleDelete = (model: AdminModel) => {
-        if (window.confirm(`Xóa mẫu xe ${model.mauXe}?`)) {
-            deleteModel(model.maXe, {
-                onSuccess: () => {
-                    alert('Đã xóa thành công!')
-                },
-                onError: (error) => {
-                    alert('Xóa thất bại: ' + error.message)
-                },
-            })
-        }
-    }
+    const handleDelete = (model: AdminModel) => setDeleting({ maXe: maXeSo(model.maXe), ten: model.mauXe })
 
     return (
         <>
@@ -106,7 +99,7 @@ export default function AdminModelsPage() {
                         <>
                             <AdminModelsTable
                                 models={pageItems}
-                                onDetail={() => alert('Tính năng đang phát triển')}
+                                onDetail={(m) => navigate(`/my-space/admin/models/${maXeSo(m.maXe)}`)}
                                 onDelete={handleDelete}
                             />
 
@@ -122,6 +115,8 @@ export default function AdminModelsPage() {
                     )}
                 </div>
             </div>
+
+            <AdminModelDeleteDialog target={deleting} onClose={() => setDeleting(null)} onDeleted={() => setDeleting(null)} />
         </>
     )
 }

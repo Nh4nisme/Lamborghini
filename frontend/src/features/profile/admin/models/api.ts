@@ -1,5 +1,6 @@
 import { http } from '../../../../api/http'
-import type { AdminModel } from './types'
+import { adminHttp } from '../adminHttp'
+import type { AdminModel, AdminModelDetail } from './types'
 
 function getAuthHeaders(): HeadersInit {
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
@@ -39,15 +40,16 @@ export const adminModelsApi = {
     },
 
     /**
-     * Xóa xe
-     * DELETE /api/admin/car/{maXe}
+     * Xem chi tiết xe (UC026)
+     * GET /api/admin/cars/{maXe}
      */
-    deleteModel: (maXe: string): Promise<void> => {
-        return http<void>(`/admin/car/${maXe}`, {
-            method: 'DELETE',
-            headers: getAuthHeaders(),
-        })
-    },
+    getModelDetail: (maXe: number): Promise<AdminModelDetail> => adminHttp<AdminModelDetail>(`/admin/cars/${maXe}`),
+
+    /**
+     * Xóa xe (UC028), backend trả 409 nếu xe đang có lịch hẹn hoặc bản cấu hình
+     * DELETE /api/admin/cars/{maXe}
+     */
+    deleteModel: (maXe: number): Promise<void> => adminHttp<void>(`/admin/cars/${maXe}`, { method: 'DELETE' }),
 
     /**
      * Thêm xe mới
