@@ -1,7 +1,10 @@
 import { adminHttp } from '../adminHttp'
-import type { AdminAppointmentDetail, TransferRequest } from './types'
+import type { AdminAppointmentDetail, AdminAppointmentListItem, TransferRequest } from './types'
 
 export const adminAppointmentsApi = {
+    /** UC035: GET /api/admin/appointments */
+    getList: () => adminHttp<AdminAppointmentListItem[]>('/admin/appointments'),
+
     /** UC036: GET /api/admin/appointments/{id} */
     getDetail: (id: number) => adminHttp<AdminAppointmentDetail>(`/admin/appointments/${id}`),
 

@@ -21,6 +21,22 @@ export interface LichSuDieuChuyen {
     ngayDieuChuyen: string | null
 }
 
+/** Theo AdminAppointmentListItem từ GET /api/admin/appointments (UC035), đã sắp theo mã tăng dần */
+export interface AdminAppointmentListItem {
+    maLichHen: number
+    maYeuCau: string
+    loaiLichHen: string
+    trangThai: AppointmentStatus
+    thoiGianHen: string
+    ngayTao: string
+    hoTenLienHe: string
+    tenXe: string
+    maShowroom: number
+    tenShowroom: string
+    maNV: number | null
+    tenDealer: string | null
+}
+
 /** Theo AdminAppointmentDetailResponse từ GET /api/admin/appointments/{id} (UC036) */
 export interface AdminAppointmentDetail {
     maLichHen: number
@@ -60,6 +76,3 @@ export const canTransfer = (status: AppointmentStatus) => status === 'CHO_XAC_NH
 // Backend trả ISO không có múi giờ ("2026-11-14T11:00:00"), cắt chuỗi như các trang dealer để không lệch ngày.
 export const formatDate = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/')
 export const formatDateTime = (iso: string) => `${formatDate(iso)} · ${iso.slice(11, 16)}`
-
-// "LH-0011" hoặc "11" -> 11; không hợp lệ -> NaN
-export const parseMaYeuCau = (value: string) => Number(value.replace(/\D/g, '') || NaN)

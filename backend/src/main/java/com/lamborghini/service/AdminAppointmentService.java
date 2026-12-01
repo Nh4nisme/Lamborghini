@@ -2,6 +2,7 @@ package com.lamborghini.service;
 
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
+import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListItem;
 import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
 import com.lamborghini.dto.admin.lichhen.response.LichSuDieuChuyenResponse;
 import com.lamborghini.entity.*;
@@ -36,6 +37,27 @@ public class AdminAppointmentService {
     private final ThongBaoRepository thongBaoRepository;
 
     private static final DateTimeFormatter GIO_NGAY = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+
+    // UC035: danh sách toàn bộ yêu cầu/lịch hẹn, sắp theo mã tăng dần
+    // shortcut: trả hết một lần, chưa phân trang; thêm Pageable khi số lịch hẹn lên vài nghìn
+    @Transactional(readOnly = true)
+    public List<AdminAppointmentListItem> getDanhSachYeuCau() {
+        return lichHenRepository.findAllForAdmin().stream()
+                .map(lh -> new AdminAppointmentListItem(
+                        lh.getMaLichHen(),
+                        maYeuCau(lh),
+                        lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : null,
+                        lh.getTrangThaiLichHen() != null ? lh.getTrangThaiLichHen().name() : null,
+                        lh.getThoiGianHen(),
+                        lh.getNgayTao(),
+                        lh.getHoTenLienHe(),
+                        lh.getXe().getTenPhienBan(),
+                        lh.getShowroom().getMaShowroom(),
+                        lh.getShowroom().getTenShowroom(),
+                        lh.getNhanVien() != null ? lh.getNhanVien().getMaNV() : null,
+                        lh.getNhanVien() != null ? lh.getNhanVien().getTaiKhoan().getHoTen() : null))
+                .toList();
+    }
 
     // UC036: admin xem chi tiết yêu cầu (Dealer đang xử lý + lịch sử điều chuyển)
     @Transactional(readOnly = true)
@@ -81,8 +103,9 @@ public class AdminAppointmentService {
                     "Dealer mới phải thuộc cùng showroom với yêu cầu");
         }
 
-        QuanTriVien admin = quanTriVienRepository.findByTaiKhoan_MaTaiKhoan(maTK)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản không phải quản trị viên"));
+        // Quyền chỉ xét theo vai_tro = ADMIN. Nếu admin chưa có dòng quan_tri_vien thì vẫn điều chuyển được,
+        // chỉ không ghi được dòng nhật ký "admin nào xử lý" (khóa ngoại ma_qt bắt buộc).
+        QuanTriVien admin = quanTriVienRepository.findByTaiKhoan_MaTaiKhoan(maTK).orElse(null);
 
         // Ghi lịch sử: dùng yêu cầu đang chờ xử lý của Dealer nếu có, nếu không thì admin tự tạo bản ghi
         YeuCauDieuChuyen yeuCau = yeuCauDieuChuyenRepository
@@ -108,17 +131,19 @@ public class AdminAppointmentService {
             yeuCau.setNhanVienThayThe(dealerMoi);
             yeuCau = yeuCauDieuChuyenRepository.save(yeuCau);
 
-            QuanTriVienYeuCauDieuChuyenId id = new QuanTriVienYeuCauDieuChuyenId();
-            id.setMaQT(admin.getMaQT());
-            id.setMaYeuCauDieuChuyen(yeuCau.getMaYeuCauDieuChuyen());
+            if (admin != null) {
+                QuanTriVienYeuCauDieuChuyenId id = new QuanTriVienYeuCauDieuChuyenId();
+                id.setMaQT(admin.getMaQT());
+                id.setMaYeuCauDieuChuyen(yeuCau.getMaYeuCauDieuChuyen());
 
-            QuanTriVienYeuCauDieuChuyen nhatKy = new QuanTriVienYeuCauDieuChuyen();
-            nhatKy.setId(id);
-            nhatKy.setQuanTriVien(admin);
-            nhatKy.setYeuCauDieuChuyen(yeuCau);
-            nhatKy.setLyDo(lyDo);
-            nhatKy.setNgayDieuChuyen(LocalDate.now());
-            quanTriVienYeuCauDieuChuyenRepository.save(nhatKy);
+                QuanTriVienYeuCauDieuChuyen nhatKy = new QuanTriVienYeuCauDieuChuyen();
+                nhatKy.setId(id);
+                nhatKy.setQuanTriVien(admin);
+                nhatKy.setYeuCauDieuChuyen(yeuCau);
+                nhatKy.setLyDo(lyDo);
+                nhatKy.setNgayDieuChuyen(LocalDate.now());
+                quanTriVienYeuCauDieuChuyenRepository.save(nhatKy);
+            }
         }
 
         // Dealer cũ không còn phụ trách, Dealer mới nhận lịch

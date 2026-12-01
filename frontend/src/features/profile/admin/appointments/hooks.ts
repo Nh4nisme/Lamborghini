@@ -2,6 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminAppointmentsApi } from './api'
 import type { TransferRequest } from './types'
 
+export const useAdminAppointments = () =>
+    useQuery({
+        queryKey: ['admin', 'appointments', 'list'],
+        queryFn: adminAppointmentsApi.getList,
+        retry: false,
+    })
+
 const detailKey = (id: number) => ['admin', 'appointments', 'detail', id]
 
 export const useAdminAppointmentDetail = (id: number) =>
@@ -18,6 +25,9 @@ export const useTransferAppointment = (id: number) => {
 
     return useMutation({
         mutationFn: (body: TransferRequest) => adminAppointmentsApi.transfer(id, body),
-        onSuccess: (detail) => queryClient.setQueryData(detailKey(id), detail),
+        onSuccess: (detail) => {
+            queryClient.setQueryData(detailKey(id), detail)
+            queryClient.invalidateQueries({ queryKey: ['admin', 'appointments', 'list'] })
+        },
     })
 }

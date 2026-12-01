@@ -1,5 +1,3 @@
-/* Scan only src/ for class names. Auto-detection also walked public/ (images, .glb models,
-   the Draco decoder), which made the first CSS transform take ~25 s and left the page white. */
 @import "tailwindcss" source("./");
 
 @import "leaflet/dist/leaflet.css";

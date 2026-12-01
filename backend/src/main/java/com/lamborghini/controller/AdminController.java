@@ -8,6 +8,7 @@ import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
+import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListItem;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
@@ -69,6 +70,11 @@ public class AdminController {
     }
 
     // ------------ yêu cầu / lịch hẹn của admin -----------------------
+    // UC035: danh sách toàn bộ yêu cầu/lịch hẹn, sắp theo mã tăng dần
+    @GetMapping("/appointments")
+    public List<AdminAppointmentListItem> getDanhSachYeuCau() {
+        return adminAppointmentService.getDanhSachYeuCau();
+    }
     // UC036: xem chi tiết yêu cầu
     @GetMapping("/appointments/{id}")
     public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id) {

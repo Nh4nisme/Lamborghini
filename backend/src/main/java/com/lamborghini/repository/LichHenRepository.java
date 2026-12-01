@@ -31,6 +31,11 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
             "ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findLichCuaDealer(@Param("maNV") Integer maNV, @Param("maShowroom") Integer maShowroom);
 
+    // UC035: toàn bộ lịch hẹn cho admin, sắp theo mã tăng dần (LH-0001 trước)
+    @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe " +
+            "LEFT JOIN FETCH lh.nhanVien nv LEFT JOIN FETCH nv.taiKhoan ORDER BY lh.maLichHen ASC")
+    List<LichHen> findAllForAdmin();
+
     @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe WHERE lh.maLichHen = :id")
     LichHen findByIdWithDetails(@Param("id") Integer id);
     

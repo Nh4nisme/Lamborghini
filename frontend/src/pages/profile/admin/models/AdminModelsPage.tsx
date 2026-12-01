@@ -66,8 +66,7 @@ export default function AdminModelsPage() {
                             setQuery(v)
                             setPage(1)
                         }}
-                        onConfigure={() => alert('Tính năng đang phát triển')}
-                        onAdd={() => alert('Tính năng đang phát triển')}
+                        onConfigure={() => navigate('/my-space/admin/models/options')}
                     />
 
                     <AdminModelsStatusTabs
