@@ -183,6 +183,8 @@ public class AdminController {
     public List<DealerResponseAll> getAllDealerThuocCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
         return adminService.getAllDealerThuocCacShowroomDuocQuanLy(Integer.valueOf(jwt.getSubject()));
     }
+
+
     // ----------- chức năng showroom của admin--------------------
     // lấy tất cả showroom có trong hệ thống
     @GetMapping("/showrooms")
@@ -196,6 +198,13 @@ public class AdminController {
     public List<DealerResponseAll> getAllDealerTheoMaShowroom(@PathVariable("maShowroom") Integer maShowroom, @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
         return adminService.getAllDealerTheoMaShowroom(maShowroom, maTK);
+    }
+    // lấy tất cả showroom mà admin đang login quản lý
+    @GetMapping("/showrooms/qlshowroom")
+    @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
+    public List<ShowroomResponse> getShowroomDuocQuanLyBoiAdminDangLogin(@AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getShowroomDuocQuanLyBoiAdminDangLogin(maTK);
     }
     // =====================================================================
     // =============== UC029: Tùy chọn cấu hình (TuyChon) ==================

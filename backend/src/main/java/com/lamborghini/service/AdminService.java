@@ -360,6 +360,11 @@ public class AdminService {
 
 
     }
+    // lấy tất cả showroom mà admin đang login quản lý
+    public List<ShowroomResponse> getShowroomDuocQuanLyBoiAdminDangLogin(Integer maTK) {
+        return showroomRepository.getShowroomDuocQuanLyBoiAdminDangLogin(maTK);
+    }
+
     // =============== Chức năng Yêu cầu & Lịch hẹn ===============
 
     // UC035: Admin xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang
