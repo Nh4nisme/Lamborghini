@@ -1,7 +1,9 @@
 package com.lamborghini.controller;
 
 
+import com.lamborghini.dto.admin.showroom.request.CapNhatShowroomRequest;
 import com.lamborghini.dto.admin.showroom.response.ShowroomResponse;
+import com.lamborghini.dto.admin.showroom.response.ShowroomDetailResponse;
 import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
@@ -189,6 +191,23 @@ public class AdminController {
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public List<ShowroomResponse> getAllShowroom() {
         return adminService.getAllShowroom();
+    }
+
+    // lấy chi tiết showroom theo ID
+    @GetMapping("/showrooms/{maShowroom}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public ShowroomDetailResponse getShowroomDetail(@PathVariable Integer maShowroom) {
+        return adminService.getShowroomDetail(maShowroom);
+    }
+
+    // cập nhật thông tin showroom
+    @PutMapping("/showrooms/{maShowroom}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public ShowroomDetailResponse capNhatShowroom(
+            @PathVariable Integer maShowroom,
+            @RequestBody @Valid CapNhatShowroomRequest request
+    ) {
+        return adminService.capNhatShowroom(maShowroom, request);
     }
 
 

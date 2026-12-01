@@ -25,7 +25,7 @@ export default function AdminShowroomPage() {
     const normalized = query.trim().toLocaleLowerCase('vi')
     if (!normalized) return showrooms
     return showrooms.filter((showroom) =>
-      [showroom.name, showroom.city, showroom.code].some((value) => value.toLocaleLowerCase('vi').includes(normalized))
+      [showroom.name, showroom.code, showroom.address].some((value) => value.toLocaleLowerCase('vi').includes(normalized))
     )
   }, [query, showrooms])
 
@@ -60,7 +60,15 @@ export default function AdminShowroomPage() {
                 {filtered.length ? (
                   <div className="grid gap-6 sm:grid-cols-2">
                     {filtered.map((showroom) => (
-                      <ShowroomCard key={showroom.code} showroom={showroom} onEdit={() => navigate(`/my-space/admin/showrooms/${showroom.code}`)} />
+                      <ShowroomCard 
+                        key={showroom.code} 
+                        showroom={showroom} 
+                        onEdit={() => {
+                          // Parse mã showroom từ SR-001 để lấy ID
+                          const id = showroom.code.replace('SR-', '')
+                          navigate(`/my-space/admin/showrooms/${id}`)
+                        }} 
+                      />
                     ))}
                   </div>
                 ) : (
