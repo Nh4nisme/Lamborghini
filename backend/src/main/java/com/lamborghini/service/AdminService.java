@@ -337,6 +337,7 @@ public class AdminService {
         }
     }
     // -------------------- chức năng showroom của admin --------------------------
+    // lấy tất cả showroom có trong hệ thống
     public List<ShowroomResponse> getAllShowroom() {
         return showroomRepository.getAllShowroom();
     }
@@ -429,6 +430,29 @@ public class AdminService {
 
         // Trả về chi tiết showroom sau khi cập nhật
         return getShowroomDetail(showroom.getMaShowroom());
+    }
+    // lấy tất cả dealer trực thuộc tại một showroom
+    public List<DealerResponseAll> getAllDealerTheoMaShowroom(Integer maShowroom, Integer maTK){
+
+        Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(maShowroom, maTK);
+
+
+
+
+        TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTK);
+
+        if(taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
+            return showroomRepository.getAllDealerTheoMaShowroom(maShowroom);
+        }
+
+        if(coQuyen != 1) {
+            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào showroom này");
+        }
+
+
+        return showroomRepository.getAllDealerTheoMaShowroom(maShowroom);
+
+
     }
     // =============== Chức năng Yêu cầu & Lịch hẹn ===============
 
