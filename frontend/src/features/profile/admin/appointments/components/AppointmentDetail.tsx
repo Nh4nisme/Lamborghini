@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
-import type { AppointmentDetailResponse } from '../types'
+import type { AppointmentDetailResponse, DealerResponse } from '../types'
+import { dealerLabel } from './AssignDealerDialog'
 
 const fieldClass = 'h-12 w-full border border-lambo-pressed bg-lambo-tertiary px-4 text-base text-lambo-secondary outline-none focus:border-lambo-hover'
 
@@ -106,6 +107,11 @@ export function AppointmentSummary({ detail }: AppointmentSummaryProps) {
 
 interface DealerTransferFormProps {
   currentDealer: string | null
+  /** Dealer cùng showroom với yêu cầu (GET /admin/appointments/{id}/dealers) */
+  dealers: DealerResponse[]
+  dealersLoading?: boolean
+  dealersError?: string | null
+  currentDealerId?: number | null
   onCancel: () => void
   onSubmit: (data: { maNvMoi: number; lyDo: string; notifyEmail: boolean }) => void
   isPending?: boolean
@@ -113,6 +119,10 @@ interface DealerTransferFormProps {
 
 export function DealerTransferForm({ 
   currentDealer, 
+  dealers,
+  dealersLoading = false,
+  dealersError = null,
+  currentDealerId = null,
   onCancel, 
   onSubmit,
   isPending = false 
@@ -120,14 +130,15 @@ export function DealerTransferForm({
   const [maNvMoi, setMaNvMoi] = useState('')
   const [lyDo, setLyDo] = useState('Cân đối lịch tư vấn tại showroom, đảm bảo trải nghiệm cho khách hàng.')
   const [notifyEmail, setNotifyEmail] = useState(true)
+  const [touched, setTouched] = useState(false)
+  // Không cho chọn lại Dealer đang phụ trách
+  const options = dealers.filter((d) => d.maNV !== currentDealerId)
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
     
-    if (!maNvMoi || !lyDo.trim()) {
-      alert('Vui lòng nhập đầy đủ thông tin')
-      return
-    }
+    setTouched(true)
+    if (!maNvMoi || !lyDo.trim()) return
 
     onSubmit({
       maNvMoi: parseInt(maNvMoi),
@@ -152,15 +163,32 @@ export function DealerTransferForm({
             />
           </label>
           <label className="block text-sm font-medium leading-5 tracking-[0.01em] text-lambo-secondary">
-            Mã Dealer tiếp nhận *
-            <input
-              type="number"
+            Dealer tiếp nhận *
+            <select
               required
               value={maNvMoi}
               onChange={(e) => setMaNvMoi(e.target.value)}
-              className={`${fieldClass} mt-2`}
-              placeholder="Nhập mã nhân viên"
-            />
+              disabled={dealersLoading || options.length === 0}
+              aria-invalid={touched && !maNvMoi}
+              className={`${fieldClass} mt-2 disabled:opacity-60`}
+            >
+              <option value="">
+                {dealersLoading
+                  ? 'Đang tải danh sách Dealer...'
+                  : options.length === 0
+                    ? 'Không có Dealer khác cùng showroom'
+                    : 'Chọn Dealer cùng showroom'}
+              </option>
+              {options.map((d) => (
+                <option key={d.maNV} value={d.maNV}>
+                  {dealerLabel(d)}
+                </option>
+              ))}
+            </select>
+            {dealersError && <span role="alert" className="mt-1 block text-xs text-red-400">{dealersError}</span>}
+            {!dealersError && touched && !maNvMoi && (
+              <span role="alert" className="mt-1 block text-xs text-red-400">Vui lòng chọn Dealer tiếp nhận</span>
+            )}
           </label>
         </div>
         <label className="mt-11 block text-sm font-medium leading-5 tracking-[0.01em] text-lambo-secondary">
@@ -186,7 +214,7 @@ export function DealerTransferForm({
         <div className="mt-[60px] flex flex-wrap gap-6">
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || options.length === 0}
             className="h-10 w-full bg-lambo-primary px-5 text-sm font-semibold tracking-[0.04em] text-lambo-bold-black transition-colors hover:bg-lambo-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lambo-primary disabled:opacity-50 sm:w-[356px]"
           >
             {isPending ? 'ĐANG XỬ LÝ...' : 'XÁC NHẬN ĐIỀU CHUYỂN'}

@@ -7,7 +7,7 @@ import {
     AppointmentSummary,
     DealerTransferForm,
 } from '../../../../features/profile/admin/appointments/components/AppointmentDetail'
-import { useAdminAppointmentById, useTransferAppointment } from '../../../../features/profile/admin/appointments/hooks'
+import { useAdminAppointmentById, useAppointmentDealers, useTransferAppointment } from '../../../../features/profile/admin/appointments/hooks'
 
 export default function AdminAppointmentDetailPage() {
     const { id = '' } = useParams()
@@ -40,6 +40,7 @@ export default function AdminAppointmentDetailPage() {
 
     // Check if appointment can be transferred
     const canTransfer = detail && (detail.trangThai === 'CHO_XAC_NHAN' || detail.trangThai === 'DA_XAC_NHAN')
+    const dealers = useAppointmentDealers(parseInt(id), Boolean(canTransfer))
 
     return (
         <>
@@ -86,7 +87,12 @@ export default function AdminAppointmentDetailPage() {
                             {canTransfer ? (
                                 <div className="mt-[52px]">
                                     <DealerTransferForm
+                                        key={detail.dealerHienTai?.maNV ?? 'none'}
                                         currentDealer={detail.dealerHienTai?.hoTen || null}
+                                        currentDealerId={detail.dealerHienTai?.maNV ?? null}
+                                        dealers={dealers.data ?? []}
+                                        dealersLoading={dealers.isLoading}
+                                        dealersError={dealers.error?.message ?? null}
                                         onCancel={handleCancel}
                                         onSubmit={handleTransferSubmit}
                                         isPending={isPending}
