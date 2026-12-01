@@ -10,6 +10,7 @@ import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
+import com.lamborghini.dto.admin.taiKhoan.response.DealerResponseAll;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
 import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
@@ -139,6 +140,12 @@ public class AdminController {
     @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
     public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
        return adminService.getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer.valueOf(jwt.getSubject()));
+    }
+    // lấy tất cả tài khoản dealer trong hệ thống
+    @GetMapping("/dealers")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public List<DealerResponseAll> getAllDealerTrongHeThong() {
+        return adminService.getAllDealerTrongHeThong();
     }
 
     // =====================================================================
