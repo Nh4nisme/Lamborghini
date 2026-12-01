@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { ScrollToTop } from '../../../../components/feedback'
+import { useNavigate } from 'react-router-dom'
+import { ScrollToTop, ConfirmDialog } from '../../../../components/feedback'
 import {
     PAGE_SIZE,
     type Customer,
@@ -13,14 +14,23 @@ import {
     useDeleteAdminCustomer,
 } from '../../../../features/profile/admin/customers'
 import { useAuth } from '../../../../contexts/AuthContext'
+import { useToast } from '../../../../contexts/ToastContext'
 
 export default function AdminCustomersPage() {
     const { user } = useAuth()
+    const navigate = useNavigate()
+    const toast = useToast()
     const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
     
     const [query, setQuery] = useState('')
     const [tab, setTab] = useState<CustomerTabKey>('customer')
     const [page, setPage] = useState(0) // Spring pagination bắt đầu từ 0
+    
+    // Confirm dialog state
+    const [confirmDialog, setConfirmDialog] = useState<{
+        isOpen: boolean
+        customer: Customer | null
+    }>({ isOpen: false, customer: null })
 
     // UC030: Fetch data từ API với phân trang (tự động detect role)
     const { data: pageData, isLoading, isError, error } = useAdminCustomers(page, PAGE_SIZE)
@@ -49,20 +59,30 @@ export default function AdminCustomersPage() {
 
     const handleDelete = (customer: Customer) => {
         if (!isSuperAdmin) {
-            alert('Bạn không có quyền xóa customer')
+            toast.error('Bạn không có quyền xóa customer')
             return
         }
         
-        if (window.confirm(`Xóa tài khoản ${customer.name}?\n\nLưu ý: Không thể xóa nếu khách hàng đã có lịch hẹn trong hệ thống.`)) {
-            deleteCustomer(parseInt(customer.id), {
-                onSuccess: () => {
-                    alert('Đã xóa thành công!')
-                },
-                onError: (error) => {
-                    alert('Xóa thất bại: ' + error.message)
-                },
-            })
-        }
+        // Open confirm dialog
+        setConfirmDialog({ isOpen: true, customer })
+    }
+    
+    const confirmDelete = () => {
+        const customer = confirmDialog.customer
+        if (!customer) return
+        
+        deleteCustomer(parseInt(customer.id), {
+            onSuccess: () => {
+                toast.success('Đã xóa tài khoản customer thành công!')
+            },
+            onError: (error) => {
+                toast.error('Xóa thất bại: ' + error.message)
+            },
+        })
+    }
+
+    const handleDetail = (customer: Customer) => {
+        navigate(`/my-space/admin/customers/${customer.id}`)
     }
 
     // Pagination: nếu đang search thì dùng client-side, nếu không thì dùng server-side
@@ -100,7 +120,7 @@ export default function AdminCustomersPage() {
                             setQuery(v)
                             setPage(0)
                         }}
-                        onFilter={() => alert('Tính năng đang phát triển')}
+                        onFilter={() => toast.info('Tính năng đang phát triển')}
                     />
 
                     <AdminCustomersTabs
@@ -132,7 +152,7 @@ export default function AdminCustomersPage() {
                         <>
                             <AdminCustomersTable
                                 customers={pageItems}
-                                onDetail={() => alert('Tính năng đang phát triển')}
+                                onDetail={handleDetail}
                                 onDelete={isSuperAdmin ? handleDelete : undefined}
                                 isShowroomView={!isSuperAdmin}
                             />
@@ -149,6 +169,18 @@ export default function AdminCustomersPage() {
                     )}
                 </div>
             </div>
+            
+            {/* Confirm Delete Dialog */}
+            <ConfirmDialog
+                isOpen={confirmDialog.isOpen}
+                onClose={() => setConfirmDialog({ isOpen: false, customer: null })}
+                onConfirm={confirmDelete}
+                title={`Xóa tài khoản ${confirmDialog.customer?.name}?`}
+                message={`Xóa CU-${confirmDialog.customer?.code} - Trần Quốc Bảo? Thao tác này không thể hoàn tác.`}
+                confirmText="Xác nhận xóa"
+                cancelText="Hủy, giữ lại khách"
+                variant="danger"
+            />
         </>
     )
 }

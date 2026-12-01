@@ -1,6 +1,8 @@
 package com.lamborghini.controller;
 
 
+import com.lamborghini.dto.admin.showroom.response.ShowroomResponse;
+import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
@@ -21,6 +23,7 @@ import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.authentication.TaiKhoanService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -141,6 +144,16 @@ public class AdminController {
         return adminService.getCustomerById(maKH);
     }
     
+    // UC030: Cập nhật thông tin customer
+    @PutMapping("/customers/{maKH}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public CustomerResponseAll capNhatCustomer(
+            @PathVariable Integer maKH,
+            @RequestBody @Valid CapNhatCustomerRequest request
+    ) {
+        return adminService.capNhatCustomer(maKH, request);
+    }
+    
     // UC030: Xóa tài khoản customer
     @DeleteMapping("/customers/{maKH}")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
@@ -169,6 +182,13 @@ public class AdminController {
     @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
     public List<DealerResponseAll> getAllDealerThuocCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
         return adminService.getAllDealerThuocCacShowroomDuocQuanLy(Integer.valueOf(jwt.getSubject()));
+    }
+    // ----------- chức năng showroom của admin--------------------
+    // lấy tất cả showroom có trong hệ thống
+    @GetMapping("/showrooms")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public List<ShowroomResponse> getAllShowroom() {
+        return adminService.getAllShowroom();
     }
 
 
