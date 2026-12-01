@@ -72,10 +72,6 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/configuration/my"
                         ).authenticated()
-                        .requestMatchers( // Công khai tạm thời cho taiKhoan & profile
-                                "/api/taikhoan/**",
-                                "/api/profile/**"
-                        ).permitAll()
                         .requestMatchers( // API công khai cho guest
                                 HttpMethod.GET,
                                 "/api/home/**",
@@ -83,10 +79,6 @@ public class SecurityConfig {
                                 "/api/showroom/**",
                                 "/api/configuration/**",
                                 "/api/brand/**",
-                                "/api/appointment/**",
-                                "/api/appointments/**",
-                                "/api/dealer/appointments/**",
-                                "/api/customer/**",
                                 "/api/ai-assistant/chat/stream"
                         ).permitAll()
                         .requestMatchers( // Công khai cho guest
@@ -99,16 +91,20 @@ public class SecurityConfig {
                                 HttpMethod.DELETE,
                                 "/api/ai-assistant/session/**"
                         ).permitAll()
-                        .requestMatchers( // Công khai tạm thời cho appointment update
-                                HttpMethod.PUT,
-                                "/api/appointment/**",
-                                "/api/appointments/**"
-                        ).permitAll()
                         // UC026, UC028: xem/xóa 1 xe, cho phép cả ADMIN lẫn ADMIN_QUAN_LY_SAN_PHAM vào,
                         // cấp quyền chi tiết (SUPER_ADMIN / QUAN_LY_SAN_PHAM) kiểm tra bằng @PreAuthorize ở controller
 //                        .requestMatchers(HttpMethod.GET, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("SUPER_ADMIN")
 //                        .requestMatchers(HttpMethod.DELETE, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("SUPER_ADMIN")
                         // theo vai trò
+                        // UC012: khách hàng chỉ thao tác lịch hẹn của chính mình (service kiểm tra theo token)
+                        .requestMatchers("/api/appointments/**").hasRole("CUSTOMER")
+                        // UC017-UC020: Dealer xử lý lịch hẹn và xem khách hàng của mình
+                        .requestMatchers("/api/appointment/dealer/**", "/api/customer/**").hasRole("DEALER")
+                        // Tài khoản không công khai: Dealer chỉ xem hồ sơ khách hàng, còn lại dành cho admin
+                        .requestMatchers(HttpMethod.GET, "/api/taikhoan/users/*")
+                                .hasAnyRole("DEALER", "ADMIN", "SUPER_ADMIN", "ADMIN_QUAN_LY_SHOWROOM", "ADMIN_QUAN_LY_SAN_PHAM")
+                        .requestMatchers("/api/taikhoan/**")
+                                .hasAnyRole("ADMIN", "SUPER_ADMIN", "ADMIN_QUAN_LY_SHOWROOM", "ADMIN_QUAN_LY_SAN_PHAM")
                         .requestMatchers("/api/admin/cars/**").hasRole("SUPER_ADMIN")
                         // UC029: tùy chọn cấu hình thuộc Danh mục xe nên cùng quyền với /api/admin/cars/**
                         .requestMatchers("/api/admin/options/**").hasRole("SUPER_ADMIN")

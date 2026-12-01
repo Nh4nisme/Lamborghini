@@ -28,44 +28,46 @@ public class AppointmentController {
         return appointmentService.datLich(request, maTK);
     }
 
+    // Các API dưới đây đều lấy người dùng từ token (Jwt subject = maTK), không nhận id/email từ client
     @GetMapping("/appointments/my")
-    public List<AppointmentListDTO> getMyAppointments(@RequestParam(required = false) String email) {
-        return appointmentService.getMyAppointments(email);
+    public List<AppointmentListDTO> getMyAppointments(@AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.getMyAppointments(Integer.valueOf(jwt.getSubject()));
     }
 
     @GetMapping("/appointments/{id}")
-    public AppointmentDetailDTO getMyAppointmentDetail(@PathVariable Integer id) {
-        return appointmentService.getDealerAppointmentDetail(id);
-    }
-
-    @GetMapping("/dealer/appointments")
-    public List<DealerAppointmentListDTO> getDealerAppointments() {
-        return appointmentService.getDealerAppointments();
-    }
-
-    @GetMapping("/dealer/appointments/{id}")
-    public AppointmentDetailDTO getDealerAppointmentDetail(@PathVariable Integer id) {
-        return appointmentService.getDealerAppointmentDetail(id);
+    public AppointmentDetailDTO getMyAppointmentDetail(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.getMyAppointmentDetail(id, Integer.valueOf(jwt.getSubject()));
     }
 
     @PutMapping("/appointments/{id}/cancel")
-    public AppointmentDetailDTO cancelAppointment(@PathVariable Integer id) {
-        return appointmentService.cancelAppointment(id);
+    public AppointmentDetailDTO cancelAppointment(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.cancelAppointment(id, Integer.valueOf(jwt.getSubject()));
+    }
+
+    @GetMapping("/dealer/appointments")
+    public List<DealerAppointmentListDTO> getDealerAppointments(@AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.getDealerAppointments(Integer.valueOf(jwt.getSubject()));
+    }
+
+    @GetMapping("/dealer/appointments/{id}")
+    public AppointmentDetailDTO getDealerAppointmentDetail(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.getDealerAppointmentDetail(id, Integer.valueOf(jwt.getSubject()));
     }
 
     @PutMapping("/appointment/dealer/{id}/confirm")
-    public AppointmentDetailDTO confirmAppointment(@PathVariable Integer id) {
-        return appointmentService.confirmAppointment(id);
+    public AppointmentDetailDTO confirmAppointment(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.confirmAppointment(id, Integer.valueOf(jwt.getSubject()));
     }
 
     @PutMapping("/appointment/dealer/{id}/reject")
-    public AppointmentDetailDTO rejectAppointment(@PathVariable Integer id, @RequestBody RejectAppointmentRequest request) {
-        return appointmentService.rejectAppointment(id, request);
+    public AppointmentDetailDTO rejectAppointment(@PathVariable Integer id, @RequestBody RejectAppointmentRequest request,
+                                                  @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.rejectAppointment(id, request, Integer.valueOf(jwt.getSubject()));
     }
 
-    //UC020: trar ve danh sach khach hang cua dealer cu the
+    //UC020: trả về danh sách khách hàng của chính Dealer đang đăng nhập
     @GetMapping("/appointment/dealer/{id}/customers")
-    public List<KhachHangLichHen> getDanhSachKhachHangCuaDealer(@PathVariable Integer id) {
-        return appointmentService.getDanhSachKhachHangCuaDealer(id);
+    public List<KhachHangLichHen> getDanhSachKhachHangCuaDealer(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.getDanhSachKhachHangCuaDealer(id, Integer.valueOf(jwt.getSubject()));
     }
 }

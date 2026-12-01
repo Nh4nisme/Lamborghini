@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X, User, Phone, Mail, Car, ShieldCheck } from 'lucide-react'
 import { Eyebrow } from '../../../../../components/ui/Eyebrow'
-import { http } from '../../../../../api/http'
+import { authHttp } from '../../../../../api/http'
 import type { CustomerProfileDTO } from '../../../user/account/types'
 
 interface CustomerDetailModalProps {
@@ -44,7 +44,7 @@ export function CustomerDetailModal({
         setIsLoading(true)
         setError(null)
 
-        http<TaiKhoanResponse>(`/taikhoan/${customerId}`)
+        authHttp<TaiKhoanResponse>(`/taikhoan/users/${customerId}`)
             .then((res) => {
                 if (!isMounted) return
                 const [ho, ...tenParts] = (res.hoTen || '').split(' ')

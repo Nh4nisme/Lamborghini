@@ -1,4 +1,4 @@
-import { http } from '../../../../api/http'
+import { authHttp } from '../../../../api/http'
 
 interface ChangePasswordRequest {
     matKhauHienTai: string
@@ -8,7 +8,8 @@ interface ChangePasswordRequest {
 
 export const securityApi = {
     changePassword: (payload: ChangePasswordRequest) =>
-        http('/profile/password', {
+        // API đổi mật khẩu nằm ở /api/auth/profile/password, lấy tài khoản từ token
+        authHttp('/auth/profile/password', {
             method: 'PUT',
             body: JSON.stringify(payload),
         }),

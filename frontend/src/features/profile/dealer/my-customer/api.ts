@@ -1,8 +1,8 @@
-import { http } from '../../../../api/http'
+import { authHttp } from '../../../../api/http'
 import type { DealerCustomerDTO } from './types'
 
 interface DealerCustomerResponse {
-    maKhachHang: number
+    maKhachHang: number | null
     maHoSo: string
     hoTen: string
     email: string
@@ -13,7 +13,7 @@ interface DealerCustomerResponse {
 
 export const dealerCustomerApi = {
     getDealerCustomers: async (): Promise<DealerCustomerDTO[]> => {
-        const data = await http<DealerCustomerResponse[]>('/customer/dealer')
+        const data = await authHttp<DealerCustomerResponse[]>('/customer/dealer')
         return data.map((item) => ({
             maKhachHang: item.maKhachHang,
             maHoSo: item.maHoSo || '',
