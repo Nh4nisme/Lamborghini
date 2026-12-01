@@ -6,6 +6,7 @@ import {
     AppointmentDetailHeader,
     AppointmentSummary,
     DealerTransferForm,
+    TransferHistory,
 } from '../../../../features/profile/admin/appointments/components/AppointmentDetail'
 import { useAdminAppointmentById, useAppointmentDealers, useTransferAppointment } from '../../../../features/profile/admin/appointments/hooks'
 
@@ -83,6 +84,9 @@ export default function AdminAppointmentDetailPage() {
                             <AppointmentDetailHeader />
                             <div className="mt-[42px]">
                                 <AppointmentSummary detail={detail} />
+                            </div>
+                            <div className="mt-[52px]">
+                                <TransferHistory items={detail.lichSuDieuChuyen ?? []} />
                             </div>
                             {canTransfer ? (
                                 <div className="mt-[52px]">

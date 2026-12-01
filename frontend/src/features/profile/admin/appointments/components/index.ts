@@ -12,5 +12,6 @@ export {
     AppointmentDetailHeader,
     AppointmentSummary,
     DealerTransferForm,
+    TransferHistory,
     AppointmentDetailFooter,
 } from './AppointmentDetail'
