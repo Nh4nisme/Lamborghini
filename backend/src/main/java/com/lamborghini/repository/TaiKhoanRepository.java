@@ -1,6 +1,7 @@
 package com.lamborghini.repository;
 
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
+import com.lamborghini.dto.admin.taiKhoan.response.DealerResponseAll;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.enums.VaiTro;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -54,6 +55,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
     Optional<TaiKhoan> findByEmail(String email);
 
     // ------------------chức năng tài khoản của admin-------------------------------
+    // lấy tất cả tài khoản có lịch hẹn liên quan đến showroom mà admin quản lý
     @Query(value = "SELECT DISTINCT\n" +
             "    CONCAT('CU-', LPAD(kh.ma_kh, 3, '0')) AS maKH,\n" +
             "    tk_kh.ho_ten AS hoTen,\n" +
@@ -79,6 +81,21 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
             "\n" +
             "ORDER BY kh.ma_kh ASC;", nativeQuery = true)
     List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(@Param("maTK") Integer maTKAdminQL);
+
+    // lấy tất cả dealer của toàn bộ hệ thống
+    @Query(value = "\tSELECT \n" +
+            "\tCONCAT('DL-', LPAD(nv.ma_nv, 3, '0')) AS maNV,\n" +
+            "\tt.ho_ten AS hoTen,\n" +
+            "\ts.ten_showroom AS tenShowroom,\n" +
+            "\tCOUNT(l.ma_lich_hen) AS lichHenPhuTrach,\n" +
+            "\tt.trang_thai AS trangThai\n" +
+            "\tFROM nhan_vien nv\n" +
+            "\tLEFT JOIN tai_khoan t ON nv.ma_tk = t.ma_tk\n" +
+            "\tLEFT JOIN showroom s ON s.ma_showroom = nv.ma_showroom\n" +
+            "\tLEFT JOIN lich_hen l ON l.ma_nv = nv.ma_nv\n" +
+            "\tGROUP BY nv.ma_nv\n" +
+            "\tORDER BY nv.ma_nv ASC\n", nativeQuery = true)
+    List<DealerResponseAll> getAllTaiKhoanDealer();
 
 
 

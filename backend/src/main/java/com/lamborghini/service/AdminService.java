@@ -10,6 +10,7 @@ import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
 import com.lamborghini.dto.admin.lichhen.response.LichSuDieuChuyenResponse;
+import com.lamborghini.dto.admin.taiKhoan.response.DealerResponseAll;
 import com.lamborghini.entity.*;
 import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
 import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
@@ -229,6 +230,10 @@ public class AdminService {
 
     }
 
+    // lấy tất cả tài khoản dealer trong hệ thống
+    public List<DealerResponseAll> getAllDealerTrongHeThong() {
+        return taiKhoanRepository.getAllTaiKhoanDealer();
+    }
 
     // admin Xóa tài khoản customer
     @Transactional
