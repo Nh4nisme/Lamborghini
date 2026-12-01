@@ -108,10 +108,10 @@ export function DealerSecurityForm({ onSubmit, isSubmitting = false }: DealerSec
             </div>
 
             <div className="flex flex-wrap gap-4">
-                <Button variant="primary" type="submit" disabled={!isValid || isSubmitting}>
+                <Button size="md" variant="primary" type="submit" disabled={!isValid || isSubmitting}>
                     Đổi mật khẩu
                 </Button>
-                <Button variant="light" type="button" onClick={handleReset}>
+                <Button size="md" variant="light" type="button" onClick={handleReset}>
                     Hủy
                 </Button>
             </div>

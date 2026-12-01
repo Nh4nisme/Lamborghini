@@ -29,7 +29,7 @@ export function DealerAppointmentRow({ appointment, striped }: DealerAppointment
 
     return (
         <article
-            className={`grid grid-cols-1 items-center gap-4 border border-lambo-pressed p-5 md:grid-cols-[110px_minmax(0,1.4fr)_minmax(0,1fr)_140px_auto] md:gap-6 md:px-4 ${striped ? 'bg-lambo-tertiary' : 'bg-lambo-bold-black'}`}
+            className={`grid grid-cols-1 items-center gap-4 border border-lambo-pressed p-5 md:grid-cols-[110px_minmax(0,1.4fr)_minmax(0,1fr)_140px_340px] md:gap-6 md:px-4 ${striped ? 'bg-lambo-tertiary' : 'bg-lambo-bold-black'}`}
         >
             <div className="font-barlow text-sm text-lambo-primary">{appointment.maYeuCau}</div>
 
@@ -46,10 +46,11 @@ export function DealerAppointmentRow({ appointment, striped }: DealerAppointment
                 <AppointmentStatusBadge status={appointment.trangThai} />
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 gap-2">
                 <Button
                     variant="light"
-                    className="h-10 px-4 text-[11px]"
+                    size="sm"
+                    className="w-full"
                     onClick={() => navigate(`/my-space/dealer/appointment/${appointment.maLichHen}`)}
                 >
                     Chi tiết
@@ -57,20 +58,22 @@ export function DealerAppointmentRow({ appointment, striped }: DealerAppointment
                 {isPending ? (
                     <Button
                         variant="primary"
-                        className="h-10 px-4 text-[11px]"
+                        size="sm"
+                        className="w-full"
                         onClick={handleConfirm}
                         disabled={isConfirming}
                     >
                         {isConfirming ? 'Đang duyệt...' : 'Xác nhận'}
                     </Button>
                 ) : (
-                    <Button variant="light" className="h-10 px-4 text-[11px]" disabled>
+                    <Button variant="light" size="sm" className="w-full" disabled>
                         Đã duyệt
                     </Button>
                 )}
                 <Button
                     variant="light"
-                    className="h-10 px-4 text-[11px]"
+                    size="sm"
+                    className="w-full"
                     onClick={() => navigate(`/my-space/dealer/appointment/${appointment.maLichHen}/refuse`)}
                     disabled={!isPending}
                 >

@@ -83,10 +83,10 @@ export function DealerInformationForm({ initialValues }: DealerInformationFormPr
             </div>
 
             <div className="flex flex-wrap gap-4">
-                <Button variant="primary" type="submit" disabled={updateMutation.isPending}>
+                <Button variant="primary" size="md" type="submit" disabled={updateMutation.isPending}>
                     Lưu thay đổi
                 </Button>
-                <Button variant="light" onClick={() => setForm(initialValues)}>
+                <Button variant="light" size="md" onClick={() => setForm(initialValues)}>
                     Hủy
                 </Button>
             </div>

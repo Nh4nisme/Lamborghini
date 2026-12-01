@@ -1,24 +1,36 @@
 import { Link } from 'react-router-dom'
 import { type ReactNode } from 'react'
 
-const primaryButtonClass =
-  'inline-flex h-12 items-center gap-3 bg-lambo-primary px-8 text-sm font-semibold uppercase tracking-[0.04em] text-black transition-colors hover:bg-lambo-hover focus:outline-none focus:ring-1 focus:ring-lambo-hover'
-
-const outlineButtonClass =
-  'inline-flex h-10 items-center gap-3 self-start border border-lambo-primary bg-black px-5 text-sm font-semibold uppercase tracking-[0.04em] text-lambo-secondary transition-colors hover:bg-lambo-primary hover:text-black focus:outline-none focus:ring-1 focus:ring-lambo-primary'
-
-const secondaryButtonClass =
-  'inline-flex h-10 items-center gap-3 border border-lambo-primary bg-transparent px-5 text-sm font-semibold uppercase tracking-[0.04em] text-lambo-primary transition-colors hover:bg-lambo-primary hover:text-black focus:outline-none focus:ring-1 focus:ring-lambo-primary'
-
-const lightButtonClass =
-  'inline-flex h-10 shrink-0 items-center gap-3 bg-lambo-secondary px-5 font-barlow text-xs font-bold uppercase tracking-[0.18em] text-lambo-bold-black transition-colors hover:bg-lambo-hover active:bg-lambo-pressed focus:outline-none focus:ring-1 focus:ring-lambo-hover'
-
+// Màu, viền, hover theo variant (không chứa kích thước).
 const variantClasses = {
-  primary: primaryButtonClass,
-  outline: outlineButtonClass,
-  secondary: secondaryButtonClass,
-  light: lightButtonClass,
+  primary:
+    'inline-flex items-center gap-3 bg-lambo-primary text-black transition-colors hover:bg-lambo-hover focus:outline-none focus:ring-1 focus:ring-lambo-hover',
+  outline:
+    'inline-flex items-center gap-3 self-start border border-lambo-primary bg-black text-lambo-secondary transition-colors hover:bg-lambo-primary hover:text-black focus:outline-none focus:ring-1 focus:ring-lambo-primary',
+  secondary:
+    'inline-flex items-center gap-3 border border-lambo-primary bg-transparent text-lambo-primary transition-colors hover:bg-lambo-primary hover:text-black focus:outline-none focus:ring-1 focus:ring-lambo-primary',
+  light:
+    'inline-flex shrink-0 items-center gap-3 bg-lambo-secondary font-barlow text-lambo-bold-black transition-colors hover:bg-lambo-hover active:bg-lambo-pressed focus:outline-none focus:ring-1 focus:ring-lambo-hover',
 }
+
+type ButtonVariant = keyof typeof variantClasses
+
+// Kích thước mặc định riêng của từng variant (giữ nguyên giao diện cũ của hero/CTA...).
+const defaultSizeClasses: Record<ButtonVariant, string> = {
+  primary: 'h-12 px-8 text-sm font-semibold uppercase tracking-[0.04em]',
+  outline: 'h-10 px-5 text-sm font-semibold uppercase tracking-[0.04em]',
+  secondary: 'h-10 px-5 text-sm font-semibold uppercase tracking-[0.04em]',
+  light: 'h-10 px-5 text-xs font-bold uppercase tracking-[0.18em]',
+}
+
+// Kích thước dùng chung cho mọi variant: các nút đứng cạnh nhau sẽ cao, rộng và cỡ chữ như nhau.
+const sizeClasses = {
+  sm: 'h-10 justify-center px-4 text-[11px] font-bold uppercase tracking-[0.16em]',
+  md: 'h-11 justify-center px-6 text-xs font-bold uppercase tracking-[0.16em]',
+  icon: 'h-10 w-10 justify-center px-0 text-sm font-semibold',
+}
+
+type ButtonSize = 'default' | keyof typeof sizeClasses
 
 interface BaseButtonProps {
   children: ReactNode
@@ -35,7 +47,9 @@ interface ButtonProps extends BaseButtonProps {
   href?: string
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
   type?: 'button' | 'submit' | 'reset'
-  variant?: keyof typeof variantClasses
+  variant?: ButtonVariant
+  /** 'default' = kích thước riêng của variant; sm/md/icon = kích thước đồng bộ mọi variant */
+  size?: ButtonSize
   icon?: ReactNode
   iconPosition?: 'left' | 'right'
 }
@@ -54,12 +68,14 @@ export function Button({
   onClick,
   type = 'button',
   variant = 'primary',
+  size = 'default',
   icon,
   iconPosition = 'right',
   'aria-label': ariaLabel,
   ...props
 }: ButtonProps) {
-  const combinedClass = `${variantClasses[variant]} ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`
+  const sizeClass = size === 'default' ? defaultSizeClasses[variant] : sizeClasses[size]
+  const combinedClass = `${variantClasses[variant]} ${sizeClass} ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`
 
   const iconElement = icon ? (
     <span className="flex-shrink-0" aria-hidden="true">{icon}</span>
