@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
@@ -30,6 +31,20 @@ public class GlobalExceptionHandler {
                 .body(Map.of(
                         "message", "Tài khoản của bạn đang bị khóa",
                         "retryAfterSeconds", ex.getRetryAfterSeconds()
+                ));
+    }
+
+    // Trả kèm lý do lỗi (vd "Tài khoản chưa được gán vào showroom nào") để frontend hiển thị
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(
+            ResponseStatusException ex) {
+
+        String message = ex.getReason() != null ? ex.getReason() : ex.getStatusCode().toString();
+        return ResponseEntity
+                .status(ex.getStatusCode())
+                .body(Map.of(
+                        "status", ex.getStatusCode().value(),
+                        "message", message
                 ));
     }
 }
