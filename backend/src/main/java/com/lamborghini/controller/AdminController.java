@@ -1,6 +1,7 @@
 package com.lamborghini.controller;
 
 
+import com.lamborghini.dto.admin.customer.response.CustomerResponse;
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
@@ -11,6 +12,7 @@ import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import com.lamborghini.service.ModelService;
@@ -93,5 +95,15 @@ public class AdminController {
                 "message", "Xóa tài khoản customer thành công",
                 "maKH", maKH.toString()
         ));
+    }
+
+    // UC030: Xem danh sách tài khoản Customer có phân trang
+    @GetMapping("/customers")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Page<CustomerResponse> getAllCustomers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return adminService.getAllCustomers(page, size);
     }
 }

@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminCustomersApi } from './api'
-import type { Customer } from './types'
 
 /**
- * Hook lấy tất cả customers
+ * UC030: Hook lấy danh sách customers có phân trang
  */
-export const useAdminCustomers = () =>
+export const useAdminCustomers = (page = 0, size = 10) =>
     useQuery({
-        queryKey: ['admin', 'customers'],
-        queryFn: adminCustomersApi.getAllCustomers,
+        queryKey: ['admin', 'customers', page, size],
+        queryFn: () => adminCustomersApi.getAllCustomers(page, size),
     })
 
 /**
@@ -22,54 +21,15 @@ export const useAdminCustomerById = (id: string) =>
     })
 
 /**
- * Hook tìm kiếm customers
- */
-export const useSearchAdminCustomers = (keyword: string) =>
-    useQuery({
-        queryKey: ['admin', 'customers', 'search', keyword],
-        queryFn: () => adminCustomersApi.searchCustomers(keyword),
-        enabled: keyword.length > 0,
-    })
-
-/**
- * Hook xóa customer
+ * UC030: Hook xóa customer
  */
 export const useDeleteAdminCustomer = () => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (id: string) => adminCustomersApi.deleteCustomer(id),
+        mutationFn: (maKH: number) => adminCustomersApi.deleteCustomer(maKH),
         onSuccess: () => {
             // Invalidate tất cả queries liên quan đến admin customers
-            queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] })
-        },
-    })
-}
-
-/**
- * Hook thêm customer mới
- */
-export const useCreateAdminCustomer = () => {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn: (data: Omit<Customer, 'id'>) => adminCustomersApi.createCustomer(data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] })
-        },
-    })
-}
-
-/**
- * Hook cập nhật customer
- */
-export const useUpdateAdminCustomer = () => {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<Customer> }) =>
-            adminCustomersApi.updateCustomer(id, data),
-        onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] })
         },
     })
