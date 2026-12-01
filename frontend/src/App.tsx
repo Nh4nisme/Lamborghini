@@ -33,6 +33,8 @@ import {
     AdminAppointmentsPage,
     AdminAppointmentLookupPage,
     AdminAppointmentDetailPage,
+    AdminShowroomPage,
+    AdminShowroomDetailPage,
 } from './pages/profile'
 
 // The configurator pulls in three.js and the 3D studio; load it only when a configurator route opens.
@@ -102,6 +104,8 @@ function AppContent() {
                         <Route path="admin/appointments" element={<AdminAppointmentsPage />} />
                         <Route path="admin/appointments/lookup" element={<AdminAppointmentLookupPage />} />
                         <Route path="admin/appointments/:id" element={<AdminAppointmentDetailPage />} />
+                        <Route path="admin/showrooms" element={<AdminShowroomPage />} />
+                        <Route path="admin/showrooms/:code" element={<AdminShowroomDetailPage />} />
                     </Route>
                 </Routes>
             </>
