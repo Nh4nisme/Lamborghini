@@ -12,13 +12,17 @@ import {
     useAdminCustomers,
     useDeleteAdminCustomer,
 } from '../../../../features/profile/admin/customers'
+import { useAuth } from '../../../../contexts/AuthContext'
 
 export default function AdminCustomersPage() {
+    const { user } = useAuth()
+    const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
+    
     const [query, setQuery] = useState('')
     const [tab, setTab] = useState<CustomerTabKey>('customer')
     const [page, setPage] = useState(0) // Spring pagination bắt đầu từ 0
 
-    // UC030: Fetch data từ API với phân trang
+    // UC030: Fetch data từ API với phân trang (tự động detect role)
     const { data: pageData, isLoading, isError, error } = useAdminCustomers(page, PAGE_SIZE)
     const { mutate: deleteCustomer } = useDeleteAdminCustomer()
 
@@ -44,6 +48,11 @@ export default function AdminCustomersPage() {
     }, [customers, query])
 
     const handleDelete = (customer: Customer) => {
+        if (!isSuperAdmin) {
+            alert('Bạn không có quyền xóa customer')
+            return
+        }
+        
         if (window.confirm(`Xóa tài khoản ${customer.name}?\n\nLưu ý: Không thể xóa nếu khách hàng đã có lịch hẹn trong hệ thống.`)) {
             deleteCustomer(parseInt(customer.id), {
                 onSuccess: () => {
@@ -75,6 +84,15 @@ export default function AdminCustomersPage() {
             <div className="min-h-screen bg-lambo-bold-black px-4 py-8 md:px-8">
                 <div className="mx-auto flex max-w-[1200px] flex-col gap-12">
                     <AdminCustomersHeader />
+                    
+                    {/* Role indicator */}
+                    {!isSuperAdmin && (
+                        <div className="rounded border border-lambo-primary/30 bg-lambo-primary/5 px-4 py-3">
+                            <p className="text-sm text-gray-300">
+                                <span className="text-lambo-primary font-semibold">Quản lý Showroom:</span> Bạn chỉ xem được khách hàng có lịch hẹn tại showroom của bạn.
+                            </p>
+                        </div>
+                    )}
 
                     <AdminCustomersToolbar
                         query={query}
@@ -115,7 +133,8 @@ export default function AdminCustomersPage() {
                             <AdminCustomersTable
                                 customers={pageItems}
                                 onDetail={() => alert('Tính năng đang phát triển')}
-                                onDelete={handleDelete}
+                                onDelete={isSuperAdmin ? handleDelete : undefined}
+                                isShowroomView={!isSuperAdmin}
                             />
 
                             <AdminCustomersTableFooter

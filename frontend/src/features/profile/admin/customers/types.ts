@@ -1,7 +1,7 @@
 export type CustomerTabKey = 'customer' | 'dealer' | 'activity'
 
 /**
- * UC030: Customer response từ backend
+ * UC030: Customer response từ backend (SUPER_ADMIN)
  */
 export interface CustomerResponse {
     maKhachHang: number
@@ -12,6 +12,17 @@ export interface CustomerResponse {
     maQuocGia: string | null
     trangThai: 'HOAT_DONG' | 'BI_KHOA'
     ngayTao: string
+}
+
+/**
+ * Showroom customer response từ backend (ADMIN_QUAN_LY_SHOWROOM)
+ */
+export interface ShowroomCustomerResponse {
+    maKH: string
+    hoTen: string
+    trangThai: string
+    email: string
+    tenDealer: string
 }
 
 /**

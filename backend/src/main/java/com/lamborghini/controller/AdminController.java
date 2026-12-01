@@ -82,7 +82,7 @@ public class AdminController {
     // ------------ yêu cầu / lịch hẹn của admin -----------------------
     // UC035: Xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang
     @GetMapping("/appointments")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public Page<AdminAppointmentListResponse> getAllAppointments(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -106,18 +106,6 @@ public class AdminController {
     }
 
     // ------------ tài khoản customer của admin -----------------------
-    //Xóa tài khoản customer
-    @DeleteMapping("/customers/{maKH}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
-    public ResponseEntity<Map<String, String>> deleteCustomer(@PathVariable Integer maKH) {
-        adminService.xoaTaiKhoanKhachHang(maKH);
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Xóa tài khoản customer thành công",
-                "maKH", maKH.toString()
-        ));
-    }
-    // --------------------chức năng tài khoản của admin --------------------------------
     // UC030: Xem danh sách tài khoản Customer có phân trang
     @GetMapping("/customers")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
@@ -126,6 +114,25 @@ public class AdminController {
             @RequestParam(defaultValue = "10") int size
     ) {
         return adminService.getAllCustomers(page, size);
+    }
+    
+    // UC030: Lấy customer theo ID
+    @GetMapping("/customers/{maKH}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public CustomerResponseAll getCustomerById(@PathVariable Integer maKH) {
+        return adminService.getCustomerById(maKH);
+    }
+    
+    // UC030: Xóa tài khoản customer
+    @DeleteMapping("/customers/{maKH}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public ResponseEntity<Map<String, String>> deleteCustomer(@PathVariable Integer maKH) {
+        adminService.xoaTaiKhoanKhachHang(maKH);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Xóa tài khoản customer thành công",
+                "maKH", maKH.toString()
+        ));
     }
     //  lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
     @GetMapping("/customers/qlshowroom")

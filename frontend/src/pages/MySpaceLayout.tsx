@@ -50,9 +50,9 @@ const roleConfigs: Record<UserRole, {
   },
   'admin-showroom': {
     title: 'ADMIN SHOWROOM AREA',
-    defaultPath: '/my-space/admin/customers/qlshowroom',
+    defaultPath: '/my-space/admin/customers',
     menuItems: [
-      { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers/qlshowroom' },
+      { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
       { icon: Settings, label: 'Thông tin showroom', path: '' },
     ]
   }
