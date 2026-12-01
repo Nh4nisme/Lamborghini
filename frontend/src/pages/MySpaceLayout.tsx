@@ -4,7 +4,7 @@ import { Menu, X, LayoutGrid, Car, Key, FileText, Settings, LogOut, Users, Calen
 import { useAuth } from '../contexts/AuthContext'
 import MySpaceWelcome from './MySpaceWelcome'
 
-type UserRole = 'customer' | 'dealer' | 'admin'
+type UserRole = 'customer' | 'dealer' | 'admin' | 'admin-showroom'
 
 interface MenuItem {
   icon: React.ComponentType<{ className?: string }>
@@ -39,16 +39,21 @@ const roleConfigs: Record<UserRole, {
     ]
   },
   admin: {
-    title: 'ADMIN AREA',
+    title: 'SUPER ADMIN AREA',
     defaultPath: '/my-space/admin/models',
     menuItems: [
       { icon: Car, label: 'Danh mục xe', path: '/my-space/admin/models' },
-      { icon: LayoutGrid, label: 'Tìm kiếm', path: '' },
       { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
-      { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '' },
-      { icon: Users, label: 'Tài khoản', path: '' },
       { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '/my-space/admin/appointments' },
-      { icon: Settings, label: 'Showroom', path: '' },
+      { icon: Settings, label: 'Cài đặt', path: '' },
+    ]
+  },
+  'admin-showroom': {
+    title: 'ADMIN SHOWROOM AREA',
+    defaultPath: '/my-space/admin/customers',
+    menuItems: [
+      { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
+      { icon: Settings, label: 'Thông tin showroom', path: '' },
     ]
   }
 }
@@ -61,7 +66,9 @@ export default function MySpaceLayout() {
   // Map backend role to frontend role format
   const userRole: UserRole = user?.vaiTro === 'CUSTOMER' ? 'customer' 
     : user?.vaiTro === 'DEALER' ? 'dealer' 
-    : 'admin'
+    : user?.vaiTro === 'ADMIN' || user?.vaiTro === 'SUPER_ADMIN' ? 'admin'
+    : user?.vaiTro === 'ADMIN_QUAN_LY_SHOWROOM' ? 'admin-showroom'
+    : 'customer'
   
   const config = roleConfigs[userRole]
   
@@ -99,7 +106,14 @@ export default function MySpaceLayout() {
               {config.title}
             </h2>
             <p className="text-white/60 text-xs font-barlow-body">
-              {user?.hoTen} · {user?.vaiTro === 'CUSTOMER' ? 'Customer' : user?.vaiTro === 'DEALER' ? 'Dealer' : 'Administrator'}
+              {user?.hoTen} · {
+                user?.vaiTro === 'CUSTOMER' ? 'Customer' 
+                : user?.vaiTro === 'DEALER' ? 'Dealer' 
+                : user?.vaiTro === 'SUPER_ADMIN' ? 'Super Admin'
+                : user?.vaiTro === 'ADMIN' ? 'Admin'
+                : user?.vaiTro === 'ADMIN_QUAN_LY_SHOWROOM' ? 'Admin Showroom'
+                : 'Administrator'
+              }
             </p>
           </div>
 

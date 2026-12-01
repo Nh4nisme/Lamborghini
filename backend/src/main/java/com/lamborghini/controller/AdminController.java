@@ -15,7 +15,6 @@ import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
 import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
 import com.lamborghini.dto.admin.tuychon.response.XoaTuyChonResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
-import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.authentication.TaiKhoanService;
@@ -24,6 +23,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
@@ -81,7 +82,7 @@ public class AdminController {
     // ------------ yêu cầu / lịch hẹn của admin -----------------------
     // UC035: Xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang
     @GetMapping("/appointments")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public Page<AdminAppointmentListResponse> getAllAppointments(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -100,22 +101,11 @@ public class AdminController {
                                                            @RequestBody DieuChuyenRequest request,
                                                            @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
+        log.info("UC037: Admin {} điều chuyển lịch hẹn {} sang dealer {}", maTK, id, request.maNvMoi());
         return adminService.dieuChuyen(id, request, maTK);
     }
 
     // ------------ tài khoản customer của admin -----------------------
-    //Xóa tài khoản customer
-    @DeleteMapping("/customers/{maKH}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
-    public ResponseEntity<Map<String, String>> deleteCustomer(@PathVariable Integer maKH) {
-        adminService.xoaTaiKhoanKhachHang(maKH);
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Xóa tài khoản customer thành công",
-                "maKH", maKH.toString()
-        ));
-    }
-    // --------------------chức năng tài khoản của admin --------------------------------
     // UC030: Xem danh sách tài khoản Customer có phân trang
     @GetMapping("/customers")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
@@ -124,6 +114,25 @@ public class AdminController {
             @RequestParam(defaultValue = "10") int size
     ) {
         return adminService.getAllCustomers(page, size);
+    }
+    
+    // UC030: Lấy customer theo ID
+    @GetMapping("/customers/{maKH}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public CustomerResponseAll getCustomerById(@PathVariable Integer maKH) {
+        return adminService.getCustomerById(maKH);
+    }
+    
+    // UC030: Xóa tài khoản customer
+    @DeleteMapping("/customers/{maKH}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public ResponseEntity<Map<String, String>> deleteCustomer(@PathVariable Integer maKH) {
+        adminService.xoaTaiKhoanKhachHang(maKH);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Xóa tài khoản customer thành công",
+                "maKH", maKH.toString()
+        ));
     }
     //  lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
     @GetMapping("/customers/qlshowroom")

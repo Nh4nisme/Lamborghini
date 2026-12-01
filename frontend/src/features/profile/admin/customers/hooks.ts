@@ -1,14 +1,42 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminCustomersApi } from './api'
+import { useAuth } from '../../../../contexts/AuthContext'
 
 /**
- * UC030: Hook lấy danh sách customers có phân trang
+ * UC030: Hook lấy danh sách customers
+ * Tự động detect role:
+ * - SUPER_ADMIN: Gọi /api/admin/customers với pagination
+ * - ADMIN_QUAN_LY_SHOWROOM: Gọi /api/admin/customers/qlshowroom (List, no pagination)
  */
-export const useAdminCustomers = (page = 0, size = 10) =>
-    useQuery({
-        queryKey: ['admin', 'customers', page, size],
-        queryFn: () => adminCustomersApi.getAllCustomers(page, size),
+export const useAdminCustomers = (page = 0, size = 10) => {
+    const { user } = useAuth()
+    const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
+    
+    return useQuery({
+        queryKey: ['admin', 'customers', isSuperAdmin ? 'all' : 'showroom', page, size],
+        queryFn: async () => {
+            if (isSuperAdmin) {
+                // SUPER_ADMIN: API có pagination
+                return adminCustomersApi.getAllCustomers(page, size)
+            } else {
+                // ADMIN_QUAN_LY_SHOWROOM: API trả List, convert thành Page format
+                const customers = await adminCustomersApi.getShowroomCustomers()
+                return {
+                    content: customers,
+                    totalElements: customers.length,
+                    totalPages: Math.ceil(customers.length / size),
+                    size: size,
+                    number: page,
+                    first: page === 0,
+                    last: page >= Math.ceil(customers.length / size) - 1,
+                    numberOfElements: customers.length,
+                    empty: customers.length === 0,
+                }
+            }
+        },
+        enabled: !!user,
     })
+}
 
 /**
  * Hook lấy customer theo ID

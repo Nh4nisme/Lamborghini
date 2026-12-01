@@ -1,7 +1,7 @@
 import { adminHttp } from '../adminHttp'
-import type { Customer, CustomerResponse, PageResponse } from './types'
+import type { Customer, CustomerResponse, ShowroomCustomerResponse, PageResponse } from './types'
 
-// UC030: Helper để convert từ backend response sang UI model
+// UC030: Helper để convert từ backend response sang UI model (SUPER_ADMIN)
 function mapCustomerResponse(res: CustomerResponse): Customer {
     return {
         id: res.maKhachHang.toString(),
@@ -15,9 +15,23 @@ function mapCustomerResponse(res: CustomerResponse): Customer {
     }
 }
 
+// Helper để convert từ showroom response sang UI model (ADMIN_QUAN_LY_SHOWROOM)
+function mapShowroomCustomerResponse(res: ShowroomCustomerResponse): Customer {
+    return {
+        id: res.maKH,
+        code: `CUS-${res.maKH.padStart(3, '0')}`,
+        name: res.hoTen,
+        email: res.email,
+        phone: res.tenDealer, // Hiển thị tên dealer thay vì phone
+        country: '-',
+        status: res.trangThai === 'HOAT_DONG' ? 'active' : 'inactive',
+        createdAt: '-',
+    }
+}
+
 export const adminCustomersApi = {
     /**
-     * UC030: Lấy danh sách customers có phân trang
+     * UC030: Lấy danh sách customers có phân trang (SUPER_ADMIN)
      * GET /api/admin/customers?page=0&size=10
      */
     getAllCustomers: (page = 0, size = 10): Promise<PageResponse<Customer>> => {
@@ -26,6 +40,17 @@ export const adminCustomersApi = {
                 ...pageRes,
                 content: pageRes.content.map(mapCustomerResponse),
             }),
+        )
+    },
+
+    /**
+     * Lấy customers thuộc showroom (ADMIN_QUAN_LY_SHOWROOM)
+     * GET /api/admin/customers/qlshowroom
+     * Trả về List, không có pagination
+     */
+    getShowroomCustomers: (): Promise<Customer[]> => {
+        return adminHttp<ShowroomCustomerResponse[]>(`/admin/customers/qlshowroom`).then(
+            (customers) => customers.map(mapShowroomCustomerResponse)
         )
     },
 

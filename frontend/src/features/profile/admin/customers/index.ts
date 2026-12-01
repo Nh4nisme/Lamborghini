@@ -1,5 +1,5 @@
 // Types
-export type { Customer, CustomerTabKey, CustomerFilters, PaginationInfo, CustomerResponse, PageResponse } from './types'
+export type { Customer, CustomerTabKey, CustomerFilters, PaginationInfo, CustomerResponse, ShowroomCustomerResponse, PageResponse } from './types'
 
 // Hooks
 export {

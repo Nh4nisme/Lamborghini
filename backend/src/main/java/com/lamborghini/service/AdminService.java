@@ -204,6 +204,24 @@ public class AdminService {
             );
         });
     }
+    
+    // UC030: Lấy customer theo ID
+    public CustomerResponseAll getCustomerById(Integer maKH) {
+        KhachHang kh = khachHangRepository.findById(maKH)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng với mã: " + maKH));
+        
+        TaiKhoan tk = kh.getTaiKhoan();
+        return new CustomerResponseAll(
+                kh.getMaKhachHang(),
+                tk.getMaTaiKhoan(),
+                tk.getHoTen(),
+                tk.getEmail(),
+                tk.getSdt(),
+                kh.getMaQuocGia(),
+                tk.getTrangThai(),
+                tk.getNgayTao()
+        );
+    }
     // lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
     public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer maTKAdminQL) {
 
