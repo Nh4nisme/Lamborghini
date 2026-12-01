@@ -56,7 +56,7 @@ function AdminPage() {
 Header của trang với breadcrumb và title.
 
 ### AdminModelsToolbar
-Search bar và action buttons (Tùy chọn cấu hình, Thêm xe).
+Search bar và action buttons (Tùy chọn cấu hình).
 
 ### AdminModelsStatusTabs
 Tab filter: All / Đang hiển thị / Bản nháp với counts.
@@ -137,7 +137,6 @@ Tuân theo Lamborghini design system:
 
 - [ ] Connect real API endpoints
 - [ ] Implement modal for "Chi tiết"
-- [ ] Implement modal for "Thêm xe"
 - [ ] Add loading states
 - [ ] Add error handling
 - [ ] Add optimistic updates

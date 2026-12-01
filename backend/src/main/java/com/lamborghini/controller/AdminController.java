@@ -14,7 +14,6 @@ import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.repository.TaiKhoanRepository;
-import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.authentication.TaiKhoanService;
 import org.springframework.data.domain.Page;
@@ -36,7 +35,6 @@ public class AdminController {
 
     private final AdminService adminService;
     private final ModelService modelService;
-    private final AdminAppointmentService adminAppointmentService;
     private final TaiKhoanRepository taiKhoanRepository;
     private final TaiKhoanService taiKhoanService;
 

@@ -9,6 +9,15 @@ import java.util.List;
 
 public interface TuyChonCauHinhRepository extends JpaRepository<TuyChonCauHinh, Integer> {
 
+    // UC029: danh sách cho admin, theo nhóm rồi tên; nhom = null là lấy tất cả
+    @Query("SELECT t FROM TuyChonCauHinh t WHERE :nhom IS NULL OR t.nhomTuyChon = :nhom ORDER BY t.nhomTuyChon, t.tenTuyChon")
+    List<TuyChonCauHinh> findAllForAdmin(@Param("nhom") Integer nhom);
+
+    // UC029: khóa duy nhất của DB là (nhom_tuy_chon, ten_tuy_chon)
+    boolean existsByNhomTuyChonAndTenTuyChon(Integer nhomTuyChon, String tenTuyChon);
+
+    boolean existsByNhomTuyChonAndTenTuyChonAndMaTuyChonNot(Integer nhomTuyChon, String tenTuyChon, Integer maTuyChon);
+
     //UC004: dùng để lấy danh sách tùy chọn của xe theo mã nhóm tùy chọn
 
     @Query(value = "SELECT t.*, xt.ma_xe\n" +
