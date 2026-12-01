@@ -26,6 +26,8 @@ public interface TuyChonCauHinhRepository extends JpaRepository<TuyChonCauHinh, 
             "LEFT JOIN xe x ON xt.ma_xe = x.ma_xe\n" +
             "WHERE xt.ma_xe = :maXe \n" +
             "AND t.nhom_tuy_chon = :maNhomTuyChon\n" +
+            // configurator chỉ hiện tùy chọn đang mở; admin đổi ẩn/hiện ở UC029 là có hiệu lực ngay
+            "AND t.trang_thai = 'HIEN_THI'\n" +
             "ORDER BY t.ten_tuy_chon asc", nativeQuery = true)
     List<TuyChonCauHinh> getDanhSachTuyChonCuaXeTheoMaNhomTuyChon(
             @Param("maXe") Integer maXe,
@@ -39,7 +41,9 @@ public interface TuyChonCauHinhRepository extends JpaRepository<TuyChonCauHinh, 
             "LEFT JOIN xe x ON x.ma_xe = xt.ma_xe\n" +
             "WHERE t.nhom_tuy_chon = 1\n" +
             "AND x.ma_xe = :maXe\n" +
-            "AND t.thuoc_tinh_phu = :loaiMau\n" +
+            // thuoc_tinh_phu có dạng "Metallic #FFCC00" nên so khớp phần đầu, không so bằng tuyệt đối
+            "AND t.thuoc_tinh_phu LIKE CONCAT(:loaiMau, '%')\n" +
+            "AND t.trang_thai = 'HIEN_THI'\n" +
             "ORDER BY t.ten_tuy_chon asc",nativeQuery = true)
 
     // dùng để lấy màu của xe theo loại màu được truền vào
