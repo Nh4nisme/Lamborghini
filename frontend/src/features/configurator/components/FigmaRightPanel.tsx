@@ -8,7 +8,6 @@ import type {
   TireOption,
 } from '../types';
 import {
-  PAINT_COLORS,
   RIMS,
   CALIPERS,
   CARBON_LOWER_OPTIONS,
@@ -18,6 +17,7 @@ import type { ConfigStep } from './FigmaHeader';
 import { Check, ChevronDown, Power, Eye, MapPin } from 'lucide-react';
 import { startV12Engine, stopV12Engine, revV12Engine } from '../audio/engineAudio';
 import { formatCurrency, calculatePriceBreakdown } from '../utils/pricing';
+import { useShowroom } from '../../showroom/hooks';
 
 interface FigmaRightPanelProps {
   currentStep: ConfigStep;
@@ -25,7 +25,9 @@ interface FigmaRightPanelProps {
   onUpdateConfig: (partial: Partial<CarConfiguration>) => void;
   onSelectColor: (color: PaintColor) => void;
   theme: 'light' | 'dark';
+  /** Màu sơn thật của xe (đã lọc màu ẩn); không có dữ liệu giả thay thế */
   paintColors?: PaintColor[];
+  paintStatus?: 'loading' | 'error' | 'ready';
   rims?: RimOption[];
   interiorTrims?: InteriorTrim[];
   calipers?: CaliperOption[];
@@ -50,6 +52,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
   onSelectColor,
   theme,
   paintColors,
+  paintStatus = 'ready',
   rims,
   interiorTrims,
   calipers,
@@ -59,23 +62,23 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
   const [paintFilter, setPaintFilter] = useState<string>('METALLIC');
   const [isWheelsOpen, setIsWheelsOpen] = useState(false);
   const [isTrimOpen, setIsTrimOpen] = useState(false);
-  const [selectedShowroom, setSelectedShowroom] = useState('bologna');
+  const [selectedShowroom, setSelectedShowroom] = useState<number | null>(null);
 
-  const availablePaintColors = uniqueById(paintColors ?? PAINT_COLORS)
+  const availablePaintColors = uniqueById(paintColors ?? [])
   const availableRims = uniqueById(rims ?? RIMS)
   const availableInteriorTrims = uniqueById(interiorTrims ?? INTERIOR_TRIMS)
   const availableCalipers = uniqueById(calipers ?? CALIPERS)
   const availableTires = uniqueById(tires ?? [])
   
-  const filteredPaintColors = availablePaintColors.filter((color) => {
-    return (color.paintGroup ?? 'METALLIC').toUpperCase() === paintFilter.toUpperCase()
-  })
-
-  // Derive filter tabs dynamically from available paint groups
-  const paintGroups: string[] = Array.from(
+  // Tab nhóm màu lấy từ dữ liệu thật; nhóm đang chọn không còn màu (vd admin vừa ẩn) thì chuyển sang nhóm đầu
+  const filterTabs: string[] = Array.from(
     new Set(availablePaintColors.map((c) => (c.paintGroup ?? 'METALLIC').toUpperCase()))
   )
-  const filterTabs: string[] = paintGroups.length > 0 ? paintGroups : ['METALLIC', 'SOLID', 'MATT']
+  const activePaintFilter = filterTabs.includes(paintFilter.toUpperCase()) ? paintFilter.toUpperCase() : (filterTabs[0] ?? '')
+
+  const filteredPaintColors = availablePaintColors.filter((color) => {
+    return (color.paintGroup ?? 'METALLIC').toUpperCase() === activePaintFilter
+  })
 
   // Count per group
   const groupCounts = filterTabs.reduce<Record<string, number>>((acc, group) => {
@@ -83,13 +86,9 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
     return acc
   }, {})
 
-  const showrooms = [
-    { id: 'bologna', name: 'Sant\'Agata Bolognese', city: 'Bologna, Italy' },
-    { id: 'milan', name: 'Via Monte Napoleone', city: 'Milano, Italy' },
-    { id: 'tokyo', name: 'Roppongi Minato-ku', city: 'Tokyo, Japan' },
-    { id: 'london', name: 'Old Bond Street', city: 'London, UK' },
-    { id: 'vietnam', name: 'Hanoi / Ho Chi Minh City', city: 'Vietnam' },
-  ];
+  // Showroom thật từ GET /api/showroom (chỉ showroom đang hoạt động); mặc định chọn showroom đầu tiên
+  const { data: showrooms = [], isLoading: showroomsLoading, isError: showroomsError } = useShowroom();
+  const activeShowroom = selectedShowroom ?? showrooms[0]?.maShowroom ?? null;
 
   const breakdown = calculatePriceBreakdown(config);
 
@@ -143,7 +142,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                 }`}
               >
                 {filterTabs.map((tab) => {
-                  const isActive = paintFilter === tab
+                  const isActive = activePaintFilter === tab
                   const count = groupCounts[tab] ?? 0
                   return (
                     <button
@@ -166,8 +165,19 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                 })}
               </div>
 
+              {paintStatus === 'loading' && availablePaintColors.length === 0 && (
+                <p className={`text-sm ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>Đang tải màu sơn...</p>
+              )}
+              {paintStatus === 'error' && (
+                <p role="alert" className="text-sm text-red-400">Không tải được danh sách màu sơn. Vui lòng tải lại trang.</p>
+              )}
+              {paintStatus === 'ready' && availablePaintColors.length === 0 && (
+                <p className={`text-sm ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>Xe này hiện chưa có màu sơn nào đang mở bán.</p>
+              )}
+
+              {/* hiện đủ mọi màu đang hiển thị (không cắt 8 màu) để màu admin vừa mở lại luôn xuất hiện */}
               <div className="grid grid-cols-4 gap-x-4 gap-y-3">
-                {filteredPaintColors.slice(0, 8).map((color) => {
+                {filteredPaintColors.map((color) => {
                   const isSelected = config.exteriorColor.id === color.id
                   return (
                     <button
@@ -705,13 +715,24 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                 <MapPin className="w-3.5 h-3.5 text-lambo-primary" />
                 <span>SELECT SHOWROOM ADVISOR</span>
               </span>
+              {showroomsLoading && (
+                <p className={`text-xs ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>Đang tải danh sách showroom...</p>
+              )}
+              {showroomsError && (
+                <p role="alert" className="text-xs text-red-400">Không tải được danh sách showroom.</p>
+              )}
+              {!showroomsLoading && !showroomsError && showrooms.length === 0 && (
+                <p className={`text-xs ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>Hiện chưa có showroom nào đang hoạt động.</p>
+              )}
               <div className="space-y-1.5">
                 {showrooms.map((s) => (
                   <button
-                    key={s.id}
-                    onClick={() => setSelectedShowroom(s.id)}
+                    key={s.maShowroom}
+                    type="button"
+                    aria-pressed={activeShowroom === s.maShowroom}
+                    onClick={() => setSelectedShowroom(s.maShowroom)}
                     className={`w-full p-2.5 text-left border text-xs flex items-center justify-between cursor-pointer transition-colors ${
-                      selectedShowroom === s.id
+                      activeShowroom === s.maShowroom
                         ? 'border-lambo-primary bg-lambo-primary/10 font-bold'
                         : isLight
                         ? 'border-neutral-200 hover:border-neutral-400 bg-white'
@@ -719,10 +740,13 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                     }`}
                   >
                     <div>
-                      <div>{s.name}</div>
-                      <div className="text-[10px] text-neutral-400">{s.city}</div>
+                      <div>{s.tenShowroom}</div>
+                      <div className="text-[10px] text-neutral-400">{s.diaChi}</div>
+                      <div className="text-[10px] text-neutral-400">
+                        {s.gioMoCua.slice(0, 5)} - {s.gioDongCua.slice(0, 5)} · {s.soDienThoai}
+                      </div>
                     </div>
-                    {selectedShowroom === s.id && <Check className="w-4 h-4 text-lambo-primary" />}
+                    {activeShowroom === s.maShowroom && <Check className="w-4 h-4 shrink-0 text-lambo-primary" />}
                   </button>
                 ))}
               </div>
