@@ -1,5 +1,6 @@
 package com.lamborghini.service;
 
+import com.lamborghini.dto.admin.showroom.response.ShowroomResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
@@ -63,6 +64,7 @@ public class AdminService {
     private final CauHinhRepository cauHinhRepository;
     private final PhuTungCoBanRepository phuTungCoBanRepository;
     private final ChiTietCauHinhRepository chiTietCauHinhRepository;
+    private final ShowroomRepository showroomRepository;
     private final XeTuyChonCauHinhRepository xeTuyChonCauHinhRepository;
     private final NhanVienRepository nhanVienRepository;
     private final QuanTriVienRepository quanTriVienRepository;
@@ -72,6 +74,7 @@ public class AdminService {
     private final TuyChonCauHinhRepository tuyChonCauHinhRepository; // UC029: tùy chọn cấu hình
 
     private static final DateTimeFormatter GIO_NGAY = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+
 
     // =============== Chức năng Danh mục xe ===============
     
@@ -298,7 +301,10 @@ public class AdminService {
             throw new RuntimeException("Lỗi khi xóa tài khoản: " + e.getMessage(), e);
         }
     }
-
+    // -------------------- chức năng showroom của admin --------------------------
+    public List<ShowroomResponse> getAllShowroom() {
+        return showroomRepository.getAllShowroom();
+    }
     // =============== Chức năng Yêu cầu & Lịch hẹn ===============
 
     // UC035: Admin xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang
