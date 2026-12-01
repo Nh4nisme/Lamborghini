@@ -9,8 +9,8 @@ import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
+import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.global.MessageResponse;
-import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -31,9 +31,8 @@ public class AdminController {
 
     private final AdminService adminService;
     private final ModelService modelService;
-    private final AdminAppointmentService adminAppointmentService;
 
-    // ------------ chức năng danh mục xe cuar admin -----------------------
+    // ------------ chức năng danh mục xe của admin -----------------------
     // lấy toàn bộ xe trong hệ thống
     @GetMapping("/cars")
     public List<DanhMucXeResponse> getAllXeTrongHeThong() {
@@ -71,10 +70,20 @@ public class AdminController {
     }
 
     // ------------ yêu cầu / lịch hẹn của admin -----------------------
+    // UC035: Xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang
+    @GetMapping("/appointments")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Page<AdminAppointmentListResponse> getAllAppointments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return adminService.getAllAppointments(page, size);
+    }
+
     // UC036: xem chi tiết yêu cầu
     @GetMapping("/appointments/{id}")
     public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id) {
-        return adminAppointmentService.getChiTietYeuCau(id);
+        return adminService.getChiTietYeuCau(id);
     }
     // UC037: điều chuyển yêu cầu sang Dealer khác
     @PutMapping("/appointments/{id}/transfer")
@@ -82,9 +91,10 @@ public class AdminController {
                                                            @RequestBody DieuChuyenRequest request,
                                                            @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
-        return adminAppointmentService.dieuChuyen(id, request, maTK);
+        return adminService.dieuChuyen(id, request, maTK);
     }
 
+    // ------------ tài khoản customer của admin -----------------------
     //Xóa tài khoản customer
     @DeleteMapping("/customers/{maKH}")
     @PreAuthorize("hasRole('ADMIN')")

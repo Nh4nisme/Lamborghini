@@ -27,6 +27,7 @@ import {
     AdminModelsPage,
     AdminCustomersPage,
     AdminModelDetailPage,
+    AdminAppointmentsPage,
     AdminAppointmentLookupPage,
     AdminAppointmentDetailPage,
 } from './pages/profile'
@@ -93,7 +94,8 @@ function AppContent() {
                         <Route path="admin/models" element={<AdminModelsPage />} />
                         <Route path="admin/customers" element={<AdminCustomersPage />} />
                         <Route path="admin/models/:maXe" element={<AdminModelDetailPage />} />
-                        <Route path="admin/appointments" element={<AdminAppointmentLookupPage />} />
+                        <Route path="admin/appointments" element={<AdminAppointmentsPage />} />
+                        <Route path="admin/appointments/lookup" element={<AdminAppointmentLookupPage />} />
                         <Route path="admin/appointments/:id" element={<AdminAppointmentDetailPage />} />
                     </Route>
                 </Routes>
