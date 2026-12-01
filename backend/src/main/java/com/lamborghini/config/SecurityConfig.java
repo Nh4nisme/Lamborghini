@@ -110,6 +110,7 @@ public class SecurityConfig {
 //                        .requestMatchers(HttpMethod.DELETE, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("SUPER_ADMIN")
                         // theo vai trò
                         .requestMatchers("/api/admin/cars/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/api/admin/dealers/**").hasAnyRole("SUPER_ADMIN", "ADMIN_QUAN_LY_SHOWROOM")
                         // UC029: tùy chọn cấu hình thuộc Danh mục xe nên cùng quyền với /api/admin/cars/**
                         .requestMatchers("/api/admin/options/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/admin/customers/**").hasAnyRole("SUPER_ADMIN", "ADMIN_QUAN_LY_SHOWROOM")
