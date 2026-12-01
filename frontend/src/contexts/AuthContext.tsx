@@ -4,7 +4,7 @@ interface User {
   maTK: number
   hoTen: string
   email: string
-  vaiTro: 'CUSTOMER' | 'DEALER' | 'ADMIN'
+  vaiTro: 'CUSTOMER' | 'DEALER' | 'ADMIN' | 'SUPER_ADMIN' | 'ADMIN_QUAN_LY_SHOWROOM'
 }
 
 interface AuthContextType {

@@ -12,9 +12,7 @@ import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
-import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.repository.TaiKhoanRepository;
-import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.authentication.TaiKhoanService;
 import org.springframework.data.domain.Page;
@@ -22,6 +20,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
@@ -36,7 +36,6 @@ public class AdminController {
 
     private final AdminService adminService;
     private final ModelService modelService;
-    private final AdminAppointmentService adminAppointmentService;
     private final TaiKhoanRepository taiKhoanRepository;
     private final TaiKhoanService taiKhoanService;
 
@@ -99,6 +98,7 @@ public class AdminController {
                                                            @RequestBody DieuChuyenRequest request,
                                                            @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
+        log.info("UC037: Admin {} điều chuyển lịch hẹn {} sang dealer {}", maTK, id, request.maNvMoi());
         return adminService.dieuChuyen(id, request, maTK);
     }
 
