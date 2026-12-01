@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useLocation, Link } from 'react-router-dom'
-import { Menu, X, LayoutGrid, Car, Key, FileText, Settings, LogOut, Users, CalendarDays } from 'lucide-react'
+import { Menu, X, LayoutGrid, Car, Key, FileText, LogOut, Users, CalendarDays, Building2 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import MySpaceWelcome from './MySpaceWelcome'
 
@@ -24,7 +24,6 @@ const roleConfigs: Record<UserRole, {
       { icon: LayoutGrid, label: 'Lịch hẹn của tôi', path: '/my-space/appointments' },
       { icon: Car, label: 'Cấu hình đã lưu', path: '/my-space/saved-configurations' },
       { icon: FileText, label: 'Thông tin cá nhân', path: '/my-space/information' },
-      { icon: Settings, label: 'Trợ giúp', path: '' },
     ]
   },
   dealer: {
@@ -35,7 +34,6 @@ const roleConfigs: Record<UserRole, {
       { icon: Users, label: 'Khách hàng của tôi', path: '/my-space/dealer/my-customer' },
       { icon: Key, label: 'Hồ sơ Dealer', path: '/my-space/dealer/information' },
       { icon: FileText, label: 'Thông tin showroom', path: '' },
-      { icon: Settings, label: 'Trợ giúp', path: '' },
     ]
   },
   admin: {
@@ -45,7 +43,7 @@ const roleConfigs: Record<UserRole, {
       { icon: Car, label: 'Danh mục xe', path: '/my-space/admin/models' },
       { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
       { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '/my-space/admin/appointments' },
-      { icon: Settings, label: 'Cài đặt', path: '' },
+      { icon: Building2, label: 'Hệ thống Showroom', path: '/my-space/admin/showrooms' },
     ]
   },
   'admin-showroom': {
@@ -53,7 +51,7 @@ const roleConfigs: Record<UserRole, {
     defaultPath: '/my-space/admin/customers',
     menuItems: [
       { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
-      { icon: Settings, label: 'Thông tin showroom', path: '' },
+      { icon: Building2, label: 'Hệ thống Showroom', path: '/my-space/admin/showrooms' },
     ]
   }
 }
