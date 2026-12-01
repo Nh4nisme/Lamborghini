@@ -7,7 +7,8 @@ export interface KhachHangLichHenResponse {
 }
 
 export interface DealerCustomerDTO {
-    maKhachHang: number
+    /** null khi khách đặt lịch lúc chưa có tài khoản */
+    maKhachHang: number | null
     maHoSo: string
     hoTen: string
     email: string

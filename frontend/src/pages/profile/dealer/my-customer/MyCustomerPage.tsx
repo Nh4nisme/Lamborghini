@@ -81,7 +81,7 @@ export default function MyCustomerPage() {
                             <div className="flex flex-col">
                                 {pageItems.map((item, index) => (
                                     <DealerCustomerRow
-                                        key={item.maKhachHang}
+                                        key={item.email}
                                         customer={item}
                                         striped={index % 2 === 1}
                                         onSelect={setSelectedCustomer}

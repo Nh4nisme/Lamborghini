@@ -3,7 +3,10 @@ package com.lamborghini.controller;
 import com.lamborghini.dto.profile.request.UpdateProfileRequest;
 import com.lamborghini.dto.taikhoan.reponse.TaiKhoanResponse;
 import com.lamborghini.service.authentication.TaiKhoanService;
+import com.lamborghini.dto.profile.response.DealerProfileResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,19 +18,24 @@ public class ProfileController {
 
     private final TaiKhoanService taiKhoanService;
 
+    // UC013/UC021: hồ sơ của chính người đang đăng nhập, lấy từ token (không nhận id từ client)
     @GetMapping("/profile")
-    public TaiKhoanResponse getProfile(@RequestParam(required = false, defaultValue = "10") Integer id) {
-        return taiKhoanService.getUserTheoMa(id);
+    public TaiKhoanResponse getProfile(@AuthenticationPrincipal Jwt jwt) {
+        return taiKhoanService.getTaiKhoanTheoMa(Integer.valueOf(jwt.getSubject()));
     }
 
     @PutMapping("/profile")
-    public TaiKhoanResponse updateProfile(
-            @RequestParam(required = false, defaultValue = "10") Integer id,
-            @RequestBody UpdateProfileRequest request
-    ) {
-        return taiKhoanService.updateUser(id, request);
+    public TaiKhoanResponse updateProfile(@AuthenticationPrincipal Jwt jwt, @RequestBody UpdateProfileRequest request) {
+        return taiKhoanService.updateProfileCuaToi(Integer.valueOf(jwt.getSubject()), request);
     }
 
+    // UC021: hồ sơ Dealer kèm showroom phụ trách
+    @GetMapping("/dealer/profile")
+    public DealerProfileResponse getDealerProfile(@AuthenticationPrincipal Jwt jwt) {
+        return taiKhoanService.getDealerProfile(Integer.valueOf(jwt.getSubject()));
+    }
+
+    // Các API /taikhoan/** chỉ dành cho admin (và Dealer xem khách hàng), quyền ở SecurityConfig
     @GetMapping("/taikhoan")
     public List<TaiKhoanResponse> getDanhSachTaiKhoan() {
         return taiKhoanService.getDanhSachTaiKhoan();

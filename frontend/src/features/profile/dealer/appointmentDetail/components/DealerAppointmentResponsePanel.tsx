@@ -22,7 +22,7 @@ export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResp
         try {
             await dealerDetailApi.confirmAppointment(detail.maLichHen)
             setSuccess(true)
-            setTimeout(() => navigate('/profile/dealer/appointment'), 1500)
+            setTimeout(() => navigate('/my-space/dealer/appointment'), 1500)
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Không thể xác nhận lịch hẹn. Vui lòng thử lại.')
         } finally {
@@ -67,7 +67,7 @@ export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResp
                     className="w-full justify-center"
                     icon={<X className="h-4 w-4" />}
                     iconPosition="left"
-                    onClick={() => navigate(`/profile/dealer/appointment/${detail.maLichHen}/refuse`)}
+                    onClick={() => navigate(`/my-space/dealer/appointment/${detail.maLichHen}/refuse`)}
                     disabled={isSubmitting || success}
                 >
                     Từ chối lịch hẹn
@@ -77,7 +77,7 @@ export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResp
             <p className="mt-6 font-barlow text-sm leading-5 text-lambo-secondary">
                 Dealer phụ trách
                 <br />
-                {detail.tenDealer} · {detail.maDealer}
+                {detail.tenDealer ? `${detail.tenDealer} · ${detail.maDealer}` : 'Chưa có Dealer tiếp nhận'}
             </p>
         </section>
     )

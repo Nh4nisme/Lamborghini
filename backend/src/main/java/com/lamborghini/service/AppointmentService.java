@@ -11,8 +11,6 @@ import com.lamborghini.repository.*;
 import com.lamborghini.service.authentication.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -82,180 +80,85 @@ public class AppointmentService {
 
     }
 
-    public List<AppointmentListDTO> getMyAppointments(String emailParam) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        List<LichHen> appointments;
-        if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
-            appointments = lichHenRepository.findByEmailLienHe(auth.getName());
-        } else if (emailParam != null && !emailParam.isBlank()) {
-            appointments = lichHenRepository.findByEmailLienHe(emailParam.trim());
-        } else {
-            // Khi chưa đăng nhập (mở quyền truy cập theo yêu cầu), trả về toàn bộ lịch hẹn trong DB để kiểm tra đầy đủ dữ liệu
-            appointments = lichHenRepository.findAll();
-        }
-
-        return appointments.stream().map(lh -> {
-            String maYeuCau = String.format("LH-%04d", lh.getMaLichHen());
-            String tieuDe = (lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : "LỊCH HẸN") +
-                    (lh.getXe() != null ? " - " + lh.getXe().getTenPhienBan() : "");
-            String gioBatDau = lh.getThoiGianHen() != null ? lh.getThoiGianHen().format(TIME_FORMATTER) : "09:00";
-            String gioKetThuc = lh.getThoiGianHen() != null ? lh.getThoiGianHen().plusHours(1).format(TIME_FORMATTER) : "10:00";
-
-            return new AppointmentListDTO(
-                    lh.getMaLichHen(),
-                    maYeuCau,
-                    tieuDe,
-                    lh.getThoiGianHen(),
-                    gioBatDau,
-                    gioKetThuc,
-                    lh.getTrangThaiLichHen() != null ? lh.getTrangThaiLichHen().name() : "CHO_XAC_NHAN",
-                    lh.getShowroom() != null ? lh.getShowroom().getTenShowroom() : "Lamborghini Showroom",
-                    "Đặng Hoàng Nam"
-            );
-        }).collect(Collectors.toList());
-    }
-
+    // UC012: lịch hẹn của chính khách đang đăng nhập (khớp theo email tài khoản, gồm cả lịch đặt lúc chưa đăng nhập)
     @Transactional(readOnly = true)
-    public List<DealerAppointmentListDTO> getDealerAppointments() {
-        TaiKhoan dealer = getCurrentDealer();
-        NhanVien nhanVien = dealer != null ? nhanVienRepository.findByTaiKhoan_MaTaiKhoan(dealer.getMaTaiKhoan()) : null;
+    public List<AppointmentListDTO> getMyAppointments(Integer maTK) {
+        TaiKhoan tk = timTaiKhoan(maTK);
 
-        List<LichHen> appointments;
-        if (nhanVien != null) {
-            // Dealer chỉ thấy lịch do mình phụ trách + lịch chưa ai nhận của showroom mình
-            // (lịch đã điều chuyển cho Dealer khác thì Dealer cũ không còn thấy)
-            appointments = lichHenRepository.findLichCuaDealer(nhanVien.getMaNV(), nhanVien.getShowroom().getMaShowroom());
-        } else {
-            Integer maShowroom = findShowroomByDealer(dealer != null ? dealer.getMaTaiKhoan() : 4);
-            appointments = lichHenRepository.findByShowroom(maShowroom);
-            if (appointments.isEmpty()) {
-                appointments = lichHenRepository.findAll();
-            }
-        }
-
-        return appointments.stream().map(lh -> {
-            String maYeuCau = String.format("LH-%04d", lh.getMaLichHen());
-            String tieuDe = (lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : "LỊCH HẸN") +
-                    (lh.getXe() != null ? " - " + lh.getXe().getTenPhienBan() : "");
-            String gioBatDau = lh.getThoiGianHen() != null ? lh.getThoiGianHen().format(TIME_FORMATTER) : "09:00";
-
-            return new DealerAppointmentListDTO(
-                    lh.getMaLichHen(),
-                    maYeuCau,
-                    lh.getHoTenLienHe(),
-                    tieuDe,
-                    lh.getThoiGianHen(),
-                    gioBatDau,
-                    lh.getTrangThaiLichHen() != null ? lh.getTrangThaiLichHen().name() : "CHO_XAC_NHAN"
-            );
-        }).collect(Collectors.toList());
-    }
-
-    public AppointmentDetailDTO getDealerAppointmentDetail(Integer id) {
-        TaiKhoan dealer = getCurrentDealer();
-
-        LichHen lh = lichHenRepository.findById(id).orElse(null);
-        if (lh == null) {
-            lh = lichHenRepository.findAll().stream().findFirst().orElse(null);
-        }
-        if (lh == null) {
-            throw new NotFoundException("Không tìm thấy lịch hẹn có id là: " + id);
-        }
-
-        String maYeuCau = String.format("LH-%04d", lh.getMaLichHen());
-        String tieuDe = (lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : "LỊCH HẸN") +
-                (lh.getXe() != null ? " - " + lh.getXe().getTenPhienBan() : "");
-        String khungGio = (lh.getThoiGianHen() != null ? lh.getThoiGianHen().format(TIME_FORMATTER) : "09:00") + " - " +
-                (lh.getThoiGianHen() != null ? lh.getThoiGianHen().plusHours(1).format(TIME_FORMATTER) : "10:00");
-
-        return new AppointmentDetailDTO(
+        return lichHenRepository.findByEmailLienHe(tk.getEmail()).stream().map(lh -> new AppointmentListDTO(
                 lh.getMaLichHen(),
-                maYeuCau,
-                lh.getTrangThaiLichHen() != null ? lh.getTrangThaiLichHen().name() : "CHO_XAC_NHAN",
-                lh.getNgayTao() != null ? lh.getNgayTao() : LocalDateTime.now(),
-                lh.getHoTenLienHe(),
-                lh.getSdtLienHe(),
-                lh.getEmailLienHe(),
-                tieuDe,
-                lh.getThoiGianHen() != null ? lh.getThoiGianHen() : LocalDateTime.now(),
-                khungGio,
-                lh.getShowroom() != null ? lh.getShowroom().getTenShowroom() : "Lamborghini Hồ Chí Minh",
-                lh.getXe() != null ? lh.getXe().getTenPhienBan() : "Lamborghini Revuelto",
-                lh.getGhiChu() != null ? lh.getGhiChu() : "Quan tâm phiên bản mới nhất",
-                lh.getLyDoTuChoi(),
-                dealer != null ? dealer.getHoTen() : "Đặng Hoàng Nam",
-                dealer != null ? dealer.getMaTaiKhoan() : 4
-        );
+                maYeuCau(lh),
+                tieuDe(lh),
+                lh.getThoiGianHen(),
+                lh.getThoiGianHen().format(TIME_FORMATTER),
+                lh.getThoiGianHen().plusHours(1).format(TIME_FORMATTER),
+                lh.getTrangThaiLichHen().name(),
+                lh.getShowroom().getTenShowroom(),
+                lh.getNhanVien() != null ? lh.getNhanVien().getTaiKhoan().getHoTen() : null
+        )).collect(Collectors.toList());
     }
 
-    public List<DealerCustomerDTO> getDealerCustomers() {
-        TaiKhoan dealer = getCurrentDealer();
-        Integer maShowroom = findShowroomByDealer(dealer != null ? dealer.getMaTaiKhoan() : 4);
+    // UC012: khách chỉ xem được lịch hẹn của chính mình
+    @Transactional(readOnly = true)
+    public AppointmentDetailDTO getMyAppointmentDetail(Integer id, Integer maTK) {
+        return chuyenThanhChiTiet(timLichCuaKhach(id, maTK));
+    }
 
-        List<LichHen> appointments = lichHenRepository.findCustomersByShowroom(maShowroom);
-        if (appointments.isEmpty()) {
-            appointments = lichHenRepository.findAll();
-        }
+    // UC017: Dealer thấy lịch do mình phụ trách + lịch chưa ai nhận của showroom mình
+    @Transactional(readOnly = true)
+    public List<DealerAppointmentListDTO> getDealerAppointments(Integer maTK) {
+        NhanVien nv = timDealer(maTK);
 
+        return lichHenRepository.findLichCuaDealer(nv.getMaNV(), nv.getShowroom().getMaShowroom()).stream()
+                .map(lh -> new DealerAppointmentListDTO(
+                        lh.getMaLichHen(),
+                        maYeuCau(lh),
+                        lh.getHoTenLienHe(),
+                        tieuDe(lh),
+                        lh.getThoiGianHen(),
+                        lh.getThoiGianHen().format(TIME_FORMATTER),
+                        lh.getTrangThaiLichHen().name()
+                )).collect(Collectors.toList());
+    }
+
+    // UC018: chi tiết lịch hẹn, chỉ trong phạm vi Dealer được thấy
+    @Transactional(readOnly = true)
+    public AppointmentDetailDTO getDealerAppointmentDetail(Integer id, Integer maTK) {
+        return chuyenThanhChiTiet(timLichCuaDealer(id, timDealer(maTK)));
+    }
+
+    // UC020: khách hàng có lịch hẹn trong phạm vi Dealer được thấy (không lặp theo email)
+    @Transactional(readOnly = true)
+    public List<DealerCustomerDTO> getDealerCustomers(Integer maTK) {
+        NhanVien nv = timDealer(maTK);
         Map<String, DealerCustomerDTO> customerMap = new LinkedHashMap<>();
 
-        for (LichHen lh : appointments) {
+        for (LichHen lh : lichHenRepository.findLichCuaDealer(nv.getMaNV(), nv.getShowroom().getMaShowroom())) {
             String email = lh.getEmailLienHe();
-            if (email != null && !customerMap.containsKey(email)) {
-                Integer maKhachHang = null;
-                if (lh.getKhachHang() != null && lh.getKhachHang().getTaiKhoan() != null) {
-                    maKhachHang = lh.getKhachHang().getTaiKhoan().getMaTaiKhoan();
-                } else if (lh.getKhachHang() != null && lh.getKhachHang().getMaKhachHang() != null) {
-                    maKhachHang = lh.getKhachHang().getMaKhachHang();
-                } else {
-                    maKhachHang = lh.getMaLichHen();
-                }
+            if (email == null || customerMap.containsKey(email)) continue;
 
-                String maHoSo = String.format("KH%06d", maKhachHang);
-                String dongXe = (lh.getXe() != null && lh.getXe().getDongXe() != null)
-                        ? lh.getXe().getDongXe().getTenDongXe()
-                        : (lh.getXe() != null ? lh.getXe().getTenPhienBan() : "Revuelto");
+            // khách đặt lịch khi chưa đăng nhập thì không có tài khoản
+            Integer maTaiKhoan = lh.getKhachHang() != null && lh.getKhachHang().getTaiKhoan() != null
+                    ? lh.getKhachHang().getTaiKhoan().getMaTaiKhoan()
+                    : null;
 
-                customerMap.put(email, new DealerCustomerDTO(
-                        maKhachHang,
-                        maHoSo,
-                        lh.getHoTenLienHe(),
-                        email,
-                        lh.getSdtLienHe(),
-                        dongXe,
-                        lh.getThoiGianHen() != null ? lh.getThoiGianHen() : LocalDateTime.now()
-                ));
-            }
+            customerMap.put(email, new DealerCustomerDTO(
+                    maTaiKhoan,
+                    maTaiKhoan != null ? String.format("KH%06d", maTaiKhoan) : "Khách vãng lai",
+                    lh.getHoTenLienHe(),
+                    email,
+                    lh.getSdtLienHe(),
+                    lh.getXe().getDongXe() != null ? lh.getXe().getDongXe().getTenDongXe() : lh.getXe().getTenPhienBan(),
+                    lh.getThoiGianHen()
+            ));
         }
-
         return new ArrayList<>(customerMap.values());
     }
 
-    private TaiKhoan getCurrentDealer() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
-            return taiKhoanRepository.findByEmail(auth.getName()).orElse(null);
-        }
-        // Khi chưa đăng nhập (mở quyền truy cập theo yêu cầu), lấy dealer mẫu ID 4
-        return taiKhoanRepository.findById(4).orElse(null);
-    }
-
-    private Integer findShowroomByDealer(Integer maTaiKhoan) {
-        return 1;
-    }
-
-    public AppointmentDetailDTO cancelAppointment(Integer id) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
-                ? auth.getName()
-                : null;
-
-        LichHen lh = lichHenRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch hẹn có id là: " + id));
-
-        if (email != null && !email.equals(lh.getEmailLienHe())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền hủy lịch hẹn này");
-        }
+    // UC012: khách chỉ hủy được lịch của chính mình
+    @Transactional
+    public AppointmentDetailDTO cancelAppointment(Integer id, Integer maTK) {
+        LichHen lh = timLichCuaKhach(id, maTK);
 
         if (lh.getTrangThaiLichHen() == TrangThaiLichHen.HUY || lh.getTrangThaiLichHen() == TrangThaiLichHen.TU_CHOI) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã bị hủy hoặc từ chối");
@@ -263,32 +166,30 @@ public class AppointmentService {
 
         lh.setTrangThaiLichHen(TrangThaiLichHen.HUY);
         lichHenRepository.save(lh);
-
-        return getDealerAppointmentDetail(id);
+        return chuyenThanhChiTiet(lh);
     }
 
     // UC019: Dealer xác nhận lịch hẹn, ghi nhận Dealer tiếp nhận (ma_nv)
     @Transactional
-    public AppointmentDetailDTO confirmAppointment(Integer id) {
-        LichHen lh = lichHenRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch hẹn có id là: " + id));
+    public AppointmentDetailDTO confirmAppointment(Integer id, Integer maTK) {
+        NhanVien nv = timDealer(maTK);
+        LichHen lh = timLichCuaDealer(id, nv);
 
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã được xử lý");
         }
 
-        ghiNhanDealerTiepNhan(lh);
+        lh.setNhanVien(nv);
         lh.setTrangThaiLichHen(TrangThaiLichHen.DA_XAC_NHAN);
         lichHenRepository.save(lh);
-
-        return getDealerAppointmentDetail(id);
+        return chuyenThanhChiTiet(lh);
     }
 
     // UC019: Dealer từ chối lịch hẹn, bắt buộc nhập lý do
     @Transactional
-    public AppointmentDetailDTO rejectAppointment(Integer id, RejectAppointmentRequest request) {
-        LichHen lh = lichHenRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch hẹn có id là: " + id));
+    public AppointmentDetailDTO rejectAppointment(Integer id, RejectAppointmentRequest request, Integer maTK) {
+        NhanVien nv = timDealer(maTK);
+        LichHen lh = timLichCuaDealer(id, nv);
 
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã được xử lý");
@@ -299,33 +200,89 @@ public class AppointmentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do từ chối");
         }
 
-        ghiNhanDealerTiepNhan(lh);
+        lh.setNhanVien(nv);
         lh.setTrangThaiLichHen(TrangThaiLichHen.TU_CHOI);
         lh.setLyDoTuChoi(lyDo);
         lichHenRepository.save(lh);
-
-        return getDealerAppointmentDetail(id);
+        return chuyenThanhChiTiet(lh);
     }
 
-    // Gán Dealer đang đăng nhập làm người phụ trách lịch hẹn nếu lịch chưa có ai nhận.
-    // DB bắt buộc ma_nv khi lịch DA_XAC_NHAN, và (ma_nv, ma_showroom) phải khớp nhau nên Dealer phải cùng showroom.
-    private void ghiNhanDealerTiepNhan(LichHen lh) {
-        TaiKhoan dealer = getCurrentDealer();
-        NhanVien nhanVien = dealer != null ? nhanVienRepository.findByTaiKhoan_MaTaiKhoan(dealer.getMaTaiKhoan()) : null;
-        if (nhanVien == null) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không tìm thấy thông tin Dealer đang đăng nhập");
+    //UC020: danh sách khách hàng theo mã Dealer, chỉ cho chính Dealer đó xem
+    public List<KhachHangLichHen> getDanhSachKhachHangCuaDealer(Integer maNV, Integer maTK) {
+        if (!timDealer(maTK).getMaNV().equals(maNV)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn chỉ xem được khách hàng của chính mình");
         }
-        if (!nhanVien.getShowroom().getMaShowroom().equals(lh.getShowroom().getMaShowroom())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lịch hẹn không thuộc showroom của bạn");
-        }
-        if (lh.getNhanVien() == null) {
-            lh.setNhanVien(nhanVien);
-        }
-    }
-
-    //UC020: trả veef danh sách khách hàng của dealer cụ thể
-    public List<KhachHangLichHen> getDanhSachKhachHangCuaDealer(Integer maNV) {
         return lichHenRepository.getDanhSachKhachHangCuaDealer(maNV);
+    }
+
+    // ---------------- hàm dùng chung ----------------
+
+    private TaiKhoan timTaiKhoan(Integer maTK) {
+        return taiKhoanRepository.findById(maTK)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy tài khoản đang đăng nhập"));
+    }
+
+    // Dealer đang đăng nhập phải là nhân viên của một showroom
+    private NhanVien timDealer(Integer maTK) {
+        NhanVien nv = nhanVienRepository.findByTaiKhoan_MaTaiKhoan(maTK);
+        if (nv == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản chưa được gán vào showroom nào");
+        }
+        return nv;
+    }
+
+    private LichHen timLich(Integer id) {
+        return lichHenRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch hẹn có id là: " + id));
+    }
+
+    private LichHen timLichCuaKhach(Integer id, Integer maTK) {
+        LichHen lh = timLich(id);
+        if (!timTaiKhoan(maTK).getEmail().equalsIgnoreCase(lh.getEmailLienHe())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xem lịch hẹn này");
+        }
+        return lh;
+    }
+
+    // Cùng phạm vi với danh sách: lịch của chính Dealer, hoặc chưa ai nhận và thuộc showroom của Dealer
+    private LichHen timLichCuaDealer(Integer id, NhanVien nv) {
+        LichHen lh = timLich(id);
+        boolean cuaMinh = lh.getNhanVien() != null && lh.getNhanVien().getMaNV().equals(nv.getMaNV());
+        boolean chuaAiNhan = lh.getNhanVien() == null && lh.getShowroom().getMaShowroom().equals(nv.getShowroom().getMaShowroom());
+        if (!cuaMinh && !chuaAiNhan) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lịch hẹn không thuộc phạm vi của bạn");
+        }
+        return lh;
+    }
+
+    private String maYeuCau(LichHen lh) {
+        return String.format("LH-%04d", lh.getMaLichHen());
+    }
+
+    private String tieuDe(LichHen lh) {
+        return lh.getLoaiLichHen().name() + " - " + lh.getXe().getTenPhienBan();
+    }
+
+    private AppointmentDetailDTO chuyenThanhChiTiet(LichHen lh) {
+        TaiKhoan dealer = lh.getNhanVien() != null ? lh.getNhanVien().getTaiKhoan() : null;
+        return new AppointmentDetailDTO(
+                lh.getMaLichHen(),
+                maYeuCau(lh),
+                lh.getTrangThaiLichHen().name(),
+                lh.getNgayTao(),
+                lh.getHoTenLienHe(),
+                lh.getSdtLienHe(),
+                lh.getEmailLienHe(),
+                tieuDe(lh),
+                lh.getThoiGianHen(),
+                lh.getThoiGianHen().format(TIME_FORMATTER) + " - " + lh.getThoiGianHen().plusHours(1).format(TIME_FORMATTER),
+                lh.getShowroom().getTenShowroom(),
+                lh.getXe().getTenPhienBan(),
+                lh.getGhiChu(),
+                lh.getLyDoTuChoi(),
+                dealer != null ? dealer.getHoTen() : null,
+                dealer != null ? dealer.getMaTaiKhoan() : null
+        );
     }
 
 }

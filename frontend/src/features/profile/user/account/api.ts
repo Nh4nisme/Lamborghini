@@ -1,4 +1,4 @@
-import { http } from '../../../../api/http'
+import { authHttp } from '../../../../api/http'
 import type { CustomerProfileDTO } from './types'
 
 interface TaiKhoanResponse {
@@ -11,41 +11,10 @@ interface TaiKhoanResponse {
     ngayTao: string
 }
 
-function getAuthHeaders(): HeadersInit {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
-    return token ? { Authorization: `Bearer ${token}` } : {}
-}
-
-function getLoggedInUserId(): number | null {
-    if (typeof window === 'undefined') return null
-    try {
-        const rawUser = localStorage.getItem('user')
-        if (rawUser) {
-            const parsed = JSON.parse(rawUser) as { maTK?: number; maTaiKhoan?: number }
-            const id = parsed.maTK ?? parsed.maTaiKhoan
-            if (typeof id === 'number' && Number.isFinite(id)) return id
-        }
-        const token = localStorage.getItem('accessToken')
-        if (token) {
-            const payload = JSON.parse(atob(token.split('.')[1])) as { sub?: string }
-            const subId = payload.sub ? parseInt(payload.sub, 10) : NaN
-            if (Number.isFinite(subId)) return subId
-        }
-    } catch {
-        // Bỏ qua nếu JSON/JWT không hợp lệ
-    }
-    return null
-}
-
 export const profileApi = {
     getProfile: async () => {
-        const userId = getLoggedInUserId()
-        if (!userId) {
-            throw new Error('Vui lòng đăng nhập để xem thông tin cá nhân')
-        }
-        const response = await http<TaiKhoanResponse>(`/profile?id=${userId}`, {
-            headers: getAuthHeaders(),
-        })
+        // Backend lấy tài khoản từ token, không nhận id từ client
+        const response = await authHttp<TaiKhoanResponse>('/profile')
         const [ho, ...tenParts] = response.hoTen.split(' ')
         return {
             maKhachHang: response.maTaiKhoan,
@@ -58,9 +27,8 @@ export const profileApi = {
     },
 
     updateProfile: (payload: CustomerProfileDTO) =>
-        http<TaiKhoanResponse>(`/profile?id=${payload.maKhachHang}`, {
+        authHttp<TaiKhoanResponse>('/profile', {
             method: 'PUT',
-            headers: getAuthHeaders(),
             body: JSON.stringify({
                 hoTen: `${payload.ho} ${payload.ten}`.trim(),
                 sdt: payload.soDienThoai,

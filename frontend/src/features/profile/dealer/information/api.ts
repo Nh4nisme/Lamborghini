@@ -1,5 +1,15 @@
-import { http } from '../../../../api/http'
+import { authHttp } from '../../../../api/http'
 import type { ChangePasswordPayload, DealerProfileDTO } from './types'
+
+interface DealerProfileResponse {
+    maTaiKhoan: number
+    maNV: number
+    hoTen: string
+    email: string
+    sdt: string
+    tenShowroom: string
+    moTaNgan: string | null
+}
 
 interface TaiKhoanResponse {
     maTaiKhoan: number
@@ -12,32 +22,31 @@ interface TaiKhoanResponse {
 }
 
 export const dealerProfileApi = {
+    // Hồ sơ của chính Dealer đang đăng nhập, showroom lấy từ bảng nhan_vien
     getDealerProfile: async () => {
-        const response = await http<TaiKhoanResponse>('/taikhoan/dealers/4')
+        const response = await authHttp<DealerProfileResponse>('/dealer/profile')
         return {
             maDealer: `DL-${response.maTaiKhoan}`,
             hoTen: response.hoTen,
             email: response.email,
             soDienThoai: response.sdt,
-            chucDanh: 'Chuyên viên tư vấn khách hàng',
-            showroom: 'Lamborghini Hồ Chí Minh',
-            gioiThieuNgan: 'Tư vấn trải nghiệm và cá nhân hóa Lamborghini.',
+            chucDanh: 'Dealer',
+            showroom: response.tenShowroom,
+            gioiThieuNgan: response.moTaNgan ?? '',
         } as DealerProfileDTO
     },
 
-    updateDealerProfile: (payload: DealerProfileDTO) => {
-        const id = payload.maDealer.replace('DL-', '') || '4'
-        return http<TaiKhoanResponse>(`/taikhoan/dealers/${id}`, {
+    updateDealerProfile: (payload: DealerProfileDTO) =>
+        authHttp<TaiKhoanResponse>('/profile', {
             method: 'PUT',
             body: JSON.stringify({
                 hoTen: payload.hoTen,
                 sdt: payload.soDienThoai,
             }),
-        })
-    },
+        }),
 
     changeDealerPassword: (payload: ChangePasswordPayload) =>
-        http('/auth/profile/password', {
+        authHttp('/auth/profile/password', {
             method: 'PUT',
             body: JSON.stringify({
                 matKhauHienTai: payload.currentPassword,

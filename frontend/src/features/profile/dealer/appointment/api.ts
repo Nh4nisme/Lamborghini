@@ -1,6 +1,6 @@
-import { http } from '../../../../api/http'
+import { authHttp } from '../../../../api/http'
 import type { DealerAppointmentDTO } from './types'
 
 export const dealerApi = {
-    getDealerAppointments: () => http<DealerAppointmentDTO[]>('/dealer/appointments'),
+    getDealerAppointments: () => authHttp<DealerAppointmentDTO[]>('/dealer/appointments'),
 }
