@@ -190,8 +190,13 @@ public class AdminController {
     public List<ShowroomResponse> getAllShowroom() {
         return adminService.getAllShowroom();
     }
-
-
+    // lấy tả cả dealer trực thuộc tại một showroom
+    @GetMapping("/showrooms/{maShowroom}/dealers")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
+    public List<DealerResponseAll> getAllDealerTheoMaShowroom(@PathVariable("maShowroom") Integer maShowroom, @AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getAllDealerTheoMaShowroom(maShowroom, maTK);
+    }
     // =====================================================================
     // =============== UC029: Tùy chọn cấu hình (TuyChon) ==================
     // Quyền: /api/admin/options/** ở SecurityConfig (cùng quyền Danh mục xe)
