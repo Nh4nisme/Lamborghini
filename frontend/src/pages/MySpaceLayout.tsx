@@ -45,7 +45,7 @@ const roleConfigs: Record<UserRole, {
       { icon: Car, label: 'Danh mục xe', path: '/my-space/admin/models' },
       { icon: LayoutGrid, label: 'Tìm kiếm', path: '' },
       { icon: Users, label: 'Tài khoản', path: '' },
-      { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '' },
+      { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '/my-space/admin/appointments' },
       { icon: Settings, label: 'Showroom', path: '' },
     ]
   }

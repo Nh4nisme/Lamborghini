@@ -37,13 +37,24 @@ export const useDeleteAdminModel = () => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (maDongXe: string) => adminModelsApi.deleteModel(maDongXe),
+        mutationFn: (maXe: number) => adminModelsApi.deleteModel(maXe),
         onSuccess: () => {
             // Invalidate tất cả queries liên quan đến admin models
             queryClient.invalidateQueries({ queryKey: ['admin', 'models'] })
         },
     })
 }
+
+/**
+ * Hook xem chi tiết xe (UC026)
+ */
+export const useAdminModelDetail = (maXe: number) =>
+    useQuery({
+        queryKey: ['admin', 'models', 'detail', maXe],
+        queryFn: () => adminModelsApi.getModelDetail(maXe),
+        enabled: Number.isInteger(maXe) && maXe > 0,
+        retry: false,
+    })
 
 /**
  * Hook thêm dòng xe mới
