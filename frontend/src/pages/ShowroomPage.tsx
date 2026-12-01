@@ -3,10 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   Search,
-  Calendar,
-  Mail,
   MapPin,
-  Check,
   X,
   ChevronDown,
 } from 'lucide-react';
@@ -17,7 +14,6 @@ import { LocationCard } from '../features/showroom/components/LocationCard';
 import { useShowroom } from '../features/showroom/hooks';
 import { adaptShowroomToUI } from '../features/showroom/types';
 import { ScrollToTop } from '../components/feedback';
-import { http } from '../api/http';
 
 export default function ShowroomPage() {
   const navigate = useNavigate();
@@ -32,32 +28,6 @@ export default function ShowroomPage() {
 
   // Selected showroom state
   const [selectedShowroomId, setSelectedShowroomId] = useState<string>('');
-
-  // Appointment section state
-  const [appointmentService, setAppointmentService] = useState('Sales consultation');
-  const [appointmentDate, setAppointmentDate] = useState('');
-  const [appointmentEmail, setAppointmentEmail] = useState(() => {
-    try {
-      const raw = localStorage.getItem('user');
-      return raw ? (JSON.parse(raw) as { email?: string }).email || '' : '';
-    } catch {
-      return '';
-    }
-  });
-  const [appointmentName, setAppointmentName] = useState(() => {
-    try {
-      const raw = localStorage.getItem('user');
-      return raw ? (JSON.parse(raw) as { hoTen?: string }).hoTen || '' : '';
-    } catch {
-      return '';
-    }
-  });
-  const [appointmentPhone, setAppointmentPhone] = useState('');
-  const [appointmentNote, setAppointmentNote] = useState('');
-  const [appointmentErrors, setAppointmentErrors] = useState<Record<string, string>>({});
-  const [appointmentSuccess, setAppointmentSuccess] = useState(false);
-  const [appointmentBookingCode, setAppointmentBookingCode] = useState('');
-  const [appointmentErrorMsg, setAppointmentErrorMsg] = useState('');
 
   // Modals state
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
@@ -129,72 +99,10 @@ export default function ShowroomPage() {
     setDetailsModalOpen(true);
   };
 
-  const handleAppointmentSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    const errors: Record<string, string> = {};
-    if (!appointmentName.trim()) errors.name = 'Họ tên là bắt buộc';
-    if (!appointmentEmail.trim()) errors.email = 'Email là bắt buộc';
-    if (!appointmentPhone.trim()) errors.phone = 'Số điện thoại là bắt buộc';
-    if (!appointmentDate) errors.date = 'Ngày hẹn là bắt buộc';
-    if (!currentSelectedShowroom) errors.showroom = 'Vui lòng chọn showroom';
-
-    if (Object.keys(errors).length > 0) {
-      setAppointmentErrors(errors);
-      setAppointmentSuccess(false);
-      return;
-    }
-
-    setAppointmentErrors({});
-    setAppointmentErrorMsg('');
-
-    try {
-      const storedCarId = sessionStorage.getItem('selectedCarId');
-      const parsedCarId = storedCarId ? parseInt(storedCarId, 10) : NaN;
-      const maXe = Number.isFinite(parsedCarId) && parsedCarId > 0 ? parsedCarId : 1;
-
-      const loaiLichHenMap: Record<string, 'TU_VAN' | 'LAI_THU'> = {
-        'Sales consultation': 'TU_VAN',
-        'Ad Personam personalization': 'TU_VAN',
-        'Aftersales & Service enquiry': 'TU_VAN',
-        'Factory Delivery Consultation': 'TU_VAN',
-        'Test drive': 'LAI_THU',
-      };
-
-      const thoiGianHen = `${appointmentDate}T09:00:00`;
-
-      const response = await http<{ maLichHen: number; maYeuCau: string; trangThai: string; thongBao: string }>('/appointment', {
-        method: 'POST',
-        body: JSON.stringify({
-          loaiLichHen: loaiLichHenMap[appointmentService] ?? 'TU_VAN',
-          hoTenLienHe: appointmentName.trim(),
-          sdtLienHe: appointmentPhone.trim(),
-          emailLienHe: appointmentEmail.trim(),
-          maShowroom: parseInt(currentSelectedShowroom.id.replace(/\D/g, ''), 10) || 1,
-          maXe,
-          thoiGianHen,
-          ghiChu: appointmentNote || appointmentService,
-        }),
-      });
-
-      setAppointmentBookingCode(response.maYeuCau);
-      setAppointmentSuccess(true);
-      
-      setTimeout(() => {
-        setAppointmentSuccess(false);
-        setAppointmentBookingCode('');
-      }, 8000);
-    } catch (error) {
-      setAppointmentErrorMsg(error instanceof Error ? error.message : 'Đã xảy ra lỗi khi đặt lịch hẹn');
-      setAppointmentSuccess(false);
-    }
-  };
-
-  const scrollToAppointment = () => {
-    const el = document.getElementById('personal-introduction-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+  // Đặt lịch hẹn: mở form Enquire ở /contact, chọn sẵn showroom
+  const requestAppointment = (showroom?: ShowroomStudy) => {
+    const maShowroom = showroom ? parseInt(showroom.id.replace(/\D/g, ''), 10) : NaN;
+    navigate(Number.isFinite(maShowroom) ? `/contact?showroom=${maShowroom}#enquiry` : '/contact#enquiry');
   };
 
   return (
@@ -414,8 +322,7 @@ export default function ShowroomPage() {
                   selectedShowroomId={currentSelectedShowroom?.id || ''}
                   onSelectShowroom={handleSelectShowroom}
                   onRequestAppointment={(showroom) => {
-                    handleSelectShowroom(showroom);
-                    scrollToAppointment();
+                    requestAppointment(showroom);
                   }}
                 />
               )}
@@ -457,8 +364,7 @@ export default function ShowroomPage() {
                         isSelected={isSelected}
                         onSelect={handleSelectShowroom}
                         onScheduleVisit={(showroom) => {
-                          handleSelectShowroom(showroom);
-                          scrollToAppointment();
+                          requestAppointment(showroom);
                         }}
                         onViewDetails={handleOpenDetails}
                       />
@@ -496,9 +402,7 @@ export default function ShowroomPage() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleSelectShowroom(loc);
-                      setActiveTab('map');
-                      scrollToAppointment();
+                      requestAppointment(loc);
                     }}
                     className="py-2 px-4 text-xs font-bold uppercase tracking-wider text-lambo-bold-black bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-colors flex items-center gap-1 font-barlow"
                   >
@@ -510,194 +414,6 @@ export default function ShowroomPage() {
             })}
           </div>
         )}
-
-        {/* =========================================================================
-            6. "A PERSONAL INTRODUCTION." SECTION (APPOINTMENT ROW)
-            (Exact match to Dealership.png)
-            ========================================================================= */}
-        <section
-          id="personal-introduction-section"
-          aria-label="A Personal Introduction"
-          className="border-t border-[#221c13] pt-14 pb-16"
-        >
-          {/* Sub-tag */}
-          <div className="text-[11px] sm:text-xs font-bold tracking-[0.24em] text-lambo-primary uppercase mb-3">
-            SELECTED LOCATION / {currentSelectedShowroom?.city.toUpperCase() || 'N/A'}
-          </div>
-
-          {/* Headline */}
-          <h2
-            className="font-barlow text-3xl sm:text-5xl font-black uppercase text-white tracking-tight leading-tight mb-4"
-          >
-            A PERSONAL INTRODUCTION.
-          </h2>
-
-          {/* Description */}
-          <p className="text-sm text-[#999] max-w-3xl leading-relaxed mb-8">
-            Discuss the range, explore Ad Personam materials or ask about ownership and service.
-            Address, opening hours and contact details will be confirmed by the selected showroom.
-          </p>
-
-          {/* Form Rows */}
-          <form onSubmit={handleAppointmentSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Field 1: Full name */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Họ và tên
-                </label>
-                <input
-                  type="text"
-                  value={appointmentName}
-                  onChange={(e) => setAppointmentName(e.target.value)}
-                  placeholder="Nguyễn Văn A"
-                  className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 text-sm focus:outline-none focus:border-lambo-primary transition-colors"
-                />
-                {appointmentErrors.name && (
-                  <p className="text-[10px] text-red-400 mt-1">{appointmentErrors.name}</p>
-                )}
-              </div>
-
-              {/* Field 2: Email address */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Email
-                </label>
-                <div className="relative">
-                  <input
-                    type="email"
-                    value={appointmentEmail}
-                    onChange={(e) => setAppointmentEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 pr-10 text-sm focus:outline-none focus:border-lambo-primary transition-colors"
-                  />
-                  <Mail className="w-4 h-4 text-[#777] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-                {appointmentErrors.email && (
-                  <p className="text-[10px] text-red-400 mt-1">{appointmentErrors.email}</p>
-                )}
-              </div>
-
-              {/* Field 3: Phone */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Số điện thoại
-                </label>
-                <input
-                  type="tel"
-                  value={appointmentPhone}
-                  onChange={(e) => setAppointmentPhone(e.target.value)}
-                  placeholder="0912345678"
-                  className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 text-sm focus:outline-none focus:border-lambo-primary transition-colors"
-                />
-                {appointmentErrors.phone && (
-                  <p className="text-[10px] text-red-400 mt-1">{appointmentErrors.phone}</p>
-                )}
-              </div>
-
-              {/* Field 4: Preferred date */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Ngày hẹn
-                </label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={appointmentDate}
-                    onChange={(e) => setAppointmentDate(e.target.value)}
-                    className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 pr-10 text-sm focus:outline-none focus:border-lambo-primary transition-colors cursor-pointer"
-                  />
-                  <Calendar className="w-4 h-4 text-[#777] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-                {appointmentErrors.date && (
-                  <p className="text-[10px] text-red-400 mt-1">{appointmentErrors.date}</p>
-                )}
-              </div>
-
-              {/* Field 5: Service of interest */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Dịch vụ
-                </label>
-                <div className="relative">
-                  <select
-                    value={appointmentService}
-                    onChange={(e) => setAppointmentService(e.target.value)}
-                    className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 pr-10 text-sm appearance-none focus:outline-none focus:border-lambo-primary transition-colors cursor-pointer"
-                  >
-                    <option value="Sales consultation">Sales consultation</option>
-                    <option value="Ad Personam personalization">Ad Personam personalization</option>
-                    <option value="Aftersales & Service enquiry">Aftersales &amp; Service enquiry</option>
-                    <option value="Factory Delivery Consultation">Factory Delivery Consultation</option>
-                  </select>
-                  <ChevronDown className="w-4 h-4 text-[#777] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-              </div>
-
-              {/* Field 6: Note */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Ghi chú
-                </label>
-                <input
-                  type="text"
-                  value={appointmentNote}
-                  onChange={(e) => setAppointmentNote(e.target.value)}
-                  placeholder="Thông tin thêm (tùy chọn)"
-                  className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 text-sm focus:outline-none focus:border-lambo-primary transition-colors"
-                />
-              </div>
-            </div>
-
-            {/* Success Feedback Banner */}
-            {appointmentSuccess && (
-              <div className="p-4 bg-lambo-dark-light border border-lambo-primary flex items-center gap-3 animate-fadeIn">
-                <Check className="w-5 h-5 text-lambo-primary shrink-0" />
-                <p className="text-xs text-white">
-                  Đặt lịch thành công! Mã đặt lịch của bạn là{' '}
-                  <span className="text-lambo-primary font-bold font-mono">
-                    {appointmentBookingCode}
-                  </span>
-                  . Showroom sẽ liên hệ bạn sớm nhất.
-                </p>
-              </div>
-            )}
-
-            {/* Error Feedback Banner */}
-            {appointmentErrorMsg && (
-              <div className="p-4 bg-red-900/20 border border-red-700 flex items-center gap-3 animate-fadeIn">
-                <X className="w-5 h-5 text-red-400 shrink-0" />
-                <p className="text-xs text-red-300">
-                  {appointmentErrorMsg}
-                </p>
-              </div>
-            )}
-
-            {/* Buttons Row */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="submit"
-                className="font-barlow py-3 px-6 text-xs font-bold uppercase tracking-[0.18em] text-lambo-bold-black bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-colors flex items-center gap-2 cursor-pointer"
-              >
-                <span>REQUEST APPOINTMENT</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/contact')}
-                className="py-3 px-6 text-xs font-bold uppercase tracking-[0.18em] text-white border border-[#3d331f] hover:border-lambo-primary bg-black hover:bg-lambo-primary/10 transition-colors flex items-center gap-2 cursor-pointer font-barlow"
-              >
-                <span>CONTACT CUSTOMER CARE</span>
-                <ArrowUpRight className="w-4 h-4 text-lambo-primary" />
-              </button>
-            </div>
-
-            <p className="text-[11px] text-[#6b6455] leading-relaxed pt-1">
-              Static appointment design. No booking is made.
-            </p>
-          </form>
-        </section>
 
         {/* =========================================================================
             7. HERO CALLOUT BANNER:
@@ -731,7 +447,7 @@ export default function ShowroomPage() {
               </h2>
 
               <button
-                onClick={() => navigate('/contact')}
+                onClick={() => navigate('/contact#enquiry')}
                 className="py-3 px-6 text-xs font-bold uppercase tracking-[0.18em] text-lambo-bold-black bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-colors flex items-center gap-2 cursor-pointer font-barlow"
               >
                 <span>MAKE AN ENQUIRY</span>
@@ -843,9 +559,8 @@ export default function ShowroomPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => {
-                  setSelectedShowroomId(detailShowroom.id);
                   setDetailsModalOpen(false);
-                  scrollToAppointment();
+                  requestAppointment(detailShowroom);
                 }}
                 className="flex-1 py-3 bg-lambo-primary text-black font-bold uppercase text-xs tracking-wider text-center cursor-pointer hover:bg-lambo-hover active:bg-lambo-pressed transition-colors font-barlow flex items-center justify-center gap-1.5"
               >

@@ -18,6 +18,9 @@ export const SAMPLE_APPOINTMENTS: AppointmentDTO[] = [
         trangThai: 'CHO_XAC_NHAN',
         tenShowroom: 'Lamborghini Hồ Chí Minh',
         tenDealer: 'Trần Hoàng Nam',
+        loaiLichHen: 'TU_VAN',
+        moTaNgan: null,
+        tenXe: null,
     },
     {
         maLichHen: 1120,
@@ -29,6 +32,9 @@ export const SAMPLE_APPOINTMENTS: AppointmentDTO[] = [
         trangThai: 'DA_XAC_NHAN',
         tenShowroom: 'Lamborghini Hồ Chí Minh',
         tenDealer: 'Trần Hoàng Nam',
+        loaiLichHen: 'TU_VAN',
+        moTaNgan: null,
+        tenXe: null,
     },
     {
         maLichHen: 1098,
@@ -40,6 +46,9 @@ export const SAMPLE_APPOINTMENTS: AppointmentDTO[] = [
         trangThai: 'HOAN_TAT',
         tenShowroom: 'Lamborghini Hồ Chí Minh',
         tenDealer: 'Trần Hoàng Nam',
+        loaiLichHen: 'TU_VAN',
+        moTaNgan: null,
+        tenXe: null,
     },
     {
         maLichHen: 1107,
@@ -51,5 +60,8 @@ export const SAMPLE_APPOINTMENTS: AppointmentDTO[] = [
         trangThai: 'DA_HUY',
         tenShowroom: 'Lamborghini Hồ Chí Minh',
         tenDealer: 'Trần Hoàng Nam',
+        loaiLichHen: 'TU_VAN',
+        moTaNgan: null,
+        tenXe: null,
     },
 ]

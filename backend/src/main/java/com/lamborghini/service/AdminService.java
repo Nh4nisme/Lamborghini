@@ -6,6 +6,7 @@ import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
+import com.lamborghini.dto.lichhen.response.CauHinhLichHen;
 import com.lamborghini.dto.admin.lichhen.request.PhanCongRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
@@ -541,7 +542,9 @@ public class AdminService {
                 lh.getGhiChu(),
                 lh.getLyDoTuChoi(),
                 dealer,
-                lichSu
+                lichSu,
+                lh.getMoTaNgan(),
+                CauHinhLichHen.from(lh.getCauHinh())
         );
     }
 

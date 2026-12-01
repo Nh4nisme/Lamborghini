@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { buildEnquiryLink } from '../features/contact/enquiryLink'
 import { ArrowLeft, Globe, KeyRound, X, Copy, Check, Bookmark, Share2, MessageSquare } from 'lucide-react'
 import { StudioScene } from '../features/configurator/3d/StudioScene'
 import SaveConfigDrawer from '../features/configurator/components/SaveConfigDrawer'
@@ -189,6 +190,11 @@ export default function ConfiguratorIntroPage() {
         setTimeout(() => setCopiedCode(false), 2000)
     }
 
+    // Enquire = đặt lịch hẹn kèm cấu hình đang xem (mã chia sẻ -> ma_cau_hinh)
+    const openEnquiry = () => {
+        navigate(buildEnquiryLink({ xe: carId, code: sharedData?.maChiaSe }))
+    }
+
     const handleShareClick = () => {
         if (!sharedData?.maChiaSe) return
         const shareUrl = `${window.location.origin}/configurator/${carId}?code=${encodeURIComponent(sharedData.maChiaSe)}`
@@ -314,7 +320,7 @@ export default function ConfiguratorIntroPage() {
 
                             <button
                                 type="button"
-                                onClick={() => navigate('/showroom')}
+                                onClick={openEnquiry}
                                 className="w-full py-2.5 px-4 bg-[#191b19] text-[#f5f5f1] text-xs font-bold uppercase tracking-wider hover:bg-[#343831] transition-colors flex items-center justify-center gap-2 cursor-pointer font-barlow"
                             >
                                 <MessageSquare className="w-3.5 h-3.5" />
@@ -368,7 +374,7 @@ export default function ConfiguratorIntroPage() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => navigate('/showroom')}
+                                onClick={openEnquiry}
                                 className="py-2.5 px-3 bg-[#343831] text-xs font-bold uppercase tracking-wider cursor-pointer"
                             >
                                 ENQUIRE

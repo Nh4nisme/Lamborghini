@@ -30,7 +30,6 @@ const ModelShowcasePage: React.FC = () => {
 
   const navigate = useNavigate();
   const [isConfiguratorOpen, setIsConfiguratorOpen] = useState(false);
-  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
 
   // Invalid ID
   if (!id || isNaN(modelId)) {
@@ -68,13 +67,15 @@ const ModelShowcasePage: React.FC = () => {
   // API modeldetail trả về phiên bản đại diện của dòng xe, nên dùng maXe của nó
   // (vd. Urus: maDongXe = 4 -> maXe = 8; maXe = 4 là Huracán EVO Spyder).
   const openConfigurator = () => navigate(`/configurator/${modelDetail.xe.maXe}`);
+  // Enquire = đặt lịch hẹn: mở form ở /contact, chọn sẵn dòng xe này
+  const openEnquiry = () => navigate(`/contact?model=${modelId}#enquiry`);
 
   return (
     <div className="bg-lambo-bold-black min-h-screen">
       <HeroSection
         carData={carData}
         onOpenConfigurator={openConfigurator}
-        onOpenEnquiry={() => setIsEnquiryOpen(true)}
+        onOpenEnquiry={openEnquiry}
       />
       
       <OverviewSection carData={carData} />
@@ -85,16 +86,16 @@ const ModelShowcasePage: React.FC = () => {
       
       {/* Detail Gallery (In Detail) */}
       <DetailGallerySection carData={carData} />
-      <TechnicalSpecsSection carData={carData} onOpenEnquiry={() => setIsEnquiryOpen(true)} />
+      <TechnicalSpecsSection carData={carData} onOpenEnquiry={openEnquiry} />
       <AdPersonamSection carData={carData} onOpenConfigurator={openConfigurator} />
       <JourneySection 
         carData={carData}
-        onOpenEnquiry={() => setIsEnquiryOpen(true)}
+        onOpenEnquiry={openEnquiry}
         onOpenConfigurator={openConfigurator}
       />
       <NextChapterCTA 
         onOpenConfigurator={openConfigurator}
-        onOpenEnquiry={() => setIsEnquiryOpen(true)}
+        onOpenEnquiry={openEnquiry}
       />
 
       {/* Modals */}
@@ -112,19 +113,6 @@ const ModelShowcasePage: React.FC = () => {
         </div>
       )}
 
-      {isEnquiryOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center">
-          <div className="bg-[#0a0a0a] p-8 rounded max-w-2xl">
-            <h2 className="text-2xl text-white mb-4 font-barlow">Enquiry Form Coming Soon</h2>
-            <button
-              onClick={() => setIsEnquiryOpen(false)}
-              className="px-6 py-2 bg-lambo-primary text-black font-bold"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Scroll to Top Button */}
       <ScrollToTop />

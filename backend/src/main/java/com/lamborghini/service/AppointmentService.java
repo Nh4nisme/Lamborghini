@@ -28,6 +28,7 @@ public class AppointmentService {
     private final XeRepository xeRepository;
     private final EmailService emailService;
     private final KhachHangRepository khachHangRepository;
+    private final CauHinhRepository cauHinhRepository;
     private final TaiKhoanRepository taiKhoanRepository;
     private final NhanVienRepository nhanVienRepository;
 
@@ -60,6 +61,11 @@ public class AppointmentService {
         lh.setShowroom(showroom);
         lh.setKhachHang(khachHang);
         lh.setXe(xe);
+        if (request.maCauHinh() != null) {
+            CauHinh cauHinh = cauHinhRepository.findById(request.maCauHinh())
+                    .orElseThrow(() -> new NotFoundException("Không tìm thấy cấu hình có id là: " + request.maCauHinh()));
+            lh.setCauHinh(cauHinh);
+        }
         String moTaNgan = "";
         if (request.loaiLichHen().equals(LoaiLichHen.LAI_THU)) {
             moTaNgan = "Trải nghiệm " + tenXe;
@@ -94,7 +100,10 @@ public class AppointmentService {
                 lh.getThoiGianHen().plusHours(1).format(TIME_FORMATTER),
                 lh.getTrangThaiLichHen().name(),
                 lh.getShowroom().getTenShowroom(),
-                lh.getNhanVien() != null ? lh.getNhanVien().getTaiKhoan().getHoTen() : null
+                lh.getNhanVien() != null ? lh.getNhanVien().getTaiKhoan().getHoTen() : null,
+                lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : null,
+                lh.getMoTaNgan(),
+                lh.getXe() != null ? lh.getXe().getTenPhienBan() : null
         )).collect(Collectors.toList());
     }
 
@@ -277,12 +286,17 @@ public class AppointmentService {
                 lh.getThoiGianHen(),
                 lh.getThoiGianHen().format(TIME_FORMATTER) + " - " + lh.getThoiGianHen().plusHours(1).format(TIME_FORMATTER),
                 lh.getShowroom().getTenShowroom(),
-                lh.getXe().getTenPhienBan(),
+                lh.getCauHinh() != null ? lh.getCauHinh().getTenCauHinh() : lh.getXe().getTenPhienBan(),
                 lh.getGhiChu(),
                 lh.getLyDoTuChoi(),
                 dealer != null ? dealer.getHoTen() : null,
                 // mã nhân viên (frontend hiển thị dạng DL-007), không phải mã tài khoản
-                lh.getNhanVien() != null ? lh.getNhanVien().getMaNV() : null
+                lh.getNhanVien() != null ? lh.getNhanVien().getMaNV() : null,
+                lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : null,
+                lh.getMoTaNgan(),
+                lh.getXe() != null ? lh.getXe().getTenPhienBan() : null,
+                lh.getLyDoTuChoi(),
+                CauHinhLichHen.from(lh.getCauHinh())
         );
     }
 

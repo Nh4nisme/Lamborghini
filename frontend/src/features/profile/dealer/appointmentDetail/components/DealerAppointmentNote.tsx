@@ -3,7 +3,7 @@ import { Eyebrow } from '../../../../../components/ui/Eyebrow'
 import { Field, Textarea } from '../../../../../components/ui/FormField'
 
 interface DealerAppointmentNoteProps {
-    customerMessage: string
+    customerMessage: string | null
     note: string
     onNoteChange: (value: string) => void
 }
@@ -12,7 +12,7 @@ export function DealerAppointmentNote({ customerMessage, note, onNoteChange }: D
     return (
         <section className="mt-12">
             <Eyebrow>Lời nhắn từ khách hàng</Eyebrow>
-            <p className="mt-4 font-barlow text-lg leading-7 text-lambo-secondary">“{customerMessage}”</p>
+            <p className="mt-4 font-barlow text-lg leading-7 text-lambo-secondary">{customerMessage?.trim() ? `“${customerMessage}”` : 'Khách hàng không để lại lời nhắn.'}</p>
 
             <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-end">
                 <div className="min-w-0 flex-1">

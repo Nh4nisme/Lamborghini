@@ -11,6 +11,9 @@ public record AppointmentListDTO(
         String gioKetThuc,
         String trangThai,
         String tenShowroom,
-        String tenDealer
+        String tenDealer,
+        String loaiLichHen,
+        String moTaNgan,
+        String tenXe
 ) {
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Calendar, Clock, FileText, Mail, MapPin, Phone, User, X } from 'lucide-react'
+import { AlertCircle, Calendar, Car, Clock, FileText, Mail, MapPin, Phone, SlidersHorizontal, Tag, User, X } from 'lucide-react'
 import { Button } from '../../../../../components/ui/Button'
 import { Eyebrow } from '../../../../../components/ui/Eyebrow'
 import { useAppointmentDetail, useCancelAppointment } from '../hooks'
-import type { Appointment } from '../types'
+import { formatCauHinh, formatLoaiLichHen, type Appointment } from '../types'
 import { AppointmentStatusBadge } from './AppointmentStatusBadge'
 
 interface AppointmentDetailModalProps {
@@ -38,7 +38,7 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
             onClick={onClose}
         >
             <div
-                className="relative w-full max-w-lg border border-lambo-primary bg-lambo-tertiary p-6 sm:p-8 shadow-2xl"
+                className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto border border-lambo-primary bg-lambo-tertiary p-6 sm:p-8 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -83,6 +83,36 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
                             </div>
                         </div>
                     </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="flex items-start gap-3">
+                            <Tag className="mt-0.5 h-4 w-4 shrink-0 text-lambo-primary" aria-hidden="true" />
+                            <div>
+                                <div className="text-xs uppercase tracking-[0.08em] text-lambo-hover">Loại lịch hẹn</div>
+                                <div className="mt-0.5 font-medium text-lambo-secondary">
+                                    {formatLoaiLichHen(detail?.loaiLichHen) || appointment.typeLabel || '-'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex items-start gap-3">
+                            <Car className="mt-0.5 h-4 w-4 shrink-0 text-lambo-primary" aria-hidden="true" />
+                            <div>
+                                <div className="text-xs uppercase tracking-[0.08em] text-lambo-hover">Mẫu xe</div>
+                                <div className="mt-0.5 font-medium text-lambo-secondary">{detail?.tenXe || appointment.carName || '-'}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {detail?.cauHinhDinhKem && (
+                        <div className="flex items-start gap-3">
+                            <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-lambo-primary" aria-hidden="true" />
+                            <div>
+                                <div className="text-xs uppercase tracking-[0.08em] text-lambo-hover">Cấu hình đính kèm</div>
+                                <div className="mt-0.5 font-medium text-lambo-secondary">{formatCauHinh(detail.cauHinhDinhKem)}</div>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="flex items-start gap-3">
                         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-lambo-primary" aria-hidden="true" />
@@ -140,6 +170,16 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
                                     </div>
                                 </div>
                             </div>
+
+                            {detail.lyDoTuChoi?.trim() && (
+                                <div className="flex items-start gap-3">
+                                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+                                    <div>
+                                        <div className="text-xs uppercase tracking-[0.08em] text-lambo-hover">Lý do từ chối / hủy</div>
+                                        <div className="mt-0.5 text-lambo-secondary">{detail.lyDoTuChoi}</div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     )}
 

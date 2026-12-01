@@ -573,6 +573,8 @@ export default function ConfiguratorPage() {
                 config={config}
                 isOpen={isSummaryOpen}
                 onClose={() => setIsSummaryOpen(false)}
+                maXe={carId}
+                shareCode={shareCodeFromUrl}
             />
 
             {/* 5. Exit Confirmation Modal */}

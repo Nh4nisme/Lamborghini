@@ -1,6 +1,7 @@
 package com.lamborghini.dto.admin.lichhen.response;
 
 import java.time.LocalDateTime;
+import com.lamborghini.dto.lichhen.response.CauHinhLichHen;
 import java.util.List;
 
 // UC036: chi tiết yêu cầu/lịch hẹn cho admin
@@ -21,5 +22,7 @@ public record AdminAppointmentDetailResponse(
         String ghiChu,
         String lyDoTuChoi,
         DealerPhuTrachResponse dealerHienTai,
-        List<LichSuDieuChuyenResponse> lichSuDieuChuyen
+        List<LichSuDieuChuyenResponse> lichSuDieuChuyen,
+        String moTaNgan,
+        CauHinhLichHen cauHinh
 ) { }
