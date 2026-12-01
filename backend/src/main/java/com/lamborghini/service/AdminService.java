@@ -372,8 +372,8 @@ public class AdminService {
                     "Dealer mới phải thuộc cùng showroom với yêu cầu");
         }
 
-        QuanTriVien admin = quanTriVienRepository.findByTaiKhoan_MaTaiKhoan(maTK)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản không phải quản trị viên"));
+        // Quyền đã kiểm tra theo vai trò ở SecurityConfig; bảng quan_tri_vien chỉ dùng để ghi tên admin vào nhật ký (nếu có)
+        QuanTriVien admin = quanTriVienRepository.findByTaiKhoan_MaTaiKhoan(maTK).orElse(null);
 
         // Ghi lịch sử: dùng yêu cầu đang chờ xử lý của Dealer nếu có, nếu không thì admin tự tạo bản ghi
         YeuCauDieuChuyen yeuCau = yeuCauDieuChuyenRepository
@@ -398,7 +398,10 @@ public class AdminService {
             yeuCau.setTrangThai(TrangThaiYeuCauDieuChuyen.DA_DIEU_CHUYEN);
             yeuCau.setNhanVienThayThe(dealerMoi);
             yeuCau = yeuCauDieuChuyenRepository.save(yeuCau);
+        }
 
+        // Nhật ký admin cần ma_qt (khóa chính kép), tài khoản chưa có trong quan_tri_vien thì bỏ qua
+        if (yeuCau != null && admin != null) {
             QuanTriVienYeuCauDieuChuyenId id = new QuanTriVienYeuCauDieuChuyenId();
             id.setMaQT(admin.getMaQT());
             id.setMaYeuCauDieuChuyen(yeuCau.getMaYeuCauDieuChuyen());
