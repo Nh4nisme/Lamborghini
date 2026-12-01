@@ -63,6 +63,17 @@ export const adminCustomersApi = {
     },
 
     /**
+     * UC030: Cập nhật thông tin customer
+     * PUT /api/admin/customers/{maKH}
+     */
+    updateCustomer: (maKH: number, data: { hoTen: string; email: string; sdt: string; maQuocGia: string }): Promise<Customer> => {
+        return adminHttp<CustomerResponse>(`/admin/customers/${maKH}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        }).then(mapCustomerResponse)
+    },
+
+    /**
      * Xóa customer
      * DELETE /api/admin/customers/{maKH}
      */
