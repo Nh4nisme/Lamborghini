@@ -1,80 +1,49 @@
-import { http } from '../../../../api/http'
-import type { Customer } from './types'
+import { adminHttp } from '../adminHttp'
+import type { Customer, CustomerResponse, PageResponse } from './types'
 
-function getAuthHeaders(): HeadersInit {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
-    return token ? { Authorization: `Bearer ${token}` } : {}
+// UC030: Helper để convert từ backend response sang UI model
+function mapCustomerResponse(res: CustomerResponse): Customer {
+    return {
+        id: res.maKhachHang.toString(),
+        code: `CUS-${res.maKhachHang.toString().padStart(3, '0')}`,
+        name: res.hoTen,
+        email: res.email,
+        phone: res.sdt || '-',
+        country: res.maQuocGia || '-',
+        status: res.trangThai === 'HOAT_DONG' ? 'active' : 'inactive',
+        createdAt: res.ngayTao,
+    }
 }
 
 export const adminCustomersApi = {
     /**
-     * Lấy tất cả customers trong hệ thống (admin)
-     * GET /api/admin/customers
+     * UC030: Lấy danh sách customers có phân trang
+     * GET /api/admin/customers?page=0&size=10
      */
-    getAllCustomers: (): Promise<Customer[]> => {
-        return http<Customer[]>('/admin/customers', {
-            headers: getAuthHeaders(),
-        })
+    getAllCustomers: (page = 0, size = 10): Promise<PageResponse<Customer>> => {
+        return adminHttp<PageResponse<CustomerResponse>>(`/admin/customers?page=${page}&size=${size}`).then(
+            (pageRes) => ({
+                ...pageRes,
+                content: pageRes.content.map(mapCustomerResponse),
+            }),
+        )
     },
 
     /**
      * Lấy customer theo ID
-     * GET /api/admin/customer/{id}
+     * GET /api/admin/customers/{id}
      */
     getCustomerById: (id: string): Promise<Customer> => {
-        return http<Customer>(`/admin/customer/${id}`, {
-            headers: getAuthHeaders(),
-        })
-    },
-
-    /**
-     * Tìm kiếm customers
-     * GET /api/admin/customers/search?keyword={keyword}
-     */
-    searchCustomers: (keyword: string): Promise<Customer[]> => {
-        return http<Customer[]>(`/admin/customers/search?keyword=${encodeURIComponent(keyword)}`, {
-            headers: getAuthHeaders(),
-        })
+        return adminHttp<CustomerResponse>(`/admin/customers/${id}`).then(mapCustomerResponse)
     },
 
     /**
      * Xóa customer
-     * DELETE /api/admin/customer/{id}
+     * DELETE /api/admin/customers/{maKH}
      */
-    deleteCustomer: (id: string): Promise<void> => {
-        return http<void>(`/admin/customer/${id}`, {
+    deleteCustomer: (maKH: number): Promise<void> => {
+        return adminHttp<void>(`/admin/customers/${maKH}`, {
             method: 'DELETE',
-            headers: getAuthHeaders(),
-        })
-    },
-
-    /**
-     * Thêm customer mới
-     * POST /api/admin/customer
-     */
-    createCustomer: (data: Omit<Customer, 'id'>): Promise<Customer> => {
-        return http<Customer>('/admin/customer', {
-            method: 'POST',
-            body: JSON.stringify(data),
-            headers: {
-                'Content-Type': 'application/json',
-                ...getAuthHeaders(),
-            },
-        })
-    },
-
-    /**
-     * Cập nhật customer
-     * PUT /api/admin/customer/{id}
-     */
-    updateCustomer: (id: string, data: Partial<Customer>): Promise<Customer> => {
-        return http<Customer>(`/admin/customer/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify(data),
-            headers: {
-                'Content-Type': 'application/json',
-                ...getAuthHeaders(),
-            },
         })
     },
 }

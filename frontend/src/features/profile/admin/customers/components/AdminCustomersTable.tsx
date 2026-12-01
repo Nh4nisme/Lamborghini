@@ -1,8 +1,8 @@
 import type { Customer } from '../types'
 import { AdminCustomersTableRow } from './AdminCustomersTableRow'
 
-const CUSTOMER_GRID = 'grid grid-cols-[2fr_1.5fr_1.5fr_1fr] gap-4 px-6'
-const COLUMNS = ['Khách hàng', 'Email', 'Dealer phụ trách', 'Thao tác']
+const CUSTOMER_GRID = 'grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr] gap-4 px-6'
+const COLUMNS = ['Khách hàng', 'Email', 'SĐT', 'Quốc gia', 'Thao tác']
 
 interface Props {
     customers: Customer[]

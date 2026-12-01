@@ -1,21 +1,18 @@
 // Types
-export type { Customer, CustomerTabKey, CustomerFilters, PaginationInfo } from './types'
+export type { Customer, CustomerTabKey, CustomerFilters, PaginationInfo, CustomerResponse, PageResponse } from './types'
 
 // Hooks
 export {
     useAdminCustomers,
     useAdminCustomerById,
-    useSearchAdminCustomers,
     useDeleteAdminCustomer,
-    useCreateAdminCustomer,
-    useUpdateAdminCustomer,
 } from './hooks'
 
 // API
 export { adminCustomersApi } from './api'
 
 // Data & Constants
-export { INITIAL_CUSTOMERS, PAGE_SIZE, TAB_LABELS } from './data'
+export { PAGE_SIZE, TAB_LABELS } from './data'
 
 // Components
 export {

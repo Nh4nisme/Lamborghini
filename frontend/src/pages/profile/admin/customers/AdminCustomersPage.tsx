@@ -16,36 +16,36 @@ import {
 export default function AdminCustomersPage() {
     const [query, setQuery] = useState('')
     const [tab, setTab] = useState<CustomerTabKey>('customer')
-    const [page, setPage] = useState(1)
+    const [page, setPage] = useState(0) // Spring pagination bắt đầu từ 0
 
-    // Fetch data từ API
-    const { data: customers = [], isLoading, isError, error } = useAdminCustomers()
+    // UC030: Fetch data từ API với phân trang
+    const { data: pageData, isLoading, isError, error } = useAdminCustomers(page, PAGE_SIZE)
     const { mutate: deleteCustomer } = useDeleteAdminCustomer()
+
+    const customers = useMemo(() => pageData?.content || [], [pageData])
+    const totalElements = pageData?.totalElements || 0
+    const totalPages = pageData?.totalPages || 1
 
     const counts = useMemo(
         () => ({
-            customer: customers.length,
-            dealer: 12, // TODO: Tính từ API khi có
+            customer: totalElements,
+            dealer: 0, // TODO: Tính từ API khi có
         }),
-        [customers],
+        [totalElements],
     )
 
+    // Client-side filtering cho search
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase()
         if (!q) return customers
         return customers.filter((c) =>
-            [c.name, c.email, c.code].some((v) => v.toLowerCase().includes(q)),
+            [c.name, c.email, c.code, c.phone].some((v) => v.toLowerCase().includes(q)),
         )
     }, [customers, query])
 
-    const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-    const currentPage = Math.min(page, pageCount)
-    const start = (currentPage - 1) * PAGE_SIZE
-    const pageItems = filtered.slice(start, start + PAGE_SIZE)
-
     const handleDelete = (customer: Customer) => {
-        if (window.confirm(`Xóa tài khoản ${customer.name}?`)) {
-            deleteCustomer(customer.id, {
+        if (window.confirm(`Xóa tài khoản ${customer.name}?\n\nLưu ý: Không thể xóa nếu khách hàng đã có lịch hẹn trong hệ thống.`)) {
+            deleteCustomer(parseInt(customer.id), {
                 onSuccess: () => {
                     alert('Đã xóa thành công!')
                 },
@@ -55,6 +55,19 @@ export default function AdminCustomersPage() {
             })
         }
     }
+
+    // Pagination: nếu đang search thì dùng client-side, nếu không thì dùng server-side
+    const isSearching = query.trim().length > 0
+    const displayItems = isSearching ? filtered : customers
+    const displayTotal = isSearching ? filtered.length : totalElements
+    const displayPageCount = isSearching ? Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)) : totalPages
+
+    // Client-side pagination cho search results
+    const clientStart = isSearching ? page * PAGE_SIZE : 0
+    const pageItems = isSearching ? filtered.slice(clientStart, clientStart + PAGE_SIZE) : customers
+
+    const from = displayItems.length ? (page * PAGE_SIZE) + 1 : 0
+    const to = Math.min((page + 1) * PAGE_SIZE, displayTotal)
 
     return (
         <>
@@ -67,7 +80,7 @@ export default function AdminCustomersPage() {
                         query={query}
                         onQueryChange={(v) => {
                             setQuery(v)
-                            setPage(1)
+                            setPage(0)
                         }}
                         onFilter={() => alert('Tính năng đang phát triển')}
                     />
@@ -76,7 +89,7 @@ export default function AdminCustomersPage() {
                         active={tab}
                         onChange={(t) => {
                             setTab(t)
-                            setPage(1)
+                            setPage(0)
                         }}
                         counts={counts}
                     />
@@ -106,12 +119,12 @@ export default function AdminCustomersPage() {
                             />
 
                             <AdminCustomersTableFooter
-                                page={currentPage}
-                                pageCount={pageCount}
-                                from={filtered.length ? start + 1 : 0}
-                                to={start + pageItems.length}
-                                total={filtered.length}
-                                onPageChange={setPage}
+                                page={page + 1} // UI hiển thị từ 1
+                                pageCount={displayPageCount}
+                                from={from}
+                                to={to}
+                                total={displayTotal}
+                                onPageChange={(p) => setPage(p - 1)} // Convert về 0-indexed
                             />
                         </>
                     )}

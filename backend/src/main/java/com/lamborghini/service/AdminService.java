@@ -1,10 +1,14 @@
 package com.lamborghini.service;
 
+import com.lamborghini.dto.admin.customer.response.CustomerResponse;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.exception.NotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.lamborghini.entity.CauHinh;
@@ -207,6 +211,26 @@ public class AdminService {
         xeTuyChonCauHinhRepository.deleteByXe_MaXe(maXe);
         xeRepository.delete(xe);
         log.info("Đã xóa xe với ID: {}", maXe);
+    }
+
+    // UC030: Admin xem danh sách tài khoản Customer có phân trang
+    public Page<CustomerResponse> getAllCustomers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<KhachHang> khachHangPage = khachHangRepository.findAllCustomersWithPagination(pageable);
+        
+        return khachHangPage.map(kh -> {
+            TaiKhoan tk = kh.getTaiKhoan();
+            return new CustomerResponse(
+                    kh.getMaKhachHang(),
+                    tk.getMaTaiKhoan(),
+                    tk.getHoTen(),
+                    tk.getEmail(),
+                    tk.getSdt(),
+                    kh.getMaQuocGia(),
+                    tk.getTrangThai(),
+                    tk.getNgayTao()
+            );
+        });
     }
 
 }
