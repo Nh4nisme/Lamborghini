@@ -19,3 +19,5 @@ export { default as AdminAppointmentsPage } from './admin/appointments/AdminAppo
 export { default as AdminAppointmentLookupPage } from './admin/appointments/AdminAppointmentLookupPage'
 export { default as AdminAppointmentDetailPage } from './admin/appointments/AdminAppointmentDetailPage'
 export { default as AdminOptionsPage } from './admin/options/AdminOptionsPage'
+export { default as AdminShowroomPage } from './admin/showrooms/AdminShowroomPage'
+export { default as AdminShowroomDetailPage } from './admin/showrooms/AdminShowroomDetailPage'

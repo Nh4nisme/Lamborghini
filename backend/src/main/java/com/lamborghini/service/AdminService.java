@@ -1,6 +1,8 @@
 package com.lamborghini.service;
 
+import com.lamborghini.dto.admin.showroom.request.CapNhatShowroomRequest;
 import com.lamborghini.dto.admin.showroom.response.ShowroomResponse;
+import com.lamborghini.dto.admin.showroom.response.ShowroomDetailResponse;
 import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
@@ -23,6 +25,7 @@ import com.lamborghini.enums.TrangThaiTuyChonCauHinh;
 import com.lamborghini.enums.LoaiThongBao;
 import com.lamborghini.enums.TrangThaiLichHen;
 import com.lamborghini.enums.TrangThaiYeuCauDieuChuyen;
+import com.lamborghini.enums.TrangThaiShowroom;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.exception.NotFoundException;
 import org.springframework.data.domain.Page;
@@ -42,6 +45,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -333,8 +337,122 @@ public class AdminService {
         }
     }
     // -------------------- chức năng showroom của admin --------------------------
+    // lấy tất cả showroom có trong hệ thống
     public List<ShowroomResponse> getAllShowroom() {
         return showroomRepository.getAllShowroom();
+    }
+
+    // UC: Lấy chi tiết showroom theo ID
+    @Transactional(readOnly = true)
+    public ShowroomDetailResponse getShowroomDetail(Integer maShowroom) {
+        Showroom showroom = showroomRepository.findById(maShowroom)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy showroom có id là: " + maShowroom));
+
+        // Đếm số dealer thuộc showroom
+        Integer soDealers = nhanVienRepository.countByShowroom_MaShowroom(maShowroom);
+
+        // Đếm số yêu cầu liên quan đến showroom
+        Integer soYeuCau = lichHenRepository.countByShowroom_MaShowroom(maShowroom);
+
+        // Format giờ từ Time sang String (HH:mm)
+        String gioMoCua = showroom.getGioMoCua() != null 
+            ? showroom.getGioMoCua().toString().substring(0, 5) 
+            : null;
+        String gioDongCua = showroom.getGioDongCua() != null 
+            ? showroom.getGioDongCua().toString().substring(0, 5) 
+            : null;
+
+        return new ShowroomDetailResponse(
+                String.format("SR-%03d", showroom.getMaShowroom()),
+                showroom.getTenShowroom(),
+                showroom.getDiaChi(),
+                showroom.getKhuVuc(),
+                showroom.getSoDienThoai(),
+                gioMoCua,
+                gioDongCua,
+                showroom.getTrangThai().name(),
+                soDealers,
+                soYeuCau
+        );
+    }
+
+    // UC: Cập nhật thông tin showroom
+    @Transactional
+    public ShowroomDetailResponse capNhatShowroom(Integer maShowroom, CapNhatShowroomRequest request) {
+        Showroom showroom = showroomRepository.findById(maShowroom)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy showroom có id là: " + maShowroom));
+
+        // Cập nhật thông tin
+        if (request.tenShowroom() != null && !request.tenShowroom().trim().isEmpty()) {
+            showroom.setTenShowroom(request.tenShowroom().trim());
+        }
+
+        if (request.diaChi() != null && !request.diaChi().trim().isEmpty()) {
+            showroom.setDiaChi(request.diaChi().trim());
+        }
+
+        if (request.khuVuc() != null) {
+            showroom.setKhuVuc(request.khuVuc().trim());
+        }
+
+        if (request.soDienThoai() != null) {
+            showroom.setSoDienThoai(request.soDienThoai().trim());
+        }
+
+        // Cập nhật giờ mở/đóng cửa
+        if (request.gioMoCua() != null && !request.gioMoCua().trim().isEmpty()) {
+            try {
+                showroom.setGioMoCua(Time.valueOf(request.gioMoCua() + ":00"));
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Định dạng giờ mở cửa không hợp lệ (HH:mm)");
+            }
+        }
+
+        if (request.gioDongCua() != null && !request.gioDongCua().trim().isEmpty()) {
+            try {
+                showroom.setGioDongCua(Time.valueOf(request.gioDongCua() + ":00"));
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Định dạng giờ đóng cửa không hợp lệ (HH:mm)");
+            }
+        }
+
+        // Cập nhật trạng thái
+        if (request.trangThai() != null) {
+            try {
+                TrangThaiShowroom trangThai = TrangThaiShowroom.valueOf(request.trangThai());
+                showroom.setTrangThai(trangThai);
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái không hợp lệ");
+            }
+        }
+
+        showroom = showroomRepository.save(showroom);
+
+        // Trả về chi tiết showroom sau khi cập nhật
+        return getShowroomDetail(showroom.getMaShowroom());
+    }
+    // lấy tất cả dealer trực thuộc tại một showroom
+    public List<DealerResponseAll> getAllDealerTheoMaShowroom(Integer maShowroom, Integer maTK){
+
+        Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(maShowroom, maTK);
+
+
+
+
+        TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTK);
+
+        if(taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
+            return showroomRepository.getAllDealerTheoMaShowroom(maShowroom);
+        }
+
+        if(coQuyen != 1) {
+            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào showroom này");
+        }
+
+
+        return showroomRepository.getAllDealerTheoMaShowroom(maShowroom);
+
+
     }
     // =============== Chức năng Yêu cầu & Lịch hẹn ===============
 

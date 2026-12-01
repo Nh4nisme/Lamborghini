@@ -1,7 +1,9 @@
 package com.lamborghini.controller;
 
 
+import com.lamborghini.dto.admin.showroom.request.CapNhatShowroomRequest;
 import com.lamborghini.dto.admin.showroom.response.ShowroomResponse;
+import com.lamborghini.dto.admin.showroom.response.ShowroomDetailResponse;
 import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
@@ -191,7 +193,31 @@ public class AdminController {
         return adminService.getAllShowroom();
     }
 
+    // lấy chi tiết showroom theo ID
+    @GetMapping("/showrooms/{maShowroom}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public ShowroomDetailResponse getShowroomDetail(@PathVariable Integer maShowroom) {
+        return adminService.getShowroomDetail(maShowroom);
+    }
 
+    // cập nhật thông tin showroom
+    @PutMapping("/showrooms/{maShowroom}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public ShowroomDetailResponse capNhatShowroom(
+            @PathVariable Integer maShowroom,
+            @RequestBody @Valid CapNhatShowroomRequest request
+    ) {
+        return adminService.capNhatShowroom(maShowroom, request);
+    }
+
+
+    // lấy tả cả dealer trực thuộc tại một showroom
+    @GetMapping("/showrooms/{maShowroom}/dealers")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
+    public List<DealerResponseAll> getAllDealerTheoMaShowroom(@PathVariable("maShowroom") Integer maShowroom, @AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getAllDealerTheoMaShowroom(maShowroom, maTK);
+    }
     // =====================================================================
     // =============== UC029: Tùy chọn cấu hình (TuyChon) ==================
     // Quyền: /api/admin/options/** ở SecurityConfig (cùng quyền Danh mục xe)
