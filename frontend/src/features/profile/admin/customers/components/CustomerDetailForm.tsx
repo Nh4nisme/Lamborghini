@@ -8,7 +8,7 @@ const buttonClass = 'h-10 w-full px-5 text-sm font-semibold tracking-[0.04em] te
 
 interface Props {
   customer: Customer
-  onDelete: (customer: Customer) => void
+  onDelete: () => void
   onUpdate: (data: { hoTen: string; email: string; sdt: string; maQuocGia: string }) => void
   isUpdating?: boolean
 }
@@ -37,9 +37,7 @@ export function CustomerDetailForm({ customer, onDelete, onUpdate, isUpdating = 
   }
 
   const handleDelete = () => {
-    if (window.confirm(`Xóa tài khoản ${customer.name}?\n\nLưu ý: Không thể xóa nếu khách hàng đã có lịch hẹn trong hệ thống.`)) {
-      onDelete(customer)
-    }
+    onDelete()
   }
 
   const statusConfig = customer.status === 'active' 

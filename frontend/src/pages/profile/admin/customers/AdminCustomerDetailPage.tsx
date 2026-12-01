@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { ScrollToTop } from '../../../../components/feedback'
+import { ScrollToTop, ConfirmDialog } from '../../../../components/feedback'
 import {
     CustomerDetailHeader,
     CustomerDetailFooter,
@@ -20,6 +21,9 @@ export default function AdminCustomerDetailPage() {
     const { data: customer, isLoading, isError, error } = useAdminCustomerById(id)
     const { mutate: updateCustomer, isPending: isUpdating } = useUpdateAdminCustomer()
     const { mutate: deleteCustomer } = useDeleteAdminCustomer()
+    
+    // Confirm dialog state
+    const [confirmDialog, setConfirmDialog] = useState(false)
 
     const handleUpdate = (data: { hoTen: string; email: string; sdt: string; maQuocGia: string }) => {
         updateCustomer(
@@ -35,7 +39,13 @@ export default function AdminCustomerDetailPage() {
         )
     }
 
-    const handleDelete = (customer: { id: string; name: string }) => {
+    const handleDelete = () => {
+        setConfirmDialog(true)
+    }
+    
+    const confirmDelete = () => {
+        if (!customer) return
+        
         deleteCustomer(parseInt(customer.id), {
             onSuccess: () => {
                 toast.success('Đã xóa tài khoản customer thành công!')
@@ -103,6 +113,20 @@ export default function AdminCustomerDetailPage() {
                     )}
                 </div>
             </main>
+            
+            {/* Confirm Delete Dialog */}
+            {customer && (
+                <ConfirmDialog
+                    isOpen={confirmDialog}
+                    onClose={() => setConfirmDialog(false)}
+                    onConfirm={confirmDelete}
+                    title={`Xóa tài khoản ${customer.name}?`}
+                    message={`Xóa ${customer.code} - ${customer.name}? Thao tác này không thể hoàn tác.`}
+                    confirmText="Xác nhận xóa"
+                    cancelText="Hủy, giữ lại khách"
+                    variant="danger"
+                />
+            )}
         </>
     )
 }
