@@ -1,5 +1,6 @@
 package com.lamborghini.service;
 
+import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
@@ -32,17 +33,11 @@ import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.entity.Xe;
 import com.lamborghini.enums.VaiTro;
 import com.lamborghini.exception.FieldValidationExcrption;
-import com.lamborghini.exception.NotFoundException;
 import com.lamborghini.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -223,6 +218,40 @@ public class AdminService {
                 tk.getNgayTao()
         );
     }
+    
+    // UC030: Cập nhật thông tin customer
+    @Transactional
+    public CustomerResponseAll capNhatCustomer(Integer maKH, CapNhatCustomerRequest request) {
+        KhachHang kh = khachHangRepository.findById(maKH)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng với mã: " + maKH));
+        
+        TaiKhoan tk = kh.getTaiKhoan();
+        
+        // Validate vai trò phải là CUSTOMER
+        if (tk.getVaiTro() != VaiTro.CUSTOMER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ được phép cập nhật tài khoản khách hàng");
+        }
+        
+        // Cập nhật thông tin
+        tk.setHoTen(request.hoTen());
+        tk.setEmail(request.email());
+        tk.setSdt(request.sdt());
+        kh.setMaQuocGia(request.maQuocGia());
+        
+        taiKhoanRepository.save(tk);
+        khachHangRepository.save(kh);
+        
+        return new CustomerResponseAll(
+                kh.getMaKhachHang(),
+                tk.getMaTaiKhoan(),
+                tk.getHoTen(),
+                tk.getEmail(),
+                tk.getSdt(),
+                kh.getMaQuocGia(),
+                tk.getTrangThai(),
+                tk.getNgayTao()
+        );
+    }
     // lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
     public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer maTKAdminQL) {
 
@@ -243,53 +272,53 @@ public class AdminService {
     // admin Xóa tài khoản customer
     @Transactional
     public void xoaTaiKhoanKhachHang(Integer maKH) {
-        //Kiểm tra tài khoản tồn tại
-        TaiKhoan tk = taiKhoanRepository.findByMaTaiKhoan(maKH);
-        if(tk == null) {
-            throw new FieldValidationExcrption("maTK","Không tìm thấy tài khoản của khách hàng để xóa");
+        // Tìm KhachHang theo maKH
+        KhachHang kh = khachHangRepository.findById(maKH)
+                .orElseThrow(() -> new FieldValidationExcrption("maKH", "Không tìm thấy khách hàng với mã: " + maKH));
+        
+        // Lấy TaiKhoan từ KhachHang
+        TaiKhoan tk = kh.getTaiKhoan();
+        if (tk == null) {
+            throw new FieldValidationExcrption("maKH", "Không tìm thấy tài khoản cho khách hàng");
+        }
+        
+        Integer maTK = tk.getMaTaiKhoan();
+
+        // Validate vai trò phải là CUSTOMER
+        if (tk.getVaiTro() != VaiTro.CUSTOMER) {
+            throw new FieldValidationExcrption("maKH", "Chỉ được phép xóa tài khoản của khách hàng, không được phép xóa dealer và admin");
         }
 
-        //Validate vai trò phải là CUSTOMER
-        if(tk.getVaiTro() != VaiTro.CUSTOMER) {
-            throw new FieldValidationExcrption("maTK","Chỉ được phép xóa tài khoản của khách hàng, không được phép xóa dealer và admin");
-        }
-
-        //Lấy thông tin KhachHang
-        KhachHang kh = khachHangRepository.findByTaiKhoan_MaTaiKhoan(maKH);
-        if(kh == null) {
-            throw new FieldValidationExcrption("maTK","Không tìm thấy thông tin khách hàng cho tài khoản");
-        }
-
-        //Kiểm tra có lịch hẹn không
-        boolean hasLichHens = lichHenRepository.existsByKhachHang_MaKhachHang(kh.getMaKhachHang());
+        // Kiểm tra có lịch hẹn không
+        boolean hasLichHens = lichHenRepository.existsByKhachHang_MaKhachHang(maKH);
         if (hasLichHens) {
-            long soLichHen = lichHenRepository.countByKhachHang_MaKhachHang(kh.getMaKhachHang());
+            long soLichHen = lichHenRepository.countByKhachHang_MaKhachHang(maKH);
             log.warn("Không thể xóa customer {} - có {} lịch hẹn", maKH, soLichHen);
-            throw new FieldValidationExcrption("maKH","Không thể xóa tài khoản này vì customer đã có %d yêu cầu báo giá/đặt chỗ trong hệ thống");
+            throw new FieldValidationExcrption("maKH", String.format("Không thể xóa tài khoản này vì customer đã có %d yêu cầu báo giá/đặt chỗ trong hệ thống", soLichHen));
         }
 
-        //Kiểm tra số lượng cấu hình
-        long soCauHinh = cauHinhRepository.countByTaiKhoan_MaTaiKhoan(maKH);
+        // Kiểm tra số lượng cấu hình
+        long soCauHinh = cauHinhRepository.countByTaiKhoan_MaTaiKhoan(maTK);
         if (soCauHinh > 0) {
             log.info("Customer {} có {} cấu hình đã lưu - sẽ xóa cùng", maKH, soCauHinh);
         }
 
-        //xóa theo cascade
+        // Xóa theo cascade
         try {
-            //Xóa các cấu hình đã lưu (cascade sẽ xóa ChiTietCauHinh)
+            // Xóa các cấu hình đã lưu (cascade sẽ xóa ChiTietCauHinh)
             if (soCauHinh > 0) {
-                List<CauHinh> danhSachCauHinh = cauHinhRepository.getAllByTaiKhoan_MaTaiKhoan(maKH);
+                List<CauHinh> danhSachCauHinh = cauHinhRepository.getAllByTaiKhoan_MaTaiKhoan(maTK);
                 cauHinhRepository.deleteAll(danhSachCauHinh);
                 log.info("Đã xóa {} cấu hình của customer {}", soCauHinh, maKH);
             }
 
-            //Xóa KhachHang
+            // Xóa KhachHang
             khachHangRepository.delete(kh);
-            log.info("Đã xóa KhachHang với ID: {}", kh.getMaKhachHang());
+            log.info("Đã xóa KhachHang với ID: {}", maKH);
 
-            //Xóa TaiKhoan
+            // Xóa TaiKhoan
             taiKhoanRepository.delete(tk);
-            log.info("Đã xóa TaiKhoan với ID: {}", maKH);
+            log.info("Đã xóa TaiKhoan với ID: {}", maTK);
 
             log.info("Xóa customer {} thành công", maKH);
 

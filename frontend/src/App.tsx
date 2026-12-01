@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Navbar, Footer, Breadcrumb } from './components/layout'
 import { ChatWindow } from './features/ai-assistant/components'
 import { AuthProvider } from './contexts/AuthContext'
+import { ToastProvider } from './contexts/ToastContext'
 import HomePage from './pages/HomePage'
 import ShowroomPage from './pages/ShowroomPage'
 import ModelShowcasePage from './pages/ModelShowcasePage'
@@ -27,6 +28,7 @@ import {
     AdminModelsPage,
     AdminOptionsPage,
     AdminCustomersPage,
+    AdminCustomerDetailPage,
     AdminModelDetailPage,
     AdminAppointmentsPage,
     AdminAppointmentLookupPage,
@@ -95,6 +97,7 @@ function AppContent() {
                         <Route path="admin/models" element={<AdminModelsPage />} />
                         <Route path="admin/models/options" element={<AdminOptionsPage />} />
                         <Route path="admin/customers" element={<AdminCustomersPage />} />
+                        <Route path="admin/customers/:id" element={<AdminCustomerDetailPage />} />
                         <Route path="admin/models/:maXe" element={<AdminModelDetailPage />} />
                         <Route path="admin/appointments" element={<AdminAppointmentsPage />} />
                         <Route path="admin/appointments/lookup" element={<AdminAppointmentLookupPage />} />
@@ -133,7 +136,9 @@ function AppContent() {
 function App() {
     return (
         <AuthProvider>
-            <AppContent />
+            <ToastProvider>
+                <AppContent />
+            </ToastProvider>
         </AuthProvider>
     )
 }
