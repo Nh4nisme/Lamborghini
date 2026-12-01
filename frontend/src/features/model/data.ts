@@ -29,6 +29,8 @@ export interface CarModelData {
   tagline: string;
   proposition: string;
   introduction: string;
+  /** Giá khởi điểm (VND) của phiên bản đại diện, lấy từ xe.giaKhoiDiem */
+  referencePrice?: number;
   heroHeadline: string;
   heroImage: string;
   stats: {

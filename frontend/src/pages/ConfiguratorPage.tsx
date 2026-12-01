@@ -50,6 +50,7 @@ import SaveConfigDrawer from '../features/configurator/components/SaveConfigDraw
 import { saveConfiguration, sendShareEmail } from '../features/configurator/api'
 import { getCarModel } from '../features/configurator/data/modelCatalog'
 import { useShowroom } from '../features/showroom/hooks'
+import { useToast } from '../contexts/ToastContext'
 
 // ---------------------------------------------------------------------------
 // EX08 - Cấu hình tạm theo phiên (sessionStorage)
@@ -195,6 +196,7 @@ export default function ConfiguratorPage() {
     const { maXe } = useParams<{ maXe?: string }>()
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
+    const toast = useToast()
     const carId = Number(maXe) || 1
     const shareCodeFromUrl = searchParams.get('code')?.trim().toUpperCase() || null
 
@@ -386,6 +388,8 @@ export default function ConfiguratorPage() {
         } else if (currentStep === '03 OPTIONS') {
             setCurrentStep('04 SUMMARY')
         } else if (currentStep === '04 SUMMARY') {
+            // UC004: xác nhận cấu hình thì báo "Xác nhận thành công" rồi mở bảng tóm tắt
+            toast.success('Xác nhận thành công')
             setIsSummaryOpen(true)
         }
     }

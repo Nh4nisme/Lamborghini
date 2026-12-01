@@ -6,15 +6,20 @@ import { DEALER_STATUS_OPTIONS } from '../data'
 interface DealerAppointmentToolbarProps {
     query: string
     status: DealerStatusFilter
+    /** Ngày hẹn dạng yyyy-MM-dd, rỗng là không lọc */
+    date: string
     onQueryChange: (query: string) => void
     onStatusChange: (status: DealerStatusFilter) => void
+    onDateChange: (date: string) => void
 }
 
 export function DealerAppointmentToolbar({
     query,
     status,
+    date,
     onQueryChange,
     onStatusChange,
+    onDateChange,
 }: DealerAppointmentToolbarProps) {
     return (
         <div className="mb-8 flex flex-col gap-4 md:flex-row">
@@ -31,7 +36,19 @@ export function DealerAppointmentToolbar({
                 <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-lambo-primary" aria-hidden="true" />
             </div>
 
-            <div className="md:w-80">
+            {/* UC017: lọc theo ngày hẹn */}
+            <div className="md:w-52">
+                <Input
+                    id="dealer-appointment-date"
+                    type="date"
+                    value={date}
+                    onChange={(e) => onDateChange(e.target.value)}
+                    aria-label="Lọc theo ngày hẹn"
+                    className="h-12 text-sm [color-scheme:dark]"
+                />
+            </div>
+
+            <div className="md:w-64">
                 <Select
                     id="dealer-appointment-status"
                     value={status}

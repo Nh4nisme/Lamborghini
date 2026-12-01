@@ -54,7 +54,8 @@ interface CarSearchResult {
     powerCV: string
     acceleration: string
     topSpeed: string
-    priceUSD: number
+    /** Giá khởi điểm (VND) từ xe.giaKhoiDiem */
+    priceVND: number
     engineType: 'V12 PHEV' | 'V8 PHEV' | 'V10 NA'
     category: 'Supercar' | 'Super SUV'
     image: string
@@ -76,13 +77,21 @@ function mapXeToCarSearchResult(xe: Xe): CarSearchResult {
         powerCV: xe.congSuat?.toString() || '0',
         acceleration: xe.giaToc ? `${(xe.giaToc / 10).toFixed(1)} s` : 'N/A',
         topSpeed: xe.tocDoToiDa?.toString() || '0',
-        priceUSD: xe.giaKhoiDiem || 0,
+        priceVND: xe.giaKhoiDiem || 0,
         engineType,
         category: 'Supercar',
         image: xe.hinhAnh || '/placeholder.jpg',
         modelDetailId: xe.maXe,
     }
 }
+
+// Khoảng giá lọc tính bằng VND, khớp đơn vị giaKhoiDiem trong DB (xe hiện có từ 15,5 đến 38 tỷ).
+// Hai đầu mút nghĩa là không lọc: chỉ gửi minPrice/maxPrice khi người dùng kéo vào trong.
+const PRICE_MIN = 10_000_000_000
+const PRICE_MAX = 40_000_000_000
+const PRICE_STEP = 500_000_000
+
+const formatTy = (value: number) => `${(value / 1_000_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tỷ`
 
 const EXPLORE_CATEGORIES = [
     {
@@ -218,7 +227,7 @@ const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) =
 
                 {/* Top Right Price Tag */}
                     <div className="absolute z-[4] top-3 right-3 rounded-xs bg-black/70 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono font-bold text-lambo-primary border border-white/10">
-                        ${car.priceUSD.toLocaleString()} USD
+                        {car.priceVND.toLocaleString('vi-VN')} ₫
                     </div>
                 </div>
 
@@ -321,7 +330,7 @@ export default function SearchPage() {
 
     // Price range filter
     const [isPriceDropdownOpen, setIsPriceDropdownOpen] = useState(false)
-    const [priceRange, setPriceRange] = useState<[number, number]>([200000, 800000])
+    const [priceRange, setPriceRange] = useState<[number, number]>([PRICE_MIN, PRICE_MAX])
 
     // More filters
     const [isMoreFiltersOpen, setIsMoreFiltersOpen] = useState(false)
@@ -364,8 +373,8 @@ export default function SearchPage() {
                         const data = await http<Xe[]>(
                             `/home/search?maDongXe=${series.maDongXe}` +
                             (keyword ? `&keyword=${encodeURIComponent(keyword)}` : '') +
-                            (priceRange[0] > 200000 ? `&minPrice=${priceRange[0]}` : '') +
-                            (priceRange[1] < 800000 ? `&maxPrice=${priceRange[1]}` : '')
+                            (priceRange[0] > PRICE_MIN ? `&minPrice=${priceRange[0]}` : '') +
+                            (priceRange[1] < PRICE_MAX ? `&maxPrice=${priceRange[1]}` : '')
                         )
                         return data.map(mapXeToCarSearchResult)
                     } catch {
@@ -382,8 +391,8 @@ export default function SearchPage() {
                     const data = await http<Xe[]>(
                         `/home/search?maDongXe=${selectedSeries.maDongXe}` +
                         (keyword ? `&keyword=${encodeURIComponent(keyword)}` : '') +
-                        (priceRange[0] > 200000 ? `&minPrice=${priceRange[0]}` : '') +
-                        (priceRange[1] < 800000 ? `&maxPrice=${priceRange[1]}` : '')
+                        (priceRange[0] > PRICE_MIN ? `&minPrice=${priceRange[0]}` : '') +
+                        (priceRange[1] < PRICE_MAX ? `&maxPrice=${priceRange[1]}` : '')
                     )
                     allResults = data.map(mapXeToCarSearchResult)
                 }
@@ -410,14 +419,14 @@ export default function SearchPage() {
         keyword.trim().length > 0 ||
         selectedModelFilter !== 'ALL' ||
         selectedEngine !== 'ALL' ||
-        priceRange[0] > 200000 ||
-        priceRange[1] < 800000
+        priceRange[0] > PRICE_MIN ||
+        priceRange[1] < PRICE_MAX
 
     // Reset Handler: Trigger LoadingScreen for 600ms, then reset all filters
     const handleResetAll = () => {
         setKeyword('')
         setSelectedModelFilter('ALL')
-        setPriceRange([200000, 800000])
+        setPriceRange([PRICE_MIN, PRICE_MAX])
         setSelectedEngine('ALL')
         setIsModelDropdownOpen(false)
         setIsPriceDropdownOpen(false)
@@ -587,7 +596,7 @@ export default function SearchPage() {
                                     PRICE RANGE
                                 </span>
                                 <span className="block text-[11px] text-lambo-primary font-mono mt-1">
-                                    ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()} USD
+                                    {formatTy(priceRange[0])} – {formatTy(priceRange[1])} VNĐ
                                 </span>
                             </div>
                             {isPriceDropdownOpen ? (
@@ -600,26 +609,47 @@ export default function SearchPage() {
                         {/* Price Range Slider Popup */}
                         {isPriceDropdownOpen && (
                             <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#16171c] border border-neutral-700 shadow-2xl p-4 animate-fade-in space-y-4">
-                                <div className="flex items-center justify-between text-xs font-mono text-neutral-300">
-                                    <span>Min: ${priceRange[0].toLocaleString()}</span>
-                                    <span>Max: ${priceRange[1].toLocaleString()}</span>
-                                </div>
-                                <input
-                                    type="range"
-                                    min={200000}
-                                    max={800000}
-                                    step={25000}
-                                    value={priceRange[1]}
-                                    onChange={(e) =>
-                                        setPriceRange([priceRange[0], Number(e.target.value)])
-                                    }
-                                    className="w-full accent-lambo-primary cursor-pointer"
-                                />
+                                <label className="block space-y-1.5">
+                                    <span className="flex items-center justify-between text-xs font-mono text-neutral-300">
+                                        <span>Từ</span>
+                                        <span>{formatTy(priceRange[0])}</span>
+                                    </span>
+                                    <input
+                                        type="range"
+                                        min={PRICE_MIN}
+                                        max={PRICE_MAX}
+                                        step={PRICE_STEP}
+                                        value={priceRange[0]}
+                                        onChange={(e) =>
+                                            setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])
+                                        }
+                                        aria-label="Giá thấp nhất"
+                                        className="w-full accent-lambo-primary cursor-pointer"
+                                    />
+                                </label>
+                                <label className="block space-y-1.5">
+                                    <span className="flex items-center justify-between text-xs font-mono text-neutral-300">
+                                        <span>Đến</span>
+                                        <span>{formatTy(priceRange[1])}</span>
+                                    </span>
+                                    <input
+                                        type="range"
+                                        min={PRICE_MIN}
+                                        max={PRICE_MAX}
+                                        step={PRICE_STEP}
+                                        value={priceRange[1]}
+                                        onChange={(e) =>
+                                            setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])
+                                        }
+                                        aria-label="Giá cao nhất"
+                                        className="w-full accent-lambo-primary cursor-pointer"
+                                    />
+                                </label>
                                 <div className="flex justify-end gap-2">
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            setPriceRange([200000, 800000])
+                                            setPriceRange([PRICE_MIN, PRICE_MAX])
                                             setIsPriceDropdownOpen(false)
                                         }}
                                         className="text-[10px] uppercase font-bold text-neutral-400 hover:text-white px-2 py-1"

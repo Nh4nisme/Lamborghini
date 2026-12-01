@@ -33,4 +33,10 @@ export const appointmentApi = {
         authHttp(`/appointments/${id}/cancel`, {
             method: 'PUT',
         }),
+    // UC012: đổi lịch, thoiGianHen dạng yyyy-MM-ddTHH:mm:ss
+    rescheduleAppointment: ({ id, thoiGianHen }: { id: number; thoiGianHen: string }) =>
+        authHttp<AppointmentDetailDTO>(`/appointments/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ thoiGianHen }),
+        }),
 }

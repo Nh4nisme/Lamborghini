@@ -1,10 +1,19 @@
 import { useState } from 'react'
-import { Outlet, useLocation, Link } from 'react-router-dom'
+import { Outlet, useLocation, Link, Navigate } from 'react-router-dom'
 import { Menu, X, LayoutGrid, Car, Key, FileText, LogOut, Users, CalendarDays, Building2 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import MySpaceWelcome from './MySpaceWelcome'
 
 type UserRole = 'customer' | 'dealer' | 'admin' | 'admin-showroom'
+
+/** Vai trò (vaiTro từ backend) có được mở đường dẫn này trong My Space không; trang gốc /my-space ai cũng vào được */
+function duocVao(pathname: string, vaiTro: string | undefined) {
+  if (!vaiTro) return false
+  if (pathname.startsWith('/my-space/dealer')) return vaiTro === 'DEALER'
+  if (pathname.startsWith('/my-space/admin')) return vaiTro === 'SUPER_ADMIN' || vaiTro.startsWith('ADMIN')
+  if (pathname === '/my-space' || pathname === '/my-space/') return true
+  return vaiTro === 'CUSTOMER'
+}
 
 interface MenuItem {
   icon: React.ComponentType<{ className?: string }>
@@ -59,7 +68,7 @@ const roleConfigs: Record<UserRole, {
 export default function MySpaceLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const location = useLocation()
-  const { user, logout } = useAuth()
+  const { user, logout, isLoading } = useAuth()
   
   // Map backend role to frontend role format
   const userRole: UserRole = user?.vaiTro === 'CUSTOMER' ? 'customer' 
@@ -72,6 +81,14 @@ export default function MySpaceLayout() {
   
   // Check if we're at the root /my-space path
   const isRootPath = location.pathname === '/my-space'
+
+  // Chặn theo vai trò: chưa đăng nhập thì về trang đăng nhập; mở trang của vai trò khác (gõ URL)
+  // thì về trang chính của mình, nếu trang đó cũng không hợp lệ thì về /my-space
+  if (isLoading) return null
+  if (!user) return <Navigate to="/login" replace />
+  if (!duocVao(location.pathname, user.vaiTro)) {
+    return <Navigate to={duocVao(config.defaultPath, user.vaiTro) ? config.defaultPath : '/my-space'} replace />
+  }
 
   const handleLogout = async () => {
     await logout()

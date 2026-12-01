@@ -3,6 +3,7 @@ package com.lamborghini.controller;
 import com.lamborghini.dto.lichhen.request.AppointmentRequest;
 import com.lamborghini.dto.lichhen.response.*;
 import com.lamborghini.dto.lichhen.request.RejectAppointmentRequest;
+import com.lamborghini.dto.lichhen.request.RescheduleAppointmentRequest;
 import com.lamborghini.service.AppointmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -42,6 +43,14 @@ public class AppointmentController {
     @PutMapping("/appointments/{id}/cancel")
     public AppointmentDetailDTO cancelAppointment(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
         return appointmentService.cancelAppointment(id, Integer.valueOf(jwt.getSubject()));
+    }
+
+    // UC012: đổi lịch hẹn của chính mình
+    @PutMapping("/appointments/{id}")
+    public AppointmentDetailDTO rescheduleAppointment(@PathVariable Integer id,
+                                                      @RequestBody RescheduleAppointmentRequest request,
+                                                      @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.rescheduleAppointment(id, request, Integer.valueOf(jwt.getSubject()));
     }
 
     @GetMapping("/dealer/appointments")

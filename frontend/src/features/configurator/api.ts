@@ -18,12 +18,20 @@ export const getDanhSachTuyChonCuaXeTheoMaNhom = (maXe: number, maNhomTuyChon: n
 export const getXeTheoId = (maXe: number): Promise<XeConfigurator> =>
     http<XeConfigurator>(`/configuration/${maXe}`)
 
-export const saveConfiguration = (req: SaveConfigRequest): Promise<SaveConfigResponse> =>
-    http<SaveConfigResponse>('/configuration/save', {
+// UC014: giữ lời nhắn backend gửi về (vd. "Đã tồn tại tên cấu hình này trong tài khoản của bạn")
+// thay vì "Lỗi HTTP 401". Không đụng tới token/phiên đăng nhập, chỉ đọc message.
+export const saveConfiguration = async (req: SaveConfigRequest): Promise<SaveConfigResponse> => {
+    const res = await fetch('/api/configuration/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
         body: JSON.stringify(req),
     })
+    if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.message || `Lỗi HTTP ${res.status}`)
+    }
+    return res.json()
+}
 
 export const sendShareEmail = (req: SendShareEmailRequest): Promise<{ message: string }> =>
     http<{ message: string }>('/configuration/send-share-email', {

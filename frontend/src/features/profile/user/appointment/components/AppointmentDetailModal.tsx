@@ -2,9 +2,22 @@ import { useState } from 'react'
 import { AlertCircle, Calendar, Car, Clock, FileText, Mail, MapPin, Phone, SlidersHorizontal, Tag, User, X } from 'lucide-react'
 import { Button } from '../../../../../components/ui/Button'
 import { Eyebrow } from '../../../../../components/ui/Eyebrow'
-import { useAppointmentDetail, useCancelAppointment } from '../hooks'
+import { Field, Input, Select } from '../../../../../components/ui/FormField'
+import { useToast } from '../../../../../contexts/ToastContext'
+import { KHUNG_GIO_HEN } from '../data'
+import { useAppointmentDetail, useCancelAppointment, useRescheduleAppointment } from '../hooks'
 import { formatCauHinh, formatLoaiLichHen, type Appointment } from '../types'
 import { AppointmentStatusBadge } from './AppointmentStatusBadge'
+
+type FooterMode = 'IDLE' | 'CANCEL' | 'RESCHEDULE'
+
+function ngayMaiIso() {
+    const d = new Date()
+    d.setDate(d.getDate() + 1)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const loiCua = (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message : fallback)
 
 interface AppointmentDetailModalProps {
     appointment: Appointment | null
@@ -12,21 +25,46 @@ interface AppointmentDetailModalProps {
 }
 
 export function AppointmentDetailModal({ appointment, onClose }: AppointmentDetailModalProps) {
-    const [showConfirmCancel, setShowConfirmCancel] = useState(false)
+    const [mode, setMode] = useState<FooterMode>('IDLE')
+    const [ngayMoi, setNgayMoi] = useState('')
+    const [gioMoi, setGioMoi] = useState('')
+    const toast = useToast()
     const cancelMutation = useCancelAppointment()
+    const rescheduleMutation = useRescheduleAppointment()
     const { data: detail, isLoading, isError } = useAppointmentDetail(appointment?.id ?? null)
 
     if (!appointment) return null
 
-    const canCancel = appointment.tab === 'UPCOMING'
+    // Chỉ lịch chưa diễn ra (tab "Sắp tới") mới hủy hoặc đổi được; backend kiểm tra lại các điều kiện
+    const canChange = appointment.tab === 'UPCOMING'
+    const isPending = cancelMutation.isPending || rescheduleMutation.isPending
 
     const handleConfirmCancel = () => {
         cancelMutation.mutate(appointment.id, {
             onSuccess: () => {
-                setShowConfirmCancel(false)
+                toast.success('Đã hủy lịch hẹn')
                 onClose()
             },
         })
+    }
+
+    const handleReschedule = () => {
+        if (!ngayMoi || !gioMoi) return
+        rescheduleMutation.mutate(
+            { id: appointment.id, thoiGianHen: `${ngayMoi}T${gioMoi}:00` },
+            {
+                onSuccess: () => {
+                    toast.success('Đã đổi lịch hẹn, vui lòng chờ Dealer xác nhận lại')
+                    onClose()
+                },
+            }
+        )
+    }
+
+    const switchMode = (next: FooterMode) => {
+        cancelMutation.reset()
+        rescheduleMutation.reset()
+        setMode(next)
     }
 
     return (
@@ -183,38 +221,80 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
                         </div>
                     )}
 
+                    {canChange && mode === 'RESCHEDULE' && (
+                        <div className="space-y-4 border-t border-lambo-pressed/60 pt-4">
+                            <p className="text-xs text-lambo-hover">
+                                Đổi lịch chậm nhất 24 giờ trước giờ hẹn. Sau khi đổi, Dealer sẽ xác nhận lại lịch mới.
+                            </p>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <Field id="reschedule-date" label="Ngày hẹn mới" required>
+                                    <Input
+                                        id="reschedule-date"
+                                        type="date"
+                                        min={ngayMaiIso()}
+                                        value={ngayMoi}
+                                        onChange={(e) => setNgayMoi(e.target.value)}
+                                    />
+                                </Field>
+                                <Field id="reschedule-time" label="Giờ hẹn mới" required>
+                                    <Select id="reschedule-time" value={gioMoi} onChange={(e) => setGioMoi(e.target.value)}>
+                                        <option value="">Chọn giờ</option>
+                                        {KHUNG_GIO_HEN.map((slot) => (
+                                            <option key={slot} value={slot}>
+                                                {slot}
+                                            </option>
+                                        ))}
+                                    </Select>
+                                </Field>
+                            </div>
+                        </div>
+                    )}
+
                     {cancelMutation.isError && (
-                        <p className="text-sm text-red-400">Không thể hủy lịch hẹn. Vui lòng thử lại sau.</p>
+                        <p className="text-sm text-red-400">{loiCua(cancelMutation.error, 'Không thể hủy lịch hẹn. Vui lòng thử lại sau.')}</p>
+                    )}
+                    {rescheduleMutation.isError && (
+                        <p className="text-sm text-red-400">{loiCua(rescheduleMutation.error, 'Không thể đổi lịch hẹn. Vui lòng thử lại sau.')}</p>
                     )}
                 </div>
 
                 {/* Footer Actions */}
                 <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-lambo-pressed pt-4">
-                    {canCancel && !showConfirmCancel && (
-                        <Button size="md" type="button" variant="light" onClick={() => setShowConfirmCancel(true)}>
-                            Hủy lịch
-                        </Button>
+                    {canChange && mode === 'IDLE' && (
+                        <>
+                            <Button size="md" type="button" variant="light" onClick={() => switchMode('RESCHEDULE')}>
+                                Đổi lịch
+                            </Button>
+                            <Button size="md" type="button" variant="light" onClick={() => switchMode('CANCEL')}>
+                                Hủy lịch
+                            </Button>
+                        </>
                     )}
 
-                    {canCancel && showConfirmCancel && (
+                    {canChange && mode === 'CANCEL' && (
+                        <>
+                            <Button size="md" type="button" variant="primary" onClick={handleConfirmCancel} disabled={isPending}>
+                                {cancelMutation.isPending ? 'Đang hủy...' : 'Xác nhận hủy'}
+                            </Button>
+                            <Button size="md" type="button" variant="light" onClick={() => switchMode('IDLE')} disabled={isPending}>
+                                Giữ lịch
+                            </Button>
+                        </>
+                    )}
+
+                    {canChange && mode === 'RESCHEDULE' && (
                         <>
                             <Button
                                 size="md"
                                 type="button"
                                 variant="primary"
-                                onClick={handleConfirmCancel}
-                                disabled={cancelMutation.isPending}
+                                onClick={handleReschedule}
+                                disabled={isPending || !ngayMoi || !gioMoi}
                             >
-                                {cancelMutation.isPending ? 'Đang hủy...' : 'Xác nhận hủy'}
+                                {rescheduleMutation.isPending ? 'Đang đổi...' : 'Lưu lịch mới'}
                             </Button>
-                            <Button
-                                size="md"
-                                type="button"
-                                variant="light"
-                                onClick={() => setShowConfirmCancel(false)}
-                                disabled={cancelMutation.isPending}
-                            >
-                                Giữ lịch
+                            <Button size="md" type="button" variant="light" onClick={() => switchMode('IDLE')} disabled={isPending}>
+                                Quay lại
                             </Button>
                         </>
                     )}
