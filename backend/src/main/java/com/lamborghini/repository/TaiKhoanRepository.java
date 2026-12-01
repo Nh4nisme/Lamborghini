@@ -1,5 +1,6 @@
 package com.lamborghini.repository;
 
+import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.enums.VaiTro;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -51,6 +52,34 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
     Optional<TaiKhoan> findByMaTaiKhoanAndVaiTro(Integer maTaiKhoan, VaiTro vaiTro);
 
     Optional<TaiKhoan> findByEmail(String email);
+
+    // ------------------chức năng tài khoản của admin-------------------------------
+    @Query(value = "SELECT DISTINCT\n" +
+            "    kh.ma_kh AS maKH,\n" +
+            "    tk_kh.ho_ten AS hoTen,\n" +
+            "    tk_kh.trang_thai AS trangThai,\n" +
+            "    tk_kh.email AS email,\n" +
+            "    tk_nv.ho_ten AS tenDealer\n" +
+            "\n" +
+            "FROM showroom s\n" +
+            "\n" +
+            "JOIN quan_tri_vien qt ON qt.ma_qt = s.ma_qt\n" +
+            "\n" +
+            "JOIN lich_hen lh ON lh.ma_showroom = s.ma_showroom\n" +
+            "\n" +
+            "JOIN khach_hang kh ON kh.ma_kh = lh.ma_kh\n" +
+            "\n" +
+            "JOIN tai_khoan tk_kh ON tk_kh.ma_tk = kh.ma_tk\n" +
+            "\n" +
+            "LEFT JOIN nhan_vien nv ON nv.ma_nv = lh.ma_nv\n" +
+            "\n" +
+            "LEFT JOIN tai_khoan tk_nv ON tk_nv.ma_tk = nv.ma_tk\n" +
+            "\n" +
+            "WHERE qt.ma_tk = :maTK\n" +
+            "\n" +
+            "ORDER BY kh.ma_kh ASC;", nativeQuery = true)
+    List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(@Param("maTK") Integer maTKAdminQL);
+
 
 
 }

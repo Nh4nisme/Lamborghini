@@ -1,7 +1,7 @@
 package com.lamborghini.controller;
 
 
-import com.lamborghini.dto.admin.customer.response.CustomerResponse;
+import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
@@ -9,9 +9,12 @@ import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
+import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.dto.global.MessageResponse;
+import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
+import com.lamborghini.service.authentication.TaiKhoanService;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -32,6 +35,8 @@ public class AdminController {
     private final AdminService adminService;
     private final ModelService modelService;
     private final AdminAppointmentService adminAppointmentService;
+    private final TaiKhoanRepository taiKhoanRepository;
+    private final TaiKhoanService taiKhoanService;
 
     // ------------ chức năng danh mục xe cuar admin -----------------------
     // lấy toàn bộ xe trong hệ thống
@@ -87,7 +92,7 @@ public class AdminController {
 
     //Xóa tài khoản customer
     @DeleteMapping("/customers/{maKH}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
     public ResponseEntity<Map<String, String>> deleteCustomer(@PathVariable Integer maKH) {
         adminService.xoaTaiKhoanKhachHang(maKH);
 
@@ -96,14 +101,20 @@ public class AdminController {
                 "maKH", maKH.toString()
         ));
     }
-
+    // --------------------chức năng tài khoản của admin --------------------------------
     // UC030: Xem danh sách tài khoản Customer có phân trang
     @GetMapping("/customers")
-    @PreAuthorize("hasRole('ADMIN')")
-    public Page<CustomerResponse> getAllCustomers(
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public Page<CustomerResponseAll> getAllCustomers(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         return adminService.getAllCustomers(page, size);
+    }
+    //  lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
+    @GetMapping("/customers/qlshowroom")
+    @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
+    public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
+       return adminService.getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer.valueOf(jwt.getSubject()));
     }
 }
