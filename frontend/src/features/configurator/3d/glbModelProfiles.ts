@@ -25,6 +25,17 @@ export interface GlbModelProfile {
   interiorRole: (mesh: THREE.Mesh, material: THREE.Material) => InteriorRole | null;
   /** Atlas UV boxes that look like leather but must keep their colour (e.g. a screen swatch). */
   atlasKeepRects?: AtlasRect[];
+  /**
+   * Driver's eye point and where it looks, in scene units after the model is
+   * normalised (4.7 long, nose toward +Z, wheels on the floor, driver on +X).
+   * Measured per GLB because cabin height and seat position differ per car.
+   */
+  cockpit?: CockpitView;
+}
+
+export interface CockpitView {
+  eye: [number, number, number];
+  lookAt: [number, number, number];
 }
 
 const oneOf = (names: string[]) => (_mesh: THREE.Mesh, material: THREE.Material) => names.includes(material.name);
@@ -86,6 +97,7 @@ const PROFILES: Record<string, GlbModelProfile> = {
     // Tyres (`Wheel_001`) are separate meshes and stay in place.
     rimIncludesTyre: false,
     interiorRole: (_mesh, material) => REVUELTO_INTERIOR[material.name] ?? null,
+    cockpit: { eye: [0.22, 0.8, -0.24], lookAt: [0.05, 0.5, 1.4] },
   },
   '2019_lamborghini_huracan-v3.glb': {
     rotationY: 0,
@@ -96,6 +108,7 @@ const PROFILES: Record<string, GlbModelProfile> = {
     isCaliper: rewardPart('CallipersCalliperGloss'),
     rimIncludesTyre: true,
     interiorRole: (_mesh, material) => (/InteriorA_Material$|InteriorTillingA_Material$/.test(material.name) ? 'atlas' : null),
+    cockpit: { eye: [0.22, 0.9, -0.3], lookAt: [0.05, 0.6, 1.4] },
   },
   '2023_lamborghini_urus_performante-v2.glb': {
     rotationY: 0,
@@ -106,6 +119,7 @@ const PROFILES: Record<string, GlbModelProfile> = {
     interiorRole: (_mesh, material) => (/InteriorA_Material$/.test(material.name) ? 'atlas' : null),
     // Infotainment screen: a flat swatch in the same grey as the leather.
     atlasKeepRects: [[0.3066, 0.2168, 0.3555, 0.2656]],
+    cockpit: { eye: [0.25, 1.18, -0.3], lookAt: [0.05, 0.85, 1.4] },
   },
   'revuelto_30tm-v8.glb': {
     // Modelled along X with the nose at -X.
@@ -153,6 +167,7 @@ const PROFILES: Record<string, GlbModelProfile> = {
     rimIncludesTyre: true,
     // InteriorColour1A shares the InteriorA atlas; both are tinted through it.
     interiorRole: (_mesh, material) => (/^Interior(A|Colour1A)$/.test(material.name) ? 'atlas' : null),
+    cockpit: { eye: [0.22, 0.86, -0.26], lookAt: [0.05, 0.58, 1.4] },
   },
 };
 

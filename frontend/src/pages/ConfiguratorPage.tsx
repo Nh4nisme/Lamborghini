@@ -49,6 +49,7 @@ import { X, ShieldAlert } from 'lucide-react'
 import SaveConfigDrawer from '../features/configurator/components/SaveConfigDrawer'
 import { saveConfiguration, sendShareEmail } from '../features/configurator/api'
 import { getCarModel } from '../features/configurator/data/modelCatalog'
+import { useShowroom } from '../features/showroom/hooks'
 
 // ---------------------------------------------------------------------------
 // EX08 - Cấu hình tạm theo phiên (sessionStorage)
@@ -205,6 +206,10 @@ export default function ConfiguratorPage() {
     const [isExitModalOpen, setIsExitModalOpen] = useState(false)
     const [isAudioMutedState, setIsAudioMutedState] = useState(false)
     const [isSaveDrawerOpen, setIsSaveDrawerOpen] = useState(false)
+    // Showroom chọn ở bước Summary; chưa chọn thì panel hiển thị showroom đầu tiên là đang chọn
+    const [selectedShowroom, setSelectedShowroom] = useState<number | null>(null)
+    const { data: showrooms = [] } = useShowroom()
+    const summaryShowroom = showrooms.find((s) => s.maShowroom === selectedShowroom) ?? showrooms[0] ?? null
     const isLoggedIn = !!localStorage.getItem('accessToken')
 
     const { data: carData, isPlaceholderData: isCarPlaceholder } = useXeConfigurator(carId)
@@ -552,6 +557,8 @@ export default function ConfiguratorPage() {
                     interiorTrims={apiInteriorTrims.length > 0 ? apiInteriorTrims : undefined}
                     calipers={apiCalipers.length > 0 ? apiCalipers : undefined}
                     tires={apiTires}
+                    selectedShowroom={selectedShowroom}
+                    onSelectShowroom={setSelectedShowroom}
                 />
             </div>
 
@@ -575,6 +582,7 @@ export default function ConfiguratorPage() {
                 onClose={() => setIsSummaryOpen(false)}
                 maXe={carId}
                 shareCode={shareCodeFromUrl}
+                showroom={summaryShowroom}
             />
 
             {/* 5. Exit Confirmation Modal */}
