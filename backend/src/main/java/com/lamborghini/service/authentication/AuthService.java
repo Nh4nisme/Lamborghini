@@ -111,7 +111,9 @@ public class AuthService {
     private String redirectTheoVaiTro(VaiTro v) {
         return switch (v) {
             case ADMIN_QUAN_LY_SAN_PHAM,
-                 ADMIN
+                 ADMIN,
+                 SUPER_ADMIN,
+                 ADMIN_QUAN_LY_SHOWROOM
                  -> "/admin";
             case DEALER -> "/dealer";
             case CUSTOMER -> "/";
