@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '../../../../../components/ui/Button'
 import { AppointmentStatusBadge } from '../../../user/appointment/components/AppointmentStatusBadge'
 import { dealerDetailApi } from '../../appointmentDetail/api'
+import { formatTieuDe } from '../../../user/appointment/types'
 import { formatDealerSchedule, type DealerAppointmentDTO } from '../types'
 
 interface DealerAppointmentRowProps {
@@ -37,7 +38,7 @@ export function DealerAppointmentRow({ appointment, striped }: DealerAppointment
                 <h3 className="truncate font-barlow text-sm font-medium tracking-[0.04em] text-lambo-secondary">
                     {appointment.tenKhachHang}
                 </h3>
-                <p className="mt-1 font-barlow text-xs text-lambo-hover">{appointment.tieuDe}</p>
+                <p className="mt-1 font-barlow text-xs text-lambo-hover">{formatTieuDe(appointment.tieuDe)}</p>
             </div>
 
             <div className="font-barlow text-sm text-lambo-secondary">{formatDealerSchedule(appointment)}</div>

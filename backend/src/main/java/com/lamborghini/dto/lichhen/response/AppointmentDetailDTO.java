@@ -18,6 +18,11 @@ public record AppointmentDetailDTO(
         String loiNhanKhachHang,
         String ghiChuNoiBo,
         String tenDealer,
-        Integer maDealer
+        Integer maDealer,
+        String loaiLichHen,
+        String moTaNgan,
+        String tenXe,
+        String lyDoTuChoi,
+        CauHinhLichHen cauHinhDinhKem
 ) {
 }

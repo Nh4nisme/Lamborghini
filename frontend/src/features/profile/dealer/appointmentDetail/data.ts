@@ -18,4 +18,9 @@ export const SAMPLE_DEALER_APPOINTMENT_DETAIL: DealerAppointmentDetailDTO = {
     ghiChuNoiBo: 'Chuẩn bị khu vực tư vấn riêng và bản cấu hình RV-261115.',
     tenDealer: 'Trần Hoàng Nam',
     maDealer: 1,
+    loaiLichHen: 'TU_VAN',
+    moTaNgan: null,
+    tenXe: null,
+    lyDoTuChoi: null,
+    cauHinhDinhKem: null,
 }

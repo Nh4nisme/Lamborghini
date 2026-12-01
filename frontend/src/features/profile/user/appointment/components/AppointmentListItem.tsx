@@ -17,6 +17,9 @@ export function AppointmentListItem({ appointment, onViewDetail }: AppointmentLi
             <div className="min-w-0 flex-1">
                 <h3 className="font-barlow text-lg font-semibold text-lambo-secondary">{appointment.title}</h3>
                 <p className="mt-1 text-sm text-lambo-hover">
+                    {[appointment.typeLabel, appointment.carName].filter(Boolean).join(' · ')}
+                </p>
+                <p className="mt-1 text-sm text-lambo-hover">
                     {appointment.dateLabel} · {appointment.timeLabel}
                 </p>
             </div>

@@ -37,7 +37,7 @@ export default function ModelsPage() {
         <BeyondTheRangeSection />
         <NextChapterCTA
             onOpenConfigurator={() => navigate('/configurator/1')}
-            onOpenEnquiry={() => navigate('/showroom')}
+            onOpenEnquiry={() => navigate('/contact#enquiry')}
         />
       </div>
   )

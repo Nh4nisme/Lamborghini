@@ -21,8 +21,8 @@ export const NextChapterCTA: React.FC<NextChapterCTAProps> = ({
     if (onOpenEnquiry) {
       onOpenEnquiry()
     } else {
-      // Default: navigate to showroom
-      window.location.href = '/showroom'
+      // Mặc định: mở form đặt lịch hẹn
+      window.location.href = '/contact#enquiry'
     }
   }
 

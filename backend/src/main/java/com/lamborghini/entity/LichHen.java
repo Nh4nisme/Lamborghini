@@ -79,5 +79,13 @@ public class LichHen {
     @JoinColumn(name = "ma_nv")
     private NhanVien nhanVien;
 
+    // Cấu hình xe khách hàng đã lưu/chia sẻ (không bắt buộc), đặt lịch từ configurator
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @JoinColumn(name = "ma_cau_hinh")
+    private CauHinh cauHinh;
+
 }
 

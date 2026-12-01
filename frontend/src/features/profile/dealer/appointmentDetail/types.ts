@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '../../user/appointment/types'
+import type { AppointmentStatus, CauHinhLichHenDTO } from '../../user/appointment/types'
 
 export interface DealerAppointmentDetailDTO {
     maLichHen: number
@@ -17,6 +17,11 @@ export interface DealerAppointmentDetailDTO {
     ghiChuNoiBo: string
     tenDealer: string
     maDealer: number | null
+    loaiLichHen: string | null
+    moTaNgan: string | null
+    tenXe: string | null
+    lyDoTuChoi: string | null
+    cauHinhDinhKem: CauHinhLichHenDTO | null
 }
 
 // Mã Dealer theo mã nhân viên, cùng định dạng với trang admin (DL-007)

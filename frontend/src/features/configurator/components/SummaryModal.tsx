@@ -1,6 +1,7 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { buildEnquiryLink } from '../../contact/enquiryLink'
 import type { CarConfiguration } from '../types'
 import { calculatePriceBreakdown, formatCurrency } from '../utils/pricing'
 import { playUiClick } from '../audio/engineAudio'
@@ -10,6 +11,10 @@ interface SummaryModalProps {
     config: CarConfiguration
     isOpen: boolean
     onClose: () => void
+    /** maXe đang cấu hình, gán sẵn vào form đặt lịch hẹn */
+    maXe: number
+    /** mã chia sẻ (nếu cấu hình đã lưu), gửi kèm ma_cau_hinh */
+    shareCode?: string | null
 }
 
 interface SpecRow {
@@ -194,6 +199,8 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
     config,
     isOpen,
     onClose,
+    maXe,
+    shareCode,
 }) => {
     const navigate = useNavigate()
 
@@ -456,13 +463,17 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
                                     <span>{isVN ? 'XEM SHOWROOM' : 'FIND SHOWROOM'}</span>
                                 </button>
 
-                                <a
-                                    href="tel:+842838221888"
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onClose()
+                                        navigate(buildEnquiryLink({ xe: maXe, code: shareCode }))
+                                    }}
                                     className="flex-1 lg:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 bg-lambo-primary hover:bg-lambo-hover text-[#101110] text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
                                 >
                                     <Phone className="w-3.5 h-3.5" />
                                     <span>{isVN ? 'LIÊN HỆ ĐẶT XE' : 'CONTACT DEALER'}</span>
-                                </a>
+                                </button>
                             </div>
                         </div>
                     </div>

@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react'
+import { formatCauHinh, formatLoaiLichHen } from '../../../user/appointment/types'
 import { useState } from 'react'
 import type { AppointmentDetailResponse, DealerResponse, TransferHistoryItem } from '../types'
 import { dealerLabel } from './AssignDealerDialog'
@@ -56,11 +57,19 @@ export function AppointmentSummary({ detail }: AppointmentSummaryProps) {
     })
   }
 
-  const loaiMap: Record<string, string> = {
-    LAI_THU: 'Lái thử',
-    TU_VAN: 'Tư vấn',
-    TU_VAN_TRAI_NGHIEM: 'Trải nghiệm',
-  }
+  const infoRows = [
+    { label: 'Loại lịch hẹn', value: formatLoaiLichHen(detail.loaiLichHen) },
+    { label: 'Mô tả', value: detail.moTaNgan },
+    { label: 'Thời gian hẹn', value: formatAppointmentTime(detail.thoiGianHen) },
+    { label: 'Showroom', value: detail.tenShowroom },
+    { label: 'Mẫu xe', value: detail.tenXe },
+    { label: 'Cấu hình đính kèm', value: formatCauHinh(detail.cauHinh) || 'Không có' },
+    { label: 'Số điện thoại', value: detail.sdtLienHe },
+    { label: 'Email', value: detail.emailLienHe },
+    { label: 'Ghi chú khách hàng', value: detail.ghiChu?.trim() || 'Không có' },
+    { label: 'Dealer phụ trách', value: detail.dealerHienTai?.hoTen ?? 'Chưa phân công' },
+    { label: 'Lý do từ chối / hủy', value: detail.lyDoTuChoi?.trim() },
+  ].filter((row) => !!row.value)
 
   return (
     <section aria-label="Thông tin yêu cầu">
@@ -80,26 +89,20 @@ export function AppointmentSummary({ detail }: AppointmentSummaryProps) {
           {detail.maYeuCau} &nbsp;/&nbsp; TIẾP NHẬN {formatDateTime(detail.ngayTao)}
         </p>
       </div>
-      <div className="mt-11 min-h-[236px] border border-lambo-pressed bg-lambo-tertiary p-6 sm:flex sm:justify-between sm:gap-6">
+      <div className="mt-11 border border-lambo-pressed bg-lambo-tertiary p-6">
         <div>
           <h2 className="font-barlow text-4xl font-semibold leading-10 text-lambo-secondary">
             {detail.hoTenLienHe.toUpperCase()}
           </h2>
-          <p className="mt-[22px] text-lg leading-7 text-lambo-secondary">
-            {loaiMap[detail.loaiLichHen || ''] || detail.loaiLichHen} {detail.tenXe} · {formatAppointmentTime(detail.thoiGianHen)}
-            <br />
-            {detail.tenShowroom}
-            <br />
-            {detail.sdtLienHe || '-'} · {detail.emailLienHe || '-'}
-          </p>
+          <dl className="mt-[22px] flex flex-col gap-3">
+            {infoRows.map((row) => (
+              <div key={row.label} className="grid grid-cols-1 gap-1 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6">
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-lambo-primary">{row.label}</dt>
+                <dd className="text-base leading-6 text-lambo-secondary">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        {detail.dealerHienTai && (
-          <p className="mt-5 text-sm font-medium leading-5 tracking-[0.01em] text-lambo-primary sm:mt-2 sm:w-[220px] sm:shrink-0">
-            DEALER PHỤ TRÁCH
-            <br />
-            {detail.dealerHienTai.hoTen}
-          </p>
-        )}
       </div>
     </section>
   )

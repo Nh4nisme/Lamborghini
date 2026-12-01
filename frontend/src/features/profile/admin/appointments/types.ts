@@ -1,3 +1,5 @@
+import type { CauHinhLichHenDTO } from '../../user/appointment/types'
+
 export type AppointmentTabKey = 'all' | 'unassigned' | 'pending'
 
 /**
@@ -39,6 +41,8 @@ export interface AppointmentDetailResponse {
     lyDoTuChoi: string | null
     dealerHienTai: DealerResponse | null
     lichSuDieuChuyen: TransferHistoryItem[]
+    moTaNgan: string | null
+    cauHinh: CauHinhLichHenDTO | null
 }
 
 export interface DealerResponse {

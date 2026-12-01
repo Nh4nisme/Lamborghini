@@ -12,6 +12,7 @@ public record AppointmentRequest(
         Integer maShowroom,
         Integer maXe,
         LocalDateTime thoiGianHen,
-        String ghiChu
+        String ghiChu,
+        Integer maCauHinh
         ) {
 }

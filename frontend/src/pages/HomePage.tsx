@@ -57,7 +57,7 @@ export default function HomePage() {
             <ShowroomCTA />
             <NextChapterCTA
                 onOpenConfigurator={() => navigate('/configurator/1')}
-                onOpenEnquiry={() => navigate('/showroom')}
+                onOpenEnquiry={() => navigate('/contact#enquiry')}
             />
 
             {/* Scroll to Top Button */}

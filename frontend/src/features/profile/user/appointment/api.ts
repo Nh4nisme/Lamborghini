@@ -1,5 +1,5 @@
 import { authHttp } from '../../../../api/http'
-import type { AppointmentDTO } from './types'
+import type { AppointmentDTO, CauHinhLichHenDTO } from './types'
 
 export interface AppointmentDetailDTO {
     maLichHen: number
@@ -18,6 +18,11 @@ export interface AppointmentDetailDTO {
     ghiChuNoiBo: string | null
     tenDealer: string | null
     maDealer: number | null
+    loaiLichHen: string | null
+    moTaNgan: string | null
+    tenXe: string | null
+    lyDoTuChoi: string | null
+    cauHinhDinhKem: CauHinhLichHenDTO | null
 }
 
 export const appointmentApi = {

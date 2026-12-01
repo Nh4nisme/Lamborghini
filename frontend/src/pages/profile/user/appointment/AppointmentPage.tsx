@@ -51,7 +51,7 @@ export default function AppointmentPage() {
                         variant="primary"
                         icon={<CalendarDays className="h-4 w-4" />}
                         iconPosition="left"
-                        onClick={() => navigate('/showroom')}
+                        onClick={() => navigate('/contact#enquiry')}
                     >
                         Đặt lịch hẹn
                     </Button>
