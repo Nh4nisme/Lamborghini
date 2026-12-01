@@ -2,6 +2,11 @@ package com.lamborghini.service;
 
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
+import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
+import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
+import com.lamborghini.exception.NotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.lamborghini.entity.CauHinh;
 import com.lamborghini.entity.KhachHang;
 import com.lamborghini.entity.TaiKhoan;
@@ -27,6 +32,9 @@ public class AdminService {
     private final KhachHangRepository khachHangRepository;
     private final LichHenRepository lichHenRepository;
     private final CauHinhRepository cauHinhRepository;
+    private final PhuTungCoBanRepository phuTungCoBanRepository;
+    private final ChiTietCauHinhRepository chiTietCauHinhRepository;
+    private final XeTuyChonCauHinhRepository xeTuyChonCauHinhRepository;
 
     // --------------- Chức năng danh mục xe --------------
     // admin trả về tất cả model xe trong hệ thống để quản lý
@@ -147,6 +155,58 @@ public class AdminService {
             log.error("Lỗi khi xóa customer {}: {}", maKH, e.getMessage(), e);
             throw new RuntimeException("Lỗi khi xóa tài khoản: " + e.getMessage(), e);
         }
+    }
+
+    // UC026: admin xem chi tiết một xe (thông số, hình ảnh, phụ tùng cơ bản)
+    @Transactional
+    public XeChiTietResponse getChiTietXe(Integer maXe) {
+        Xe xe = xeRepository.findById(maXe)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy xe có id là: " + maXe));
+
+        List<PhuTungResponse> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(maXe).stream()
+                .map(p -> new PhuTungResponse(p.getMaPhuTung(), p.getTenPhuTung(), p.getMoTa()))
+                .toList();
+
+        return new XeChiTietResponse(
+                xe.getMaXe(),
+                String.format("MD-%03d", xe.getMaXe()),
+                xe.getTenPhienBan(),
+                xe.getGiaKhoiDiem(),
+                xe.getDongCo(),
+                xe.getCongSuat(),
+                xe.getTocDoToiDa(),
+                xe.getGiaToc(),
+                xe.getTocDoDongCo(),
+                xe.getPhanKhoi(),
+                xe.getHinhAnh(),
+                xe.getMoTa(),
+                xe.getTrangThai(),
+                xe.getDongXe() != null ? xe.getDongXe().getMaDongXe() : null,
+                xe.getDongXe() != null ? xe.getDongXe().getTenDongXe() : null,
+                danhSachPhuTung
+        );
+    }
+
+    // UC028: admin xóa xe, chỉ khi xe chưa có trong lịch hẹn/bản cấu hình nào
+    @Transactional
+    public void xoaXe(Integer maXe) {
+        Xe xe = xeRepository.findById(maXe)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy xe có id là: " + maXe));
+
+        long soLichHen = lichHenRepository.countByXe_MaXe(maXe);
+        long soCauHinh = chiTietCauHinhRepository.countByXe_MaXe(maXe);
+
+        if (soLichHen > 0 || soCauHinh > 0) {
+            log.warn("Không thể xóa xe {} - có {} lịch hẹn, {} bản cấu hình", maXe, soLichHen, soCauHinh);
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Không thể xóa xe \"" + xe.getTenPhienBan() + "\" vì đang có "
+                            + soLichHen + " yêu cầu/lịch hẹn và " + soCauHinh + " bản cấu hình sử dụng xe này");
+        }
+
+        // phu_tung_co_ban tự xóa theo (ON DELETE CASCADE), xe_tuy_chon_cau_hinh thì phải xóa tay
+        xeTuyChonCauHinhRepository.deleteByXe_MaXe(maXe);
+        xeRepository.delete(xe);
+        log.info("Đã xóa xe với ID: {}", maXe);
     }
 
 }

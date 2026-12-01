@@ -16,12 +16,21 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
     // Đếm số lượng lịch hẹn của customer
     long countByKhachHang_MaKhachHang(Integer maKhachHang);
 
+    // UC028: đếm số lịch hẹn đang gắn với xe
+    long countByXe_MaXe(Integer maXe);
+
     @Query("SELECT lh FROM LichHen lh WHERE lh.emailLienHe = :email ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findByEmailLienHe(@Param("email") String email);
     
     @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe WHERE lh.showroom.maShowroom = :maShowroom ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findByShowroom(@Param("maShowroom") Integer maShowroom);
     
+    // Lịch hẹn Dealer được thấy: do chính Dealer phụ trách, hoặc chưa ai nhận và thuộc showroom của Dealer
+    @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe LEFT JOIN lh.nhanVien nv " +
+            "WHERE nv.maNV = :maNV OR (nv IS NULL AND lh.showroom.maShowroom = :maShowroom) " +
+            "ORDER BY lh.thoiGianHen DESC")
+    List<LichHen> findLichCuaDealer(@Param("maNV") Integer maNV, @Param("maShowroom") Integer maShowroom);
+
     @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe WHERE lh.maLichHen = :id")
     LichHen findByIdWithDetails(@Param("id") Integer id);
     
