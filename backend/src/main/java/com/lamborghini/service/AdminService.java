@@ -235,6 +235,11 @@ public class AdminService {
         return taiKhoanRepository.getAllTaiKhoanDealer();
     }
 
+    // lấy tất cả tài khoản dealer thuộc các showroom mà admin đang login quản lý
+    public List<DealerResponseAll> getAllDealerThuocCacShowroomDuocQuanLy(Integer maTK) {
+        return taiKhoanRepository.getAllDealerThuocCacShowroomDuocQuanLy(maTK);
+    }
+
     // admin Xóa tài khoản customer
     @Transactional
     public void xoaTaiKhoanKhachHang(Integer maKH) {

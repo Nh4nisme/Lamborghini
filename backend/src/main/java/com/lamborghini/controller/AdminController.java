@@ -147,6 +147,13 @@ public class AdminController {
     public List<DealerResponseAll> getAllDealerTrongHeThong() {
         return adminService.getAllDealerTrongHeThong();
     }
+    // lấy tất cả tài khoản dealer thuộc các showroom mà admin đang login quản lý
+    @GetMapping("/dealers/qlshowroom")
+    @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
+    public List<DealerResponseAll> getAllDealerThuocCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
+        return adminService.getAllDealerThuocCacShowroomDuocQuanLy(Integer.valueOf(jwt.getSubject()));
+    }
+
 
     // =====================================================================
     // =============== UC029: Tùy chọn cấu hình (TuyChon) ==================
