@@ -2,6 +2,8 @@ package com.lamborghini.repository;
 
 import com.lamborghini.dto.lichhen.response.KhachHangLichHen;
 import com.lamborghini.entity.LichHen;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -36,6 +38,15 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
     
     @Query("SELECT DISTINCT lh FROM LichHen lh LEFT JOIN FETCH lh.khachHang kh LEFT JOIN FETCH kh.taiKhoan LEFT JOIN FETCH lh.xe x LEFT JOIN FETCH x.dongXe WHERE lh.showroom.maShowroom = :maShowroom ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findCustomersByShowroom(@Param("maShowroom") Integer maShowroom);
+
+    // UC035: Admin xem danh sách toàn bộ yêu cầu/lịch hẹn, có phân trang, sắp xếp theo ngày gửi
+    @Query("SELECT lh FROM LichHen lh " +
+            "JOIN FETCH lh.showroom s " +
+            "JOIN FETCH lh.xe x " +
+            "LEFT JOIN FETCH lh.nhanVien nv " +
+            "LEFT JOIN FETCH nv.taiKhoan " +
+            "ORDER BY lh.ngayTao DESC")
+    Page<LichHen> findAllAppointmentsForAdmin(Pageable pageable);
 
     // cau truy van nang cao: lien he huu tien
     @Query(value = "SELECT\n" +

@@ -1,14 +1,84 @@
 import { adminHttp } from '../adminHttp'
-import type { AdminAppointmentDetail, TransferRequest } from './types'
+import type { Appointment, AppointmentResponse, PageResponse, AppointmentDetailResponse, TransferRequest } from './types'
+
+// UC035: Helper để convert từ backend response sang UI model
+function mapAppointmentResponse(res: AppointmentResponse): Appointment {
+    // Map trạng thái
+    let status: Appointment['status'] = 'pending'
+    let statusLabel = 'Chờ xác nhận'
+    
+    if (res.tenDealer === 'Chưa phân công') {
+        status = 'unassigned'
+        statusLabel = 'Chưa phân công'
+    } else if (res.trangThai === 'CHO_XAC_NHAN') {
+        status = 'pending'
+        statusLabel = 'Chờ xác nhận'
+    } else if (res.trangThai === 'DA_XAC_NHAN') {
+        status = 'confirmed'
+        statusLabel = 'Đã xác nhận'
+    } else if (res.trangThai === 'HOAN_THANH') {
+        status = 'completed'
+        statusLabel = 'Hoàn thành'
+    } else if (res.trangThai === 'TU_CHOI') {
+        status = 'rejected'
+        statusLabel = 'Từ chối'
+    }
+
+    // Map loại lịch hẹn
+    let subject = res.moTaNgan || 'Yêu cầu tư vấn'
+    if (res.loaiLichHen === 'LAI_THU') {
+        subject = 'Trải nghiệm ' + res.tenXe
+    } else if (res.loaiLichHen === 'TU_VAN') {
+        subject = 'Tư vấn ' + res.tenXe
+    } else if (res.loaiLichHen === 'TU_VAN_TRAI_NGHIEM') {
+        subject = 'Tư vấn & Trải nghiệm ' + res.tenXe
+    }
+
+    return {
+        id: res.maLichHen.toString(),
+        code: res.maYeuCau,
+        subject,
+        customer: res.hoTenLienHe,
+        dealer: res.tenDealer,
+        status,
+        statusLabel,
+        showroom: res.tenShowroom,
+        model: res.tenXe,
+        appointmentDate: res.thoiGianHen,
+        createdDate: res.ngayTao,
+    }
+}
 
 export const adminAppointmentsApi = {
-    /** UC036: GET /api/admin/appointments/{id} */
-    getDetail: (id: number) => adminHttp<AdminAppointmentDetail>(`/admin/appointments/${id}`),
+    /**
+     * UC035: Lấy danh sách appointments có phân trang
+     * GET /api/admin/appointments?page=0&size=10
+     */
+    getAllAppointments: (page = 0, size = 10): Promise<PageResponse<Appointment>> => {
+        return adminHttp<PageResponse<AppointmentResponse>>(`/admin/appointments?page=${page}&size=${size}`).then(
+            (pageRes) => ({
+                ...pageRes,
+                content: pageRes.content.map(mapAppointmentResponse),
+            }),
+        )
+    },
 
-    /** UC037: PUT /api/admin/appointments/{id}/transfer, trả về chi tiết sau khi điều chuyển */
-    transfer: (id: number, body: TransferRequest) =>
-        adminHttp<AdminAppointmentDetail>(`/admin/appointments/${id}/transfer`, {
+    /**
+     * UC036: Lấy chi tiết appointment theo ID
+     * GET /api/admin/appointments/{id}
+     */
+    getAppointmentById: (id: number): Promise<AppointmentDetailResponse> => {
+        return adminHttp<AppointmentDetailResponse>(`/admin/appointments/${id}`)
+    },
+
+    /**
+     * UC037: Điều chuyển appointment sang Dealer khác
+     * PUT /api/admin/appointments/{id}/transfer
+     */
+    transferAppointment: (id: number, request: TransferRequest): Promise<AppointmentDetailResponse> => {
+        return adminHttp<AppointmentDetailResponse>(`/admin/appointments/${id}/transfer`, {
             method: 'PUT',
-            body: JSON.stringify(body),
-        }),
+            body: JSON.stringify(request),
+        })
+    },
 }

@@ -5,6 +5,15 @@ import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
+import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
+import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
+import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
+import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
+import com.lamborghini.dto.admin.lichhen.response.LichSuDieuChuyenResponse;
+import com.lamborghini.entity.*;
+import com.lamborghini.enums.LoaiThongBao;
+import com.lamborghini.enums.TrangThaiLichHen;
+import com.lamborghini.enums.TrangThaiYeuCauDieuChuyen;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.exception.NotFoundException;
 import org.springframework.data.domain.Page;
@@ -18,18 +27,27 @@ import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.entity.Xe;
 import com.lamborghini.enums.VaiTro;
 import com.lamborghini.exception.FieldValidationExcrption;
+import com.lamborghini.exception.NotFoundException;
 import com.lamborghini.repository.*;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-
 public class AdminService {
 
     private final XeRepository xeRepository;
@@ -40,12 +58,18 @@ public class AdminService {
     private final PhuTungCoBanRepository phuTungCoBanRepository;
     private final ChiTietCauHinhRepository chiTietCauHinhRepository;
     private final XeTuyChonCauHinhRepository xeTuyChonCauHinhRepository;
+    private final NhanVienRepository nhanVienRepository;
+    private final QuanTriVienRepository quanTriVienRepository;
+    private final YeuCauDieuChuyenRepository yeuCauDieuChuyenRepository;
+    private final QuanTriVienYeuCauDieuChuyenRepository quanTriVienYeuCauDieuChuyenRepository;
+    private final ThongBaoRepository thongBaoRepository;
 
-    // --------------- Chức năng danh mục xe --------------
+    private static final DateTimeFormatter GIO_NGAY = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+
+    // =============== Chức năng Danh mục xe ===============
+    
     // admin trả về tất cả model xe trong hệ thống để quản lý
     public List<DanhMucXeResponse> getAllXeTrongHeThong() {
-
-
         List<Xe> danhSachXe = xeRepository.findAll();
 
         return danhSachXe.stream()
@@ -56,12 +80,10 @@ public class AdminService {
                         x.getTocDoToiDa(),
                         x.getTrangThai().toString()
                 )).toList();
-
     }
 
-    // admin lấy tất cả model có trạng thái HIEN_THi trong hệ thống
+    // admin lấy tất cả model có trạng thái HIEN_THI trong hệ thống
     public List<DanhMucXeResponse> getAllXeDangHienThi() {
-
         List<Xe> danhSachXe = xeRepository.getAllXeDangHienThi();
 
         return danhSachXe.stream()
@@ -73,9 +95,9 @@ public class AdminService {
                         x.getTrangThai().toString()
                 )).toList();
     }
+
     // admin lấy tất cả model có trạng thái BAN_NHAP trong hệ thống
     public List<DanhMucXeResponse> getAllXeDangLaBanNhap() {
-
         List<Xe> danhSachXe = xeRepository.getAllXeDangLaBanNhap();
 
         return danhSachXe.stream()
@@ -86,11 +108,10 @@ public class AdminService {
                         x.getTocDoToiDa(),
                         x.getTrangThai().toString()
                 )).toList();
-
     }
+
     // admin tìm kiếm xe trong phần danh mục xe của admin
     public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(SearchDanhMucXeRequest req) {
-
         List<Xe> danhSachXe = xeRepository.searchXeCuaDanhMucXeAdmin(req.keyword());
 
         return danhSachXe.stream()
@@ -101,8 +122,90 @@ public class AdminService {
                         x.getTocDoToiDa(),
                         x.getTrangThai().toString()
                 )).toList();
+    }
+
+    // UC026: admin xem chi tiết một xe (thông số, hình ảnh, phụ tùng cơ bản)
+    @Transactional
+    public XeChiTietResponse getChiTietXe(Integer maXe) {
+        Xe xe = xeRepository.findById(maXe)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy xe có id là: " + maXe));
+
+        List<PhuTungResponse> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(maXe).stream()
+                .map(p -> new PhuTungResponse(p.getMaPhuTung(), p.getTenPhuTung(), p.getMoTa()))
+                .toList();
+
+        return new XeChiTietResponse(
+                xe.getMaXe(),
+                String.format("MD-%03d", xe.getMaXe()),
+                xe.getTenPhienBan(),
+                xe.getGiaKhoiDiem(),
+                xe.getDongCo(),
+                xe.getCongSuat(),
+                xe.getTocDoToiDa(),
+                xe.getGiaToc(),
+                xe.getTocDoDongCo(),
+                xe.getPhanKhoi(),
+                xe.getHinhAnh(),
+                xe.getMoTa(),
+                xe.getTrangThai(),
+                xe.getDongXe() != null ? xe.getDongXe().getMaDongXe() : null,
+                xe.getDongXe() != null ? xe.getDongXe().getTenDongXe() : null,
+                danhSachPhuTung
+        );
+    }
+
+    // UC028: admin xóa xe, chỉ khi xe chưa có trong lịch hẹn/bản cấu hình nào
+    @Transactional
+    public void xoaXe(Integer maXe) {
+        Xe xe = xeRepository.findById(maXe)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy xe có id là: " + maXe));
+
+        long soLichHen = lichHenRepository.countByXe_MaXe(maXe);
+        long soCauHinh = chiTietCauHinhRepository.countByXe_MaXe(maXe);
+
+        if (soLichHen > 0 || soCauHinh > 0) {
+            log.warn("Không thể xóa xe {} - có {} lịch hẹn, {} bản cấu hình", maXe, soLichHen, soCauHinh);
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Không thể xóa xe \"" + xe.getTenPhienBan() + "\" vì đang có "
+                            + soLichHen + " yêu cầu/lịch hẹn và " + soCauHinh + " bản cấu hình sử dụng xe này");
+        }
+
+        // phu_tung_co_ban tự xóa theo (ON DELETE CASCADE), xe_tuy_chon_cau_hinh thì phải xóa tay
+        xeTuyChonCauHinhRepository.deleteByXe_MaXe(maXe);
+        xeRepository.delete(xe);
+        log.info("Đã xóa xe với ID: {}", maXe);
+    }
+
+    // =============== Chức năng Tài khoản Customer ===============
+
+    //-------------------- chức năng tài khoản của admin---------------------------
+    // UC030: Admin xem danh sách tài khoản Customer có phân trang
+    public Page<CustomerResponseAll> getAllCustomers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<KhachHang> khachHangPage = khachHangRepository.findAllCustomersWithPagination(pageable);
+        
+        return khachHangPage.map(kh -> {
+            TaiKhoan tk = kh.getTaiKhoan();
+            return new CustomerResponseAll(
+                    kh.getMaKhachHang(),
+                    tk.getMaTaiKhoan(),
+                    tk.getHoTen(),
+                    tk.getEmail(),
+                    tk.getSdt(),
+                    kh.getMaQuocGia(),
+                    tk.getTrangThai(),
+                    tk.getNgayTao()
+            );
+        });
+    }
+    // lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
+    public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer maTKAdminQL) {
+
+        return taiKhoanRepository.getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(maTKAdminQL);
 
     }
+
+
     // admin Xóa tài khoản customer
     @Transactional
     public void xoaTaiKhoanKhachHang(Integer maKH) {
@@ -162,83 +265,196 @@ public class AdminService {
         }
     }
 
-    // UC026: admin xem chi tiết một xe (thông số, hình ảnh, phụ tùng cơ bản)
-    @Transactional
-    public XeChiTietResponse getChiTietXe(Integer maXe) {
-        Xe xe = xeRepository.findById(maXe)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy xe có id là: " + maXe));
+    // =============== Chức năng Yêu cầu & Lịch hẹn ===============
 
-        List<PhuTungResponse> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(maXe).stream()
-                .map(p -> new PhuTungResponse(p.getMaPhuTung(), p.getTenPhuTung(), p.getMoTa()))
-                .toList();
-
-        return new XeChiTietResponse(
-                xe.getMaXe(),
-                String.format("MD-%03d", xe.getMaXe()),
-                xe.getTenPhienBan(),
-                xe.getGiaKhoiDiem(),
-                xe.getDongCo(),
-                xe.getCongSuat(),
-                xe.getTocDoToiDa(),
-                xe.getGiaToc(),
-                xe.getTocDoDongCo(),
-                xe.getPhanKhoi(),
-                xe.getHinhAnh(),
-                xe.getMoTa(),
-                xe.getTrangThai(),
-                xe.getDongXe() != null ? xe.getDongXe().getMaDongXe() : null,
-                xe.getDongXe() != null ? xe.getDongXe().getTenDongXe() : null,
-                danhSachPhuTung
-        );
-    }
-
-    // UC028: admin xóa xe, chỉ khi xe chưa có trong lịch hẹn/bản cấu hình nào
-    @Transactional
-    public void xoaXe(Integer maXe) {
-        Xe xe = xeRepository.findById(maXe)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy xe có id là: " + maXe));
-
-        long soLichHen = lichHenRepository.countByXe_MaXe(maXe);
-        long soCauHinh = chiTietCauHinhRepository.countByXe_MaXe(maXe);
-
-        if (soLichHen > 0 || soCauHinh > 0) {
-            log.warn("Không thể xóa xe {} - có {} lịch hẹn, {} bản cấu hình", maXe, soLichHen, soCauHinh);
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Không thể xóa xe \"" + xe.getTenPhienBan() + "\" vì đang có "
-                            + soLichHen + " yêu cầu/lịch hẹn và " + soCauHinh + " bản cấu hình sử dụng xe này");
-        }
-
-        // phu_tung_co_ban tự xóa theo (ON DELETE CASCADE), xe_tuy_chon_cau_hinh thì phải xóa tay
-        xeTuyChonCauHinhRepository.deleteByXe_MaXe(maXe);
-        xeRepository.delete(xe);
-        log.info("Đã xóa xe với ID: {}", maXe);
-    }
-    //-------------------- chức năng tài khoản của admin---------------------------
-    // UC030: Admin xem danh sách tài khoản Customer có phân trang
-    public Page<CustomerResponseAll> getAllCustomers(int page, int size) {
+    // UC035: Admin xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang
+    @Transactional(readOnly = true)
+    public Page<AdminAppointmentListResponse> getAllAppointments(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<KhachHang> khachHangPage = khachHangRepository.findAllCustomersWithPagination(pageable);
+        Page<LichHen> lichHenPage = lichHenRepository.findAllAppointmentsForAdmin(pageable);
         
-        return khachHangPage.map(kh -> {
-            TaiKhoan tk = kh.getTaiKhoan();
-            return new CustomerResponseAll(
-                    kh.getMaKhachHang(),
-                    tk.getMaTaiKhoan(),
-                    tk.getHoTen(),
-                    tk.getEmail(),
-                    tk.getSdt(),
-                    kh.getMaQuocGia(),
-                    tk.getTrangThai(),
-                    tk.getNgayTao()
+        return lichHenPage.map(lh -> {
+            NhanVien nv = lh.getNhanVien();
+            String tenDealer = nv != null ? nv.getTaiKhoan().getHoTen() : "Chưa phân công";
+            
+            return new AdminAppointmentListResponse(
+                    lh.getMaLichHen(),
+                    String.format("LH-%04d", lh.getMaLichHen()),
+                    lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : null,
+                    lh.getTrangThaiLichHen() != null ? lh.getTrangThaiLichHen().name() : null,
+                    lh.getNgayTao(),
+                    lh.getThoiGianHen(),
+                    lh.getHoTenLienHe(),
+                    lh.getEmailLienHe(),
+                    lh.getXe().getTenPhienBan(),
+                    lh.getShowroom().getTenShowroom(),
+                    tenDealer,
+                    lh.getMoTaNgan()
             );
         });
     }
-    // lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
-    public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer maTKAdminQL) {
 
-        return taiKhoanRepository.getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(maTKAdminQL);
-
+    // UC036: admin xem chi tiết yêu cầu (Dealer đang xử lý + lịch sử điều chuyển)
+    @Transactional(readOnly = true)
+    public AdminAppointmentDetailResponse getChiTietYeuCau(Integer maLichHen) {
+        LichHen lh = timLichHen(maLichHen);
+        return chuyenThanhChiTiet(lh);
     }
 
+    // UC037: admin chủ động điều chuyển yêu cầu sang Dealer khác
+    @Transactional
+    public AdminAppointmentDetailResponse dieuChuyen(Integer maLichHen, DieuChuyenRequest req, Integer maTK) {
+        if (req == null || req.maNvMoi() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn Dealer nhận yêu cầu");
+        }
+        String lyDo = req.lyDo() == null ? "" : req.lyDo().trim();
+        if (lyDo.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lý do điều chuyển không được để trống");
+        }
+        if (lyDo.length() > 500) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lý do điều chuyển tối đa 500 ký tự");
+        }
 
+        LichHen lh = timLichHen(maLichHen);
+
+        // Chỉ điều chuyển yêu cầu chưa hoàn tất
+        if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN
+                && lh.getTrangThaiLichHen() != TrangThaiLichHen.DA_XAC_NHAN) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Chỉ có thể điều chuyển yêu cầu đang chờ xác nhận hoặc đã xác nhận");
+        }
+
+        NhanVien dealerMoi = nhanVienRepository.findById(req.maNvMoi())
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy Dealer có id là: " + req.maNvMoi()));
+        NhanVien dealerCu = lh.getNhanVien();
+
+        if (dealerCu != null && dealerCu.getMaNV().equals(dealerMoi.getMaNV())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Yêu cầu đang do Dealer này xử lý");
+        }
+
+        // DB có khóa ngoại kép (ma_nv, ma_showroom): Dealer mới phải cùng showroom với yêu cầu
+        if (!dealerMoi.getShowroom().getMaShowroom().equals(lh.getShowroom().getMaShowroom())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Dealer mới phải thuộc cùng showroom với yêu cầu");
+        }
+
+        QuanTriVien admin = quanTriVienRepository.findByTaiKhoan_MaTaiKhoan(maTK)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản không phải quản trị viên"));
+
+        // Ghi lịch sử: dùng yêu cầu đang chờ xử lý của Dealer nếu có, nếu không thì admin tự tạo bản ghi
+        YeuCauDieuChuyen yeuCau = yeuCauDieuChuyenRepository
+                .findFirstByLichHen_MaLichHenAndTrangThai(maLichHen, TrangThaiYeuCauDieuChuyen.CHO_XU_LY)
+                .orElse(null);
+
+        if (yeuCau != null) {
+            if (yeuCau.getNhanVienTuChoi().getMaNV().equals(dealerMoi.getMaNV())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Dealer mới phải khác Dealer đã xin điều chuyển yêu cầu này");
+            }
+        } else if (dealerCu != null) {
+            yeuCau = new YeuCauDieuChuyen();
+            yeuCau.setLichHen(lh);
+            yeuCau.setNhanVienTuChoi(dealerCu);
+            yeuCau.setNoiDungDieuChuyen(lyDo);
+        } else {
+            log.info("Lịch hẹn {} chưa có Dealer nên chỉ gán Dealer {}, không ghi lịch sử điều chuyển", maLichHen, dealerMoi.getMaNV());
+        }
+
+        if (yeuCau != null) {
+            yeuCau.setTrangThai(TrangThaiYeuCauDieuChuyen.DA_DIEU_CHUYEN);
+            yeuCau.setNhanVienThayThe(dealerMoi);
+            yeuCau = yeuCauDieuChuyenRepository.save(yeuCau);
+
+            QuanTriVienYeuCauDieuChuyenId id = new QuanTriVienYeuCauDieuChuyenId();
+            id.setMaQT(admin.getMaQT());
+            id.setMaYeuCauDieuChuyen(yeuCau.getMaYeuCauDieuChuyen());
+
+            QuanTriVienYeuCauDieuChuyen nhatKy = new QuanTriVienYeuCauDieuChuyen();
+            nhatKy.setId(id);
+            nhatKy.setQuanTriVien(admin);
+            nhatKy.setYeuCauDieuChuyen(yeuCau);
+            nhatKy.setLyDo(lyDo);
+            nhatKy.setNgayDieuChuyen(LocalDate.now());
+            quanTriVienYeuCauDieuChuyenRepository.save(nhatKy);
+        }
+
+        // Dealer cũ không còn phụ trách, Dealer mới nhận lịch
+        lh.setNhanVien(dealerMoi);
+        lichHenRepository.save(lh);
+
+        // Thông báo cho Dealer mới
+        ThongBao thongBao = new ThongBao();
+        thongBao.setTaiKhoan(dealerMoi.getTaiKhoan());
+        thongBao.setLoai(LoaiThongBao.DIEU_CHUYEN);
+        thongBao.setNoiDung("Bạn được phân công phụ trách lịch hẹn " + maYeuCau(lh)
+                + " lúc " + lh.getThoiGianHen().format(GIO_NGAY) + ".");
+        thongBao.setDaDoc(false);
+        thongBao.setNgayTao(LocalDateTime.now());
+        thongBao.setLichHen(lh);
+        thongBaoRepository.save(thongBao);
+
+        return chuyenThanhChiTiet(lh);
+    }
+
+    // =============== Helper methods (private) ===============
+
+    private LichHen timLichHen(Integer maLichHen) {
+        LichHen lh = lichHenRepository.findByIdWithDetails(maLichHen);
+        if (lh == null) {
+            throw new NotFoundException("Không tìm thấy lịch hẹn có id là: " + maLichHen);
+        }
+        return lh;
+    }
+
+    private String maYeuCau(LichHen lh) {
+        return String.format("LH-%04d", lh.getMaLichHen());
+    }
+
+    private AdminAppointmentDetailResponse chuyenThanhChiTiet(LichHen lh) {
+        NhanVien nv = lh.getNhanVien();
+        DealerPhuTrachResponse dealer = nv == null ? null : new DealerPhuTrachResponse(
+                nv.getMaNV(),
+                nv.getTaiKhoan().getMaTaiKhoan(),
+                nv.getTaiKhoan().getHoTen(),
+                nv.getTaiKhoan().getEmail(),
+                nv.getTaiKhoan().getSdt());
+
+        List<LichSuDieuChuyenResponse> lichSu = new ArrayList<>();
+        for (YeuCauDieuChuyen yc : yeuCauDieuChuyenRepository.findLichSuTheoLichHen(lh.getMaLichHen())) {
+            String dealerCu = yc.getNhanVienTuChoi().getTaiKhoan().getHoTen();
+            String dealerMoi = yc.getNhanVienThayThe() != null ? yc.getNhanVienThayThe().getTaiKhoan().getHoTen() : null;
+            List<QuanTriVienYeuCauDieuChuyen> nhatKy =
+                    quanTriVienYeuCauDieuChuyenRepository.findTheoYeuCau(yc.getMaYeuCauDieuChuyen());
+
+            if (nhatKy.isEmpty()) {
+                lichSu.add(new LichSuDieuChuyenResponse(yc.getMaYeuCauDieuChuyen(), yc.getNoiDungDieuChuyen(),
+                        yc.getTrangThai().name(), dealerCu, dealerMoi, null, null, null));
+            }
+            for (QuanTriVienYeuCauDieuChuyen n : nhatKy) {
+                lichSu.add(new LichSuDieuChuyenResponse(yc.getMaYeuCauDieuChuyen(), yc.getNoiDungDieuChuyen(),
+                        yc.getTrangThai().name(), dealerCu, dealerMoi,
+                        n.getQuanTriVien().getTaiKhoan().getHoTen(), n.getLyDo(), n.getNgayDieuChuyen()));
+            }
+        }
+
+        return new AdminAppointmentDetailResponse(
+                lh.getMaLichHen(),
+                maYeuCau(lh),
+                lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : null,
+                lh.getTrangThaiLichHen() != null ? lh.getTrangThaiLichHen().name() : null,
+                lh.getNgayTao(),
+                lh.getThoiGianHen(),
+                lh.getHoTenLienHe(),
+                lh.getSdtLienHe(),
+                lh.getEmailLienHe(),
+                lh.getXe().getMaXe(),
+                lh.getXe().getTenPhienBan(),
+                lh.getShowroom().getMaShowroom(),
+                lh.getShowroom().getTenShowroom(),
+                lh.getGhiChu(),
+                lh.getLyDoTuChoi(),
+                dealer,
+                lichSu
+        );
+    }
 }
