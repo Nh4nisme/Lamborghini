@@ -76,9 +76,13 @@ export const adminAppointmentsApi = {
      * PUT /api/admin/appointments/{id}/transfer
      */
     transferAppointment: (id: number, request: TransferRequest): Promise<AppointmentDetailResponse> => {
+        console.log('UC037 Transfer Request:', { id, request })
         return adminHttp<AppointmentDetailResponse>(`/admin/appointments/${id}/transfer`, {
             method: 'PUT',
             body: JSON.stringify(request),
+        }).catch(error => {
+            console.error('UC037 Transfer Error:', error)
+            throw error
         })
     },
 }

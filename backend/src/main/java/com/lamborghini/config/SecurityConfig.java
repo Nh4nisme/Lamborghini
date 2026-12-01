@@ -110,6 +110,7 @@ public class SecurityConfig {
                         // UC029: tùy chọn cấu hình thuộc Danh mục xe nên cùng quyền với /api/admin/cars/**
                         .requestMatchers("/api/admin/options/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/admin/customers/**").hasAnyRole("SUPER_ADMIN", "ADMIN_QUAN_LY_SHOWROOM")
+                        .requestMatchers("/api/admin/appointments/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/dealer/**").hasRole("DEALER")
                         // còn lại phải đăng nhập
