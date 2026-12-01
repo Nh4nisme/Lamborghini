@@ -13,7 +13,7 @@ export type {
 } from './types'
 
 // Hooks
-export { useAdminAppointments, useAdminAppointmentById, useTransferAppointment } from './hooks'
+export { useAdminAppointments, useAdminAppointmentById, useTransferAppointment, useAppointmentDealers, useAssignAppointment } from './hooks'
 
 // API
 export { adminAppointmentsApi } from './api'
@@ -30,4 +30,5 @@ export {
     AdminAppointmentsTableRow,
     AdminAppointmentsTableFooter,
     AppointmentStatusBadge,
+    AssignDealerDialog,
 } from './components'

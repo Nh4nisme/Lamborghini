@@ -17,5 +17,5 @@ export const SAMPLE_DEALER_APPOINTMENT_DETAIL: DealerAppointmentDetailDTO = {
         'Tôi muốn trải nghiệm Revuelto và trao đổi thêm về gói Carbon cho bản cấu hình đã lưu.',
     ghiChuNoiBo: 'Chuẩn bị khu vực tư vấn riêng và bản cấu hình RV-261115.',
     tenDealer: 'Trần Hoàng Nam',
-    maDealer: 'DL-001',
+    maDealer: 1,
 }

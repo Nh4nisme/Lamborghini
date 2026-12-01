@@ -6,6 +6,7 @@ import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
+import com.lamborghini.dto.admin.lichhen.request.PhanCongRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
@@ -419,9 +420,60 @@ public class AdminService {
         lh.setNhanVien(dealerMoi);
         lichHenRepository.save(lh);
 
-        // Thông báo cho Dealer mới
+        thongBaoDealerMoi(lh, dealerMoi);
+
+        return chuyenThanhChiTiet(lh);
+    }
+
+    // Danh sách Dealer đang hoạt động cùng showroom với yêu cầu, để admin chọn khi phân công / điều chuyển
+    @Transactional(readOnly = true)
+    public List<DealerPhuTrachResponse> getDealerCuaLichHen(Integer maLichHen) {
+        LichHen lh = timLichHen(maLichHen);
+        return nhanVienRepository.findDealerHoatDongTheoShowroom(lh.getShowroom().getMaShowroom()).stream()
+                .map(nv -> new DealerPhuTrachResponse(
+                        nv.getMaNV(),
+                        nv.getTaiKhoan().getMaTaiKhoan(),
+                        nv.getTaiKhoan().getHoTen(),
+                        nv.getTaiKhoan().getEmail(),
+                        nv.getTaiKhoan().getSdt()))
+                .toList();
+    }
+
+    // Admin phân công Dealer cho yêu cầu chưa có người phụ trách (đã có Dealer thì dùng điều chuyển).
+    // Admin chỉ định thì coi như Dealer đã xác nhận: chuyển luôn sang DA_XAC_NHAN (giống Dealer tự bấm xác nhận)
+    @Transactional
+    public AdminAppointmentDetailResponse phanCong(Integer maLichHen, PhanCongRequest req) {
+        if (req == null || req.maNv() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn Dealer phụ trách");
+        }
+
+        LichHen lh = timLichHen(maLichHen);
+        if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ phân công được yêu cầu đang chờ xác nhận");
+        }
+        if (lh.getNhanVien() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Yêu cầu đã có Dealer phụ trách, hãy dùng chức năng điều chuyển");
+        }
+
+        NhanVien dealer = nhanVienRepository.findById(req.maNv())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Dealer"));
+        if (!dealer.getShowroom().getMaShowroom().equals(lh.getShowroom().getMaShowroom())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dealer phải thuộc cùng showroom với yêu cầu");
+        }
+
+        lh.setNhanVien(dealer);
+        lh.setTrangThaiLichHen(TrangThaiLichHen.DA_XAC_NHAN);
+        lichHenRepository.save(lh);
+        thongBaoDealerMoi(lh, dealer);
+
+        return chuyenThanhChiTiet(lh);
+    }
+
+    // Thông báo cho Dealer vừa nhận lịch (dùng chung cho phân công và điều chuyển)
+    private void thongBaoDealerMoi(LichHen lh, NhanVien dealer) {
         ThongBao thongBao = new ThongBao();
-        thongBao.setTaiKhoan(dealerMoi.getTaiKhoan());
+        thongBao.setTaiKhoan(dealer.getTaiKhoan());
         thongBao.setLoai(LoaiThongBao.DIEU_CHUYEN);
         thongBao.setNoiDung("Bạn được phân công phụ trách lịch hẹn " + maYeuCau(lh)
                 + " lúc " + lh.getThoiGianHen().format(GIO_NGAY) + ".");
@@ -429,8 +481,6 @@ public class AdminService {
         thongBao.setNgayTao(LocalDateTime.now());
         thongBao.setLichHen(lh);
         thongBaoRepository.save(thongBao);
-
-        return chuyenThanhChiTiet(lh);
     }
 
     // =============== Helper methods (private) ===============
