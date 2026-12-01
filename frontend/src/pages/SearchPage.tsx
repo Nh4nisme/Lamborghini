@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { LoadingScreen } from '../components/feedback'
 import { http } from '../api/http'
+import { gsap } from 'gsap'
+import { getModelFolder } from '../features/model/data'
 
 /* -------------------------------------------------------------------------- */
 /*  Types & Data Structures                                                   */
@@ -114,91 +116,108 @@ const EXPLORE_CATEGORIES = [
 ]
 
 /* -------------------------------------------------------------------------- */
-/*  3D Tilt Car Card Component                                                */
+/*  Car Card: hover = zoom out rồi lần lượt chuyển qua ảnh của model          */
 /* -------------------------------------------------------------------------- */
 
-interface TiltCardProps {
+// Ảnh lúc nghỉ hơi phóng to; hover thì thu về 1 (zoom out), mỗi ảnh mới vào cũng zoom out như vậy
+const REST_SCALE = 1.12
+const HOLD_SECONDS = 1.4
+const FADE_SECONDS = 0.6
+const ZOOM_SECONDS = 1.8
+
+/** Ảnh card + các ảnh dùng trên trang /models/:id của model đó (bỏ trùng). */
+function modelImagesFor(car: CarSearchResult): string[] {
+    const folder = getModelFolder(car.name)
+    const images = [
+        car.image,
+        `/Images/model-detail/${folder}/exterior.webp`,
+        `/Images/model-detail/${folder}/interior.webp`,
+    ]
+    return images.filter((src, i) => src && images.indexOf(src) === i)
+}
+
+interface CarCardProps {
     car: CarSearchResult
     onConfigure: (id: number) => void
     onRequestQuote: (car: CarSearchResult) => void
 }
 
-const TiltCard: React.FC<TiltCardProps> = ({ car, onConfigure, onRequestQuote }) => {
-    const cardRef = useRef<HTMLDivElement>(null)
-    const [rotateX, setRotateX] = useState(0)
-    const [rotateY, setRotateY] = useState(0)
-    const [glarePosition, setGlarePosition] = useState({ x: 50, y: 50 })
-    const [isHovered, setIsHovered] = useState(false)
+const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) => {
+    const images = modelImagesFor(car)
+    const frameRefs = useRef<(HTMLImageElement | null)[]>([])
+    const timelineRef = useRef<gsap.core.Timeline | null>(null)
 
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (!cardRef.current) return
-        const rect = cardRef.current.getBoundingClientRect()
-        const x = e.clientX - rect.left
-        const y = e.clientY - rect.top
+    useEffect(() => () => {
+        timelineRef.current?.kill()
+    }, [])
 
-        const centerX = rect.width / 2
-        const centerY = rect.height / 2
+    const handleMouseEnter = () => {
+        const frames = frameRefs.current.filter((f): f is HTMLImageElement => !!f)
+        if (frames.length === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-        // Rotate angles: max ±8 degrees
-        const rotX = ((y - centerY) / centerY) * -8
-        const rotY = ((x - centerX) / centerX) * 8
+        timelineRef.current?.kill()
+        const tl = gsap.timeline()
+        tl.to(frames[0], { scale: 1, duration: ZOOM_SECONDS, ease: 'power3.out' })
 
-        setRotateX(rotX)
-        setRotateY(rotY)
-        setGlarePosition({
-            x: (x / rect.width) * 100,
-            y: (y / rect.height) * 100,
-        })
+        if (frames.length > 1) {
+            const loop = gsap.timeline({ repeat: -1 })
+            frames.forEach((current, i) => {
+                const next = frames[(i + 1) % frames.length]
+                loop.to({}, { duration: HOLD_SECONDS })
+                    .set(current, { zIndex: 1 })
+                    .set(next, { zIndex: 2, scale: REST_SCALE, autoAlpha: 0 })
+                    .to(next, { autoAlpha: 1, duration: FADE_SECONDS, ease: 'power1.out' })
+                    .to(next, { scale: 1, duration: ZOOM_SECONDS, ease: 'power3.out' }, '<')
+                    .set(current, { autoAlpha: 0 }, `<${FADE_SECONDS}`)
+            })
+            tl.add(loop, FADE_SECONDS)
+        }
+        timelineRef.current = tl
     }
 
-    const handleMouseEnter = () => setIsHovered(true)
     const handleMouseLeave = () => {
-        setIsHovered(false)
-        setRotateX(0)
-        setRotateY(0)
+        const frames = frameRefs.current.filter((f): f is HTMLImageElement => !!f)
+        timelineRef.current?.kill()
+        timelineRef.current = null
+        if (frames.length === 0) return
+        // Quay về ảnh đầu, phóng to lại như lúc nghỉ
+        gsap.set(frames[0], { zIndex: 2 })
+        gsap.to(frames[0], { autoAlpha: 1, scale: REST_SCALE, duration: 0.5, ease: 'power2.out' })
+        gsap.to(frames.slice(1), { autoAlpha: 0, duration: 0.5, onComplete: () => gsap.set(frames.slice(1), { zIndex: 0 }) })
     }
 
     return (
         <div
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            style={{
-                perspective: '1000px',
-            }}
-            className="group relative flex flex-col justify-between overflow-hidden rounded-xs border border-white/10 bg-[#0e0f13] transition-all duration-300 hover:border-lambo-primary/50 hover:shadow-2xl hover:shadow-lambo-primary/10"
+            className="group relative flex flex-col justify-between overflow-hidden rounded-xs border border-white/10 bg-[#0e0f13] transition-colors duration-300 hover:border-lambo-primary/50 hover:shadow-2xl hover:shadow-lambo-primary/10"
         >
-            <div
-                style={{
-                    transform: isHovered
-                        ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`
-                        : 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
-                    transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.5s ease-out',
-                }}
-                className="flex flex-col h-full justify-between"
-            >
+            <div className="flex flex-col h-full justify-between">
                 {/* 1. Header Image Banner */}
                 <div className="relative aspect-16/10 w-full overflow-hidden bg-neutral-950">
-                    <img
-                        src={car.image}
-                        alt={car.name}
-                        className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f13] via-transparent to-black/30" />
-
-                    {/* Specular Glare Effect on Hover */}
-                    {isHovered && (
-                        <div
-                            className="pointer-events-none absolute inset-0 opacity-20 mix-blend-overlay transition-opacity duration-300"
-                            style={{
-                                background: `radial-gradient(circle at ${glarePosition.x}% ${glarePosition.y}%, rgba(255,255,255,0.8) 0%, transparent 60%)`,
+                    {images.map((src, i) => (
+                        <img
+                            key={src}
+                            ref={(el) => {
+                                frameRefs.current[i] = el
                             }}
+                            src={src}
+                            alt={i === 0 ? car.name : ''}
+                            aria-hidden={i === 0 ? undefined : true}
+                            decoding="async"
+                            style={{
+                                transform: `scale(${REST_SCALE})`,
+                                opacity: i === 0 ? 1 : 0,
+                                visibility: i === 0 ? 'visible' : 'hidden',
+                                zIndex: i === 0 ? 2 : 0,
+                            }}
+                            className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
                         />
-                    )}
+                    ))}
+                    <div className="absolute inset-0 z-[3] bg-gradient-to-t from-[#0e0f13] via-transparent to-black/30" />
 
-                    {/* Top Right Price Tag */}
-                    <div className="absolute top-3 right-3 rounded-xs bg-black/70 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono font-bold text-lambo-primary border border-white/10">
+                {/* Top Right Price Tag */}
+                    <div className="absolute z-[4] top-3 right-3 rounded-xs bg-black/70 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono font-bold text-lambo-primary border border-white/10">
                         ${car.priceUSD.toLocaleString()} USD
                     </div>
                 </div>
@@ -734,7 +753,7 @@ export default function SearchPage() {
                         ) : filteredResults.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
                                 {filteredResults.map((car) => (
-                                    <TiltCard
+                                    <CarCard
                                         key={car.id}
                                         car={car}
                                         onConfigure={handleConfigure}
