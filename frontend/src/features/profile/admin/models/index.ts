@@ -1,5 +1,5 @@
 // Types
-export type { AdminModel, AdminModelDetail, AdminPhuTung, ModelStatus, TabKey, AdminModelFilters, PaginationInfo } from './types'
+export type { AdminModel, AdminModelDetail, CapNhatXePayload, AdminPhuTung, ModelStatus, TabKey, AdminModelFilters, PaginationInfo } from './types'
 export { maXeSo } from './types'
 
 // Hooks
@@ -8,6 +8,7 @@ export {
     useAdminModelsByStatus,
     useSearchAdminModels,
     useAdminModelDetail,
+    usePatchAdminModel,
     useDeleteAdminModel,
     useCreateAdminModel,
     useUpdateAdminModel,
@@ -31,5 +32,6 @@ export {
     AdminModelSpecs,
     AdminModelParts,
     AdminModelDeleteDialog,
+    AdminModelEditDialog,
     type DeleteTarget,
 } from './components'

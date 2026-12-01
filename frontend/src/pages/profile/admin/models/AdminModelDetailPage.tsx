@@ -5,6 +5,7 @@ import { AdminError, AdminLoading } from '../../../../features/profile/admin/com
 import {
     AdminModelDeleteDialog,
     AdminModelDetailHeader,
+    AdminModelEditDialog,
     AdminModelParts,
     AdminModelSpecs,
     useAdminModelDetail,
@@ -15,6 +16,8 @@ export default function AdminModelDetailPage() {
     const { maXe = '' } = useParams()
     const { data, isLoading, error } = useAdminModelDetail(Number(maXe))
     const [confirmDelete, setConfirmDelete] = useState(false)
+    const [editing, setEditing] = useState(false)
+    const [notice, setNotice] = useState<string | null>(null)
 
     return (
         <>
@@ -25,9 +28,30 @@ export default function AdminModelDetailPage() {
                     {!isLoading && !data && <AdminError message={error?.message ?? 'Mã xe không hợp lệ.'} />}
                     {data && (
                         <>
-                            <AdminModelDetailHeader model={data} onDelete={() => setConfirmDelete(true)} />
+                            <AdminModelDetailHeader
+                                model={data}
+                                onEdit={() => {
+                                    setNotice(null)
+                                    setEditing(true)
+                                }}
+                                onDelete={() => setConfirmDelete(true)}
+                            />
+                            {notice && (
+                                <p role="status" className="border border-emerald-800 bg-emerald-950/40 p-3 font-barlow-body text-sm text-emerald-300">
+                                    {notice}
+                                </p>
+                            )}
                             <AdminModelSpecs model={data} />
                             <AdminModelParts parts={data.danhSachPhuTung} />
+                            <AdminModelEditDialog
+                                model={data}
+                                open={editing}
+                                onClose={() => setEditing(false)}
+                                onSaved={() => {
+                                    setEditing(false)
+                                    setNotice('Đã cập nhật thông tin xe.')
+                                }}
+                            />
                             <AdminModelDeleteDialog
                                 target={confirmDelete ? { maXe: data.maXe, ten: data.tenPhienBan } : null}
                                 onClose={() => setConfirmDelete(false)}

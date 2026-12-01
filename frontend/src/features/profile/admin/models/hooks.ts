@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminModelsApi } from './api'
-import type { AdminModel } from './types'
+import type { AdminModel, CapNhatXePayload } from './types'
 
 /**
  * Hook lấy tất cả dòng xe
@@ -82,5 +82,17 @@ export const useUpdateAdminModel = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin', 'models'] })
         },
+    })
+}
+
+/**
+ * Hook sửa thông tin xe một phần (UC027, PATCH /api/admin/cars/{maXe})
+ */
+export const usePatchAdminModel = (maXe: number) => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (data: CapNhatXePayload) => adminModelsApi.patchModel(maXe, data),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'models'] }),
     })
 }

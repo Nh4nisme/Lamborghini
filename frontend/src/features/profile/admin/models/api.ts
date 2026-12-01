@@ -1,6 +1,6 @@
 import { http } from '../../../../api/http'
 import { adminHttp } from '../adminHttp'
-import type { AdminModel, AdminModelDetail } from './types'
+import type { AdminModel, AdminModelDetail, CapNhatXePayload } from './types'
 
 function getAuthHeaders(): HeadersInit {
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
@@ -82,17 +82,9 @@ export const adminModelsApi = {
     },
 
     /**
-     * Cập nhật xe một phần (partial update)
-     * PATCH /api/admin/car/{maXe}
+     * Cập nhật xe một phần (UC027), chỉ các trường gửi lên
+     * PATCH /api/admin/cars/{maXe}
      */
-    patchModel: (maXe: string, data: Partial<AdminModel>): Promise<AdminModel> => {
-        return http<AdminModel>(`/admin/car/${maXe}`, {
-            method: 'PATCH',
-            body: JSON.stringify(data),
-            headers: {
-                'Content-Type': 'application/json',
-                ...getAuthHeaders(),
-            },
-        })
-    },
+    patchModel: (maXe: number, data: CapNhatXePayload) =>
+        adminHttp<unknown>(`/admin/cars/${maXe}`, { method: 'PATCH', body: JSON.stringify(data) }),
 }

@@ -53,5 +53,20 @@ export interface AdminModelDetail {
     danhSachPhuTung: AdminPhuTung[]
 }
 
+/** Body của PATCH /api/admin/cars/{maXe} (UC027): chỉ gửi trường cần đổi; null/thiếu = giữ nguyên */
+export interface CapNhatXePayload {
+    tenPhienBan?: string
+    giaKhoiDiem?: number
+    dongCo?: string
+    congSuat?: number
+    tocDoToiDa?: number
+    hinhAnh?: string
+    moTa?: string
+    trangThai?: string
+    giaToc?: number
+    tocDoDongCo?: number
+    phanKhoi?: number
+}
+
 // Danh sách trả mã hiển thị "MD-001" (backend format MD-%03d từ maXe); API chi tiết và xóa cần maXe dạng số.
 export const maXeSo = (code: string) => Number(code.replace(/\D/g, ''))
