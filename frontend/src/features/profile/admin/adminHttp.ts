@@ -1,3 +1,5 @@
+import { handleExpiredSession } from '../../../api/http'
+
 // Giống http() nhưng gửi kèm Bearer token và giữ lại message lỗi của backend để hiện cho admin.
 // shortcut: backend chưa trả message cho ResponseStatusException, nên đang dùng câu theo mã lỗi; bỏ FALLBACK khi backend bật include-message.
 const FALLBACK: Record<number, string> = {
@@ -30,6 +32,7 @@ export async function adminHttp<T>(url: string, options?: RequestInit): Promise<
 
     if (!res.ok) {
         const body = await res.json().catch(() => null)
+        handleExpiredSession(res.status, body)
         throw new AdminApiError(res.status, body?.message || FALLBACK[res.status] || `Lỗi HTTP ${res.status}`)
     }
 

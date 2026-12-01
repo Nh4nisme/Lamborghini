@@ -19,7 +19,7 @@ function todayISO() {
 }
 
 export default function DealerAppointmentsPage() {
-    const { data, isLoading, isError } = useDealerAppointments()
+    const { data, isLoading, isError, error } = useDealerAppointments()
     const [query, setQuery] = useState('')
     const [status, setStatus] = useState<DealerStatusFilter>('ALL')
     const [page, setPage] = useState(1)
@@ -88,7 +88,7 @@ export default function DealerAppointmentsPage() {
 
                 {!isLoading && isError && (
                     <div className="border border-red-800 bg-red-950/40 p-6 text-sm text-red-300">
-                        Không lấy được dữ liệu lịch hẹn đại lý. Vui lòng thử lại sau.
+                        {error?.message || 'Không lấy được dữ liệu lịch hẹn đại lý. Vui lòng thử lại sau.'}
                     </div>
                 )}
 
