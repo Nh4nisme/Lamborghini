@@ -3,13 +3,15 @@ import type { PaginationInfo } from '../types'
 
 interface AdminModelsTableFooterProps extends PaginationInfo {
     onPageChange: (page: number) => void
+    /** Đơn vị hiển thị, mặc định 'mẫu xe'; các danh sách admin khác truyền vào để dùng chung footer */
+    unit?: string
 }
 
-export function AdminModelsTableFooter({ page, pageCount, from, to, total, onPageChange }: AdminModelsTableFooterProps) {
+export function AdminModelsTableFooter({ page, pageCount, from, to, total, onPageChange, unit = 'mẫu xe' }: AdminModelsTableFooterProps) {
     return (
         <div className="flex items-center justify-between font-barlow-text">
             <p className="text-sm text-lambo-primary/70">
-                Hiển thị {from}–{to} / {total} mẫu xe
+                Hiển thị {from}–{to} / {total} {unit}
             </p>
             <nav className="flex items-center gap-3" aria-label="Phân trang">
                 <button

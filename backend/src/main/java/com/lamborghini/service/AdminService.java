@@ -11,6 +11,10 @@ import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
 import com.lamborghini.dto.admin.lichhen.response.LichSuDieuChuyenResponse;
 import com.lamborghini.entity.*;
+import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
+import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
+import com.lamborghini.dto.admin.tuychon.response.XoaTuyChonResponse;
+import com.lamborghini.enums.TrangThaiTuyChonCauHinh;
 import com.lamborghini.enums.LoaiThongBao;
 import com.lamborghini.enums.TrangThaiLichHen;
 import com.lamborghini.enums.TrangThaiYeuCauDieuChuyen;
@@ -42,8 +46,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
+import java.math.BigInteger;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -63,6 +68,7 @@ public class AdminService {
     private final YeuCauDieuChuyenRepository yeuCauDieuChuyenRepository;
     private final QuanTriVienYeuCauDieuChuyenRepository quanTriVienYeuCauDieuChuyenRepository;
     private final ThongBaoRepository thongBaoRepository;
+    private final TuyChonCauHinhRepository tuyChonCauHinhRepository; // UC029: tùy chọn cấu hình
 
     private static final DateTimeFormatter GIO_NGAY = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
 
@@ -456,5 +462,150 @@ public class AdminService {
                 dealer,
                 lichSu
         );
+    }
+
+    // =====================================================================
+    // =============== UC029: Tùy chọn cấu hình (TuyChon) ==================
+    // Quản lý màu sơn, mâm, nội thất, phanh, gói, lốp (bảng tuy_chon_cau_hinh)
+    // =====================================================================
+
+    // Tên nhóm theo dữ liệu hiện có; nhóm mới phải thêm ở đây và ở frontend
+    private static final Map<Integer, String> NHOM_TUY_CHON = Map.of(
+            1, "Màu sơn ngoại thất", 2, "Mâm xe", 3, "Nội thất", 4, "Phanh", 5, "Gói tùy chọn", 6, "Lốp xe");
+
+    @Transactional(readOnly = true)
+    public List<TuyChonAdminResponse> getDanhSachTuyChon(Integer nhom) {
+        Map<Integer, List<Integer>> xeTheoTuyChon = new HashMap<>();
+        for (Object[] cap : xeTuyChonCauHinhRepository.findAllCapTuyChonXe()) {
+            xeTheoTuyChon.computeIfAbsent((Integer) cap[0], k -> new ArrayList<>()).add((Integer) cap[1]);
+        }
+        // shortcut: đếm cấu hình đang dùng từng tùy chọn bằng 1 query/tùy chọn (khoảng vài chục), gộp thành 1 query khi danh sách lớn
+        return tuyChonCauHinhRepository.findAllForAdmin(nhom).stream()
+                .map(t -> toTuyChonResponse(t, xeTheoTuyChon.getOrDefault(t.getMaTuyChon(), List.of())))
+                .toList();
+    }
+
+    @Transactional
+    public TuyChonAdminResponse themTuyChon(TuyChonRequest req) {
+        TuyChonCauHinh t = chuanHoaTuyChon(req);
+        if (tuyChonCauHinhRepository.existsByNhomTuyChonAndTenTuyChon(t.getNhomTuyChon(), t.getTenTuyChon())) {
+            throw tuyChonDaTonTai();
+        }
+        t = tuyChonCauHinhRepository.save(t);
+        return toTuyChonResponse(t, capNhatXeApDung(t, req.danhSachMaXe()));
+    }
+
+    @Transactional
+    public TuyChonAdminResponse suaTuyChon(Integer maTuyChon, TuyChonRequest req) {
+        TuyChonCauHinh t = timTuyChon(maTuyChon);
+        TuyChonCauHinh moi = chuanHoaTuyChon(req);
+        // kiểm tra trùng trước khi sửa entity đang quản lý, tránh Hibernate flush bản sửa rồi vướng khóa duy nhất của DB
+        if (tuyChonCauHinhRepository.existsByNhomTuyChonAndTenTuyChonAndMaTuyChonNot(moi.getNhomTuyChon(), moi.getTenTuyChon(), maTuyChon)) {
+            throw tuyChonDaTonTai();
+        }
+        t.setNhomTuyChon(moi.getNhomTuyChon());
+        t.setTenNhomTuyChon(moi.getTenNhomTuyChon());
+        t.setTenTuyChon(moi.getTenTuyChon());
+        t.setThuocTinhPhu(moi.getThuocTinhPhu());
+        t.setHinhAnh(moi.getHinhAnh());
+        t.setGiaCongThem(moi.getGiaCongThem());
+        t.setTrangThai(moi.getTrangThai());
+        t = tuyChonCauHinhRepository.save(t);
+        return toTuyChonResponse(t, capNhatXeApDung(t, req.danhSachMaXe()));
+    }
+
+    // Tùy chọn đã nằm trong bản cấu hình nào thì không xóa cứng mà chuyển sang AN (ẩn)
+    @Transactional
+    public XoaTuyChonResponse xoaTuyChon(Integer maTuyChon) {
+        TuyChonCauHinh t = timTuyChon(maTuyChon);
+        long dangDung = chiTietCauHinhRepository.demSoCauHinhDungTuyChon(maTuyChon);
+
+        if (dangDung > 0) {
+            t.setTrangThai(TrangThaiTuyChonCauHinh.AN);
+            tuyChonCauHinhRepository.save(t);
+            log.info("Tùy chọn {} đang dùng trong {} cấu hình nên chuyển sang AN", maTuyChon, dangDung);
+            return new XoaTuyChonResponse(false,
+                    "Tùy chọn đã nằm trong " + dangDung + " bản cấu hình nên được chuyển sang trạng thái ẩn thay vì xóa.");
+        }
+
+        xeTuyChonCauHinhRepository.deleteByTuyChonCauHinh_MaTuyChon(maTuyChon);
+        tuyChonCauHinhRepository.delete(t);
+        return new XoaTuyChonResponse(true, "Đã xóa tùy chọn.");
+    }
+
+    private TuyChonCauHinh timTuyChon(Integer maTuyChon) {
+        return tuyChonCauHinhRepository.findById(maTuyChon)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy tùy chọn có id là: " + maTuyChon));
+    }
+
+    private ResponseStatusException tuyChonDaTonTai() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "Tùy chọn đã tồn tại");
+    }
+
+    private ResponseStatusException loiTuyChon(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    }
+
+    // Kiểm tra dữ liệu gửi lên rồi dựng entity mới (chưa lưu)
+    private TuyChonCauHinh chuanHoaTuyChon(TuyChonRequest req) {
+        if (req == null || req.nhomTuyChon() == null || !NHOM_TUY_CHON.containsKey(req.nhomTuyChon())) {
+            throw loiTuyChon("Nhóm tùy chọn không hợp lệ");
+        }
+        String ten = req.tenTuyChon() == null ? "" : req.tenTuyChon().trim();
+        if (ten.isEmpty() || ten.length() > 150) throw loiTuyChon("Tên tùy chọn là bắt buộc, tối đa 150 ký tự");
+
+        String hinh = req.hinhAnh() == null ? "" : req.hinhAnh().trim();
+        if (hinh.isEmpty() || hinh.length() > 255) throw loiTuyChon("Hình ảnh là bắt buộc, tối đa 255 ký tự");
+
+        String phu = req.thuocTinhPhu() == null ? "" : req.thuocTinhPhu().trim();
+        if (phu.length() > 150) throw loiTuyChon("Thuộc tính phụ tối đa 150 ký tự");
+
+        if (req.giaCongThem() == null || req.giaCongThem().compareTo(BigInteger.ZERO) < 0) {
+            throw loiTuyChon("Giá cộng thêm phải lớn hơn hoặc bằng 0");
+        }
+
+        TuyChonCauHinh t = new TuyChonCauHinh();
+        t.setNhomTuyChon(req.nhomTuyChon());
+        t.setTenNhomTuyChon(NHOM_TUY_CHON.get(req.nhomTuyChon()));
+        t.setTenTuyChon(ten);
+        t.setThuocTinhPhu(phu.isEmpty() ? null : phu);
+        t.setHinhAnh(hinh);
+        t.setGiaCongThem(req.giaCongThem());
+        t.setTrangThai(req.trangThai() != null ? req.trangThai() : TrangThaiTuyChonCauHinh.HIEN_THI);
+        return t;
+    }
+
+    // Đồng bộ liên kết xe_tuy_chon_cau_hinh theo danh sách xe gửi lên, trả về danh sách xe sau cập nhật
+    private List<Integer> capNhatXeApDung(TuyChonCauHinh t, List<Integer> maXeMoi) {
+        Set<Integer> moi = maXeMoi == null ? Set.of() : new TreeSet<>(maXeMoi);
+        List<XeTuyChonCauHinh> hienTai = xeTuyChonCauHinhRepository.findByTuyChonCauHinh_MaTuyChon(t.getMaTuyChon());
+        Set<Integer> daCo = hienTai.stream().map(l -> l.getXeTuyChonCauHinhId().getMaXe()).collect(Collectors.toSet());
+
+        xeTuyChonCauHinhRepository.deleteAll(hienTai.stream().filter(l -> !moi.contains(l.getXeTuyChonCauHinhId().getMaXe())).toList());
+
+        Set<Integer> canThem = new TreeSet<>(moi);
+        canThem.removeAll(daCo);
+        List<Xe> danhSachXe = xeRepository.findAllById(canThem);
+        if (danhSachXe.size() != canThem.size()) throw loiTuyChon("Có xe không tồn tại trong hệ thống");
+
+        xeTuyChonCauHinhRepository.saveAll(danhSachXe.stream().map(xe -> {
+            XeTuyChonCauHinhId id = new XeTuyChonCauHinhId();
+            id.setMaXe(xe.getMaXe());
+            id.setMaTuyChon(t.getMaTuyChon());
+            XeTuyChonCauHinh lienKet = new XeTuyChonCauHinh();
+            lienKet.setXeTuyChonCauHinhId(id);
+            lienKet.setXe(xe);
+            lienKet.setTuyChonCauHinh(t);
+            return lienKet;
+        }).toList());
+
+        return new ArrayList<>(moi);
+    }
+
+    private TuyChonAdminResponse toTuyChonResponse(TuyChonCauHinh t, List<Integer> danhSachMaXe) {
+        return new TuyChonAdminResponse(
+                t.getMaTuyChon(), t.getNhomTuyChon(), t.getTenNhomTuyChon(), t.getTenTuyChon(), t.getThuocTinhPhu(),
+                t.getHinhAnh(), t.getGiaCongThem(), t.getTrangThai(), danhSachMaXe,
+                chiTietCauHinhRepository.demSoCauHinhDungTuyChon(t.getMaTuyChon()));
     }
 }

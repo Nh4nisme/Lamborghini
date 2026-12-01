@@ -55,7 +55,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
 
     // ------------------chức năng tài khoản của admin-------------------------------
     @Query(value = "SELECT DISTINCT\n" +
-            "    kh.ma_kh AS maKH,\n" +
+            "    CONCAT('CU-', LPAD(kh.ma_kh, 3, '0')) AS maKH,\n" +
             "    tk_kh.ho_ten AS hoTen,\n" +
             "    tk_kh.trang_thai AS trangThai,\n" +
             "    tk_kh.email AS email,\n" +
@@ -79,6 +79,8 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
             "\n" +
             "ORDER BY kh.ma_kh ASC;", nativeQuery = true)
     List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(@Param("maTK") Integer maTKAdminQL);
+
+
 
 
 
