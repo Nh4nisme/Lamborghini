@@ -1,11 +1,13 @@
 // Types
-export type { AdminModel, ModelStatus, TabKey, AdminModelFilters, PaginationInfo } from './types'
+export type { AdminModel, AdminModelDetail, AdminPhuTung, ModelStatus, TabKey, AdminModelFilters, PaginationInfo } from './types'
+export { maXeSo } from './types'
 
 // Hooks
 export {
     useAdminModels,
     useAdminModelsByStatus,
     useSearchAdminModels,
+    useAdminModelDetail,
     useDeleteAdminModel,
     useCreateAdminModel,
     useUpdateAdminModel,
@@ -25,4 +27,9 @@ export {
     AdminModelsTable,
     AdminModelsTableFooter,
     AdminModelsToolbar,
+    AdminModelDetailHeader,
+    AdminModelSpecs,
+    AdminModelParts,
+    AdminModelDeleteDialog,
+    type DeleteTarget,
 } from './components'

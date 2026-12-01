@@ -58,13 +58,11 @@ public class AdminController {
     }
     // UC026: xem chi tiết một xe
     @GetMapping("/cars/{maXe}")
-    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'QUAN_LY_SAN_PHAM')")
     public XeChiTietResponse getChiTietXe(@PathVariable Integer maXe) {
         return adminService.getChiTietXe(maXe);
     }
     // UC028: xóa xe (chỉ khi chưa có trong lịch hẹn/bản cấu hình nào)
     @DeleteMapping("/cars/{maXe}")
-    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'QUAN_LY_SAN_PHAM')")
     public MessageResponse xoaXe(@PathVariable Integer maXe) {
         adminService.xoaXe(maXe);
         return new MessageResponse("Xóa xe thành công");
@@ -73,13 +71,11 @@ public class AdminController {
     // ------------ yêu cầu / lịch hẹn của admin -----------------------
     // UC036: xem chi tiết yêu cầu
     @GetMapping("/appointments/{id}")
-    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'SUPER_ADMIN')")
     public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id) {
         return adminAppointmentService.getChiTietYeuCau(id);
     }
     // UC037: điều chuyển yêu cầu sang Dealer khác
     @PutMapping("/appointments/{id}/transfer")
-    @PreAuthorize("@quyenAdmin.coQuyen(authentication, 'SUPER_ADMIN')")
     public AdminAppointmentDetailResponse dieuChuyenYeuCau(@PathVariable Integer id,
                                                            @RequestBody DieuChuyenRequest request,
                                                            @AuthenticationPrincipal Jwt jwt) {
