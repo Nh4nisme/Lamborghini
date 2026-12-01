@@ -1,7 +1,7 @@
 package com.lamborghini.dto.admin.taiKhoan.response;
 
 public record CustomersResponseShowroom(
-        Integer maKhachHang,
+        String maKH,
         String hoTen,
         String trangThai,
         String email,
