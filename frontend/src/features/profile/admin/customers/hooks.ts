@@ -49,6 +49,23 @@ export const useAdminCustomerById = (id: string) =>
     })
 
 /**
+ * UC030: Hook cập nhật thông tin customer
+ */
+export const useUpdateAdminCustomer = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: ({ maKH, data }: { maKH: number; data: { hoTen: string; email: string; sdt: string; maQuocGia: string } }) =>
+            adminCustomersApi.updateCustomer(maKH, data),
+        onSuccess: (_, variables) => {
+            // Invalidate queries để refresh data
+            queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] })
+            queryClient.invalidateQueries({ queryKey: ['admin', 'customers', variables.maKH] })
+        },
+    })
+}
+
+/**
  * UC030: Hook xóa customer
  */
 export const useDeleteAdminCustomer = () => {

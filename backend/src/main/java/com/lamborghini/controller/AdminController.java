@@ -2,6 +2,7 @@ package com.lamborghini.controller;
 
 
 import com.lamborghini.dto.admin.showroom.response.ShowroomResponse;
+import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
@@ -9,6 +10,8 @@ import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
 import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
+import com.lamborghini.dto.admin.lichhen.request.PhanCongRequest;
+import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.DealerResponseAll;
@@ -20,6 +23,7 @@ import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.authentication.TaiKhoanService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -107,6 +111,21 @@ public class AdminController {
         return adminService.dieuChuyen(id, request, maTK);
     }
 
+    // Dealer cùng showroom với yêu cầu, cho danh sách chọn khi phân công / điều chuyển
+    @GetMapping("/appointments/{id}/dealers")
+    public List<DealerPhuTrachResponse> getDealerCuaLichHen(@PathVariable Integer id) {
+        return adminService.getDealerCuaLichHen(id);
+    }
+
+    // Phân công Dealer cho yêu cầu chưa có người phụ trách
+    @PutMapping("/appointments/{id}/assign")
+    public AdminAppointmentDetailResponse phanCongYeuCau(@PathVariable Integer id,
+                                                        @RequestBody PhanCongRequest request,
+                                                        @AuthenticationPrincipal Jwt jwt) {
+        log.info("Admin {} phân công lịch hẹn {} cho dealer {}", jwt.getSubject(), id, request.maNv());
+        return adminService.phanCong(id, request);
+    }
+
     // ------------ tài khoản customer của admin -----------------------
     // UC030: Xem danh sách tài khoản Customer có phân trang
     @GetMapping("/customers")
@@ -123,6 +142,16 @@ public class AdminController {
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public CustomerResponseAll getCustomerById(@PathVariable Integer maKH) {
         return adminService.getCustomerById(maKH);
+    }
+    
+    // UC030: Cập nhật thông tin customer
+    @PutMapping("/customers/{maKH}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public CustomerResponseAll capNhatCustomer(
+            @PathVariable Integer maKH,
+            @RequestBody @Valid CapNhatCustomerRequest request
+    ) {
+        return adminService.capNhatCustomer(maKH, request);
     }
     
     // UC030: Xóa tài khoản customer

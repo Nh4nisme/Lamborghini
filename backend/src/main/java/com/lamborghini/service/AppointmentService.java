@@ -281,7 +281,8 @@ public class AppointmentService {
                 lh.getGhiChu(),
                 lh.getLyDoTuChoi(),
                 dealer != null ? dealer.getHoTen() : null,
-                dealer != null ? dealer.getMaTaiKhoan() : null
+                // mã nhân viên (frontend hiển thị dạng DL-007), không phải mã tài khoản
+                lh.getNhanVien() != null ? lh.getNhanVien().getMaNV() : null
         );
     }
 

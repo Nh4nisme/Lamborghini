@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ScrollToTop } from '../../../../components/feedback'
 import {
     PAGE_SIZE,
@@ -13,9 +14,12 @@ import {
     useDeleteAdminCustomer,
 } from '../../../../features/profile/admin/customers'
 import { useAuth } from '../../../../contexts/AuthContext'
+import { useToast } from '../../../../contexts/ToastContext'
 
 export default function AdminCustomersPage() {
     const { user } = useAuth()
+    const navigate = useNavigate()
+    const toast = useToast()
     const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
     
     const [query, setQuery] = useState('')
@@ -49,20 +53,24 @@ export default function AdminCustomersPage() {
 
     const handleDelete = (customer: Customer) => {
         if (!isSuperAdmin) {
-            alert('Bạn không có quyền xóa customer')
+            toast.error('Bạn không có quyền xóa customer')
             return
         }
         
         if (window.confirm(`Xóa tài khoản ${customer.name}?\n\nLưu ý: Không thể xóa nếu khách hàng đã có lịch hẹn trong hệ thống.`)) {
             deleteCustomer(parseInt(customer.id), {
                 onSuccess: () => {
-                    alert('Đã xóa thành công!')
+                    toast.success('Đã xóa tài khoản customer thành công!')
                 },
                 onError: (error) => {
-                    alert('Xóa thất bại: ' + error.message)
+                    toast.error('Xóa thất bại: ' + error.message)
                 },
             })
         }
+    }
+
+    const handleDetail = (customer: Customer) => {
+        navigate(`/my-space/admin/customers/${customer.id}`)
     }
 
     // Pagination: nếu đang search thì dùng client-side, nếu không thì dùng server-side
@@ -100,7 +108,7 @@ export default function AdminCustomersPage() {
                             setQuery(v)
                             setPage(0)
                         }}
-                        onFilter={() => alert('Tính năng đang phát triển')}
+                        onFilter={() => toast.info('Tính năng đang phát triển')}
                     />
 
                     <AdminCustomersTabs
@@ -132,7 +140,7 @@ export default function AdminCustomersPage() {
                         <>
                             <AdminCustomersTable
                                 customers={pageItems}
-                                onDetail={() => alert('Tính năng đang phát triển')}
+                                onDetail={handleDetail}
                                 onDelete={isSuperAdmin ? handleDelete : undefined}
                                 isShowroomView={!isSuperAdmin}
                             />
