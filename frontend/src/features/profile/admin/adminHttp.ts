@@ -1,6 +1,7 @@
 // Giống http() nhưng gửi kèm Bearer token và giữ lại message lỗi của backend để hiện cho admin.
 // shortcut: backend chưa trả message cho ResponseStatusException, nên đang dùng câu theo mã lỗi; bỏ FALLBACK khi backend bật include-message.
 const FALLBACK: Record<number, string> = {
+    400: 'Dữ liệu không hợp lệ, vui lòng kiểm tra lại.',
     401: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.',
     403: 'Bạn không có quyền thực hiện chức năng này.',
     404: 'Không tìm thấy dữ liệu yêu cầu.',

@@ -11,10 +11,12 @@ import com.lamborghini.dto.admin.lichhen.request.DieuChuyenRequest;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.global.MessageResponse;
+import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
+import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
+import com.lamborghini.dto.admin.tuychon.response.XoaTuyChonResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.repository.TaiKhoanRepository;
-import com.lamborghini.service.AdminAppointmentService;
 import com.lamborghini.service.AdminService;
 import com.lamborghini.service.authentication.TaiKhoanService;
 import org.springframework.data.domain.Page;
@@ -36,7 +38,6 @@ public class AdminController {
 
     private final AdminService adminService;
     private final ModelService modelService;
-    private final AdminAppointmentService adminAppointmentService;
     private final TaiKhoanRepository taiKhoanRepository;
     private final TaiKhoanService taiKhoanService;
 
@@ -129,5 +130,29 @@ public class AdminController {
     @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
     public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
        return adminService.getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer.valueOf(jwt.getSubject()));
+    }
+
+    // =====================================================================
+    // =============== UC029: Tùy chọn cấu hình (TuyChon) ==================
+    // Quyền: /api/admin/options/** ở SecurityConfig (cùng quyền Danh mục xe)
+    // =====================================================================
+    @GetMapping("/options")
+    public List<TuyChonAdminResponse> getDanhSachTuyChon(@RequestParam(required = false) Integer nhom) {
+        return adminService.getDanhSachTuyChon(nhom);
+    }
+
+    @PostMapping("/options")
+    public TuyChonAdminResponse themTuyChon(@RequestBody TuyChonRequest request) {
+        return adminService.themTuyChon(request);
+    }
+
+    @PutMapping("/options/{maTuyChon}")
+    public TuyChonAdminResponse suaTuyChon(@PathVariable Integer maTuyChon, @RequestBody TuyChonRequest request) {
+        return adminService.suaTuyChon(maTuyChon, request);
+    }
+
+    @DeleteMapping("/options/{maTuyChon}")
+    public XoaTuyChonResponse xoaTuyChon(@PathVariable Integer maTuyChon) {
+        return adminService.xoaTuyChon(maTuyChon);
     }
 }

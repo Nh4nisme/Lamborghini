@@ -17,3 +17,4 @@ export { default as AdminModelDetailPage } from './admin/models/AdminModelDetail
 export { default as AdminAppointmentsPage } from './admin/appointments/AdminAppointmentsPage'
 export { default as AdminAppointmentLookupPage } from './admin/appointments/AdminAppointmentLookupPage'
 export { default as AdminAppointmentDetailPage } from './admin/appointments/AdminAppointmentDetailPage'
+export { default as AdminOptionsPage } from './admin/options/AdminOptionsPage'
