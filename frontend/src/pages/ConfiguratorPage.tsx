@@ -436,8 +436,10 @@ export default function ConfiguratorPage() {
         return { message: saveRes.message, maChiaSe: saveRes.maChiaSe }
     }
 
+    // UC014: chưa đăng nhập thì sang trang đăng nhập, xong quay lại đúng trang này.
+    // Cấu hình đang chọn vẫn còn vì đã lưu tạm trong sessionStorage (EX08).
     const handleRequestLogin = () => {
-        window.dispatchEvent(new CustomEvent('open-login-modal'))
+        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`)
     }
 
     const isLight = theme === 'light'
