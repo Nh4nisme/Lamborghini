@@ -106,10 +106,11 @@ public class SecurityConfig {
                         ).permitAll()
                         // UC026, UC028: xem/xóa 1 xe, cho phép cả ADMIN lẫn ADMIN_QUAN_LY_SAN_PHAM vào,
                         // cấp quyền chi tiết (SUPER_ADMIN / QUAN_LY_SAN_PHAM) kiểm tra bằng @PreAuthorize ở controller
-                        .requestMatchers(HttpMethod.GET, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("ADMIN", "ADMIN_QUAN_LY_SAN_PHAM")
-                        .requestMatchers(HttpMethod.DELETE, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("ADMIN", "ADMIN_QUAN_LY_SAN_PHAM")
+//                        .requestMatchers(HttpMethod.GET, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("SUPER_ADMIN")
+//                        .requestMatchers(HttpMethod.DELETE, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("SUPER_ADMIN")
                         // theo vai trò
-                        .requestMatchers("/api/admin/cars/**").hasRole("ADMIN_QUAN_LY_SAN_PHAM")
+                        .requestMatchers("/api/admin/cars/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/api/admin/customers/**").hasAnyRole("SUPER_ADMIN", "ADMIN_QUAN_LY_SHOWROOM")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/dealer/**").hasRole("DEALER")
                         // còn lại phải đăng nhập

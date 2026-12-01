@@ -1,6 +1,6 @@
 package com.lamborghini.service;
 
-import com.lamborghini.dto.admin.customer.response.CustomerResponse;
+import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
@@ -14,6 +14,17 @@ import com.lamborghini.entity.*;
 import com.lamborghini.enums.LoaiThongBao;
 import com.lamborghini.enums.TrangThaiLichHen;
 import com.lamborghini.enums.TrangThaiYeuCauDieuChuyen;
+import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
+import com.lamborghini.exception.NotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import com.lamborghini.entity.CauHinh;
+import com.lamborghini.entity.KhachHang;
+import com.lamborghini.entity.TaiKhoan;
+import com.lamborghini.entity.Xe;
 import com.lamborghini.enums.VaiTro;
 import com.lamborghini.exception.FieldValidationExcrption;
 import com.lamborghini.exception.NotFoundException;
@@ -167,14 +178,15 @@ public class AdminService {
 
     // =============== Chức năng Tài khoản Customer ===============
 
+    //-------------------- chức năng tài khoản của admin---------------------------
     // UC030: Admin xem danh sách tài khoản Customer có phân trang
-    public Page<CustomerResponse> getAllCustomers(int page, int size) {
+    public Page<CustomerResponseAll> getAllCustomers(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<KhachHang> khachHangPage = khachHangRepository.findAllCustomersWithPagination(pageable);
         
         return khachHangPage.map(kh -> {
             TaiKhoan tk = kh.getTaiKhoan();
-            return new CustomerResponse(
+            return new CustomerResponseAll(
                     kh.getMaKhachHang(),
                     tk.getMaTaiKhoan(),
                     tk.getHoTen(),
@@ -186,6 +198,13 @@ public class AdminService {
             );
         });
     }
+    // lấy các tài khoản có lịch hẹn với showroom được admin login quản lý
+    public List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(Integer maTKAdminQL) {
+
+        return taiKhoanRepository.getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(maTKAdminQL);
+
+    }
+
 
     // admin Xóa tài khoản customer
     @Transactional
