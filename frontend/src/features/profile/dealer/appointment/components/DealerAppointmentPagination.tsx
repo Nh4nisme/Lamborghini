@@ -34,7 +34,7 @@ export function DealerAppointmentPagination({
                     aria-label="Trang trước"
                     disabled={currentPage <= 1}
                     onClick={() => onPageChange(currentPage - 1)}
-                    className="h-10 w-10 justify-center px-0"
+                    size="icon"
                 >
                     <ChevronLeft className="h-4 w-4" />
                 </Button>
@@ -43,7 +43,7 @@ export function DealerAppointmentPagination({
                         key={page}
                         variant={page === currentPage ? 'primary' : 'secondary'}
                         onClick={() => onPageChange(page)}
-                        className="h-10 w-10 justify-center px-0"
+                        size="icon"
                     >
                         {page}
                     </Button>
@@ -53,7 +53,7 @@ export function DealerAppointmentPagination({
                     aria-label="Trang sau"
                     disabled={currentPage >= totalPages}
                     onClick={() => onPageChange(currentPage + 1)}
-                    className="h-10 w-10 justify-center px-0"
+                    size="icon"
                 >
                     <ChevronRight className="h-4 w-4" />
                 </Button>

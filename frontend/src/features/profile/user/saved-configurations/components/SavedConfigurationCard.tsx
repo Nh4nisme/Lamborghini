@@ -93,6 +93,7 @@ export function SavedConfigurationCard({ configuration }: SavedConfigurationCard
 
                 <div className="space-y-2">
                     <Button
+                        size="md"
                         variant="primary"
                         className="w-full justify-center"
                         icon={<SlidersHorizontal className="h-4 w-4" />}
@@ -104,6 +105,7 @@ export function SavedConfigurationCard({ configuration }: SavedConfigurationCard
                     </Button>
 
                     <Button
+                        size="md"
                         variant="light"
                         className="w-full justify-center"
                         icon={copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}

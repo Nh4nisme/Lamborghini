@@ -68,10 +68,10 @@ export function ProfileForm({ initialValues }: ProfileFormProps) {
             </label>
 
             <div className="flex flex-wrap items-center gap-3" data-node-id="226:5798">
-                <Button type="submit" variant="primary" disabled={updateMutation.isPending}>
+                <Button type="submit" variant="primary" size="md" disabled={updateMutation.isPending}>
                     Lưu thay đổi
                 </Button>
-                <Button variant="light" onClick={() => setForm(initialValues)}>
+                <Button variant="light" size="md" onClick={() => setForm(initialValues)}>
                     Hủy
                 </Button>
             </div>

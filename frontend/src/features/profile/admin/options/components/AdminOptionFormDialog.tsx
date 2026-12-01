@@ -122,10 +122,10 @@ function OptionForm({ option, defaultNhom, cars, carsError, onClose, onPendingCh
             )}
 
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <Button variant="secondary" className="justify-center" disabled={isPending} onClick={onClose}>
+                <Button size="md" variant="secondary" disabled={isPending} onClick={onClose}>
                     Hủy
                 </Button>
-                <Button type="submit" className="justify-center" disabled={isPending}>
+                <Button size="md" type="submit" disabled={isPending}>
                     {isPending ? 'Đang lưu...' : option ? 'Lưu thay đổi' : 'Thêm tùy chọn'}
                 </Button>
             </div>

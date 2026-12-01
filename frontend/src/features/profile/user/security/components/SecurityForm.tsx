@@ -125,10 +125,10 @@ export function SecurityForm() {
             </div>
 
             <div className="flex flex-wrap gap-4">
-                <Button variant="primary" type="submit" disabled={!isValid || changePasswordMutation.isPending}>
+                <Button size="md" variant="primary" type="submit" disabled={!isValid || changePasswordMutation.isPending}>
                     Đổi mật khẩu
                 </Button>
-                <Button variant="light" type="button" onClick={handleReset}>
+                <Button size="md" variant="light" type="button" onClick={handleReset}>
                     Hủy
                 </Button>
             </div>
