@@ -49,13 +49,14 @@ export interface DealerResponse {
     sdt: string | null
 }
 
+// Khớp LichSuDieuChuyenResponse của backend
 export interface TransferHistoryItem {
     maYeuCauDieuChuyen: number
-    noiDungDieuChuyen: string
+    noiDungDieuChuyen: string | null
     trangThai: string
-    tenDealerCu: string
-    tenDealerMoi: string | null
-    tenAdminXuLy: string | null
+    dealerCu: string
+    dealerMoi: string | null
+    adminXuLy: string | null
     lyDoAdmin: string | null
     ngayDieuChuyen: string | null
 }

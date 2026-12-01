@@ -1,5 +1,5 @@
 import { adminHttp } from '../adminHttp'
-import type { Appointment, AppointmentResponse, PageResponse, AppointmentDetailResponse, TransferRequest } from './types'
+import type { Appointment, AppointmentResponse, PageResponse, AppointmentDetailResponse, TransferRequest, DealerResponse } from './types'
 
 // UC035: Helper để convert từ backend response sang UI model
 function mapAppointmentResponse(res: AppointmentResponse): Appointment {
@@ -83,6 +83,19 @@ export const adminAppointmentsApi = {
         }).catch(error => {
             console.error('UC037 Transfer Error:', error)
             throw error
+        })
+    },
+
+    /** Dealer đang hoạt động cùng showroom với yêu cầu (để chọn khi phân công / điều chuyển) */
+    getAppointmentDealers: (id: number): Promise<DealerResponse[]> => {
+        return adminHttp<DealerResponse[]>(`/admin/appointments/${id}/dealers`)
+    },
+
+    /** Phân công Dealer cho yêu cầu chưa có người phụ trách */
+    assignAppointment: (id: number, maNv: number): Promise<AppointmentDetailResponse> => {
+        return adminHttp<AppointmentDetailResponse>(`/admin/appointments/${id}/assign`, {
+            method: 'PUT',
+            body: JSON.stringify({ maNv }),
         })
     },
 }

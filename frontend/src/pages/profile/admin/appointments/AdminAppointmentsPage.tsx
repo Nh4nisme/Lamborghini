@@ -11,6 +11,7 @@ import {
     AdminAppointmentsTabs,
     AdminAppointmentsTable,
     AdminAppointmentsTableFooter,
+    AssignDealerDialog,
     useAdminAppointments,
 } from '../../../../features/profile/admin/appointments'
 
@@ -20,6 +21,7 @@ export default function AdminAppointmentsPage() {
     const [showroom, setShowroom] = useState('all')
     const [page, setPage] = useState(0) // Spring pagination bắt đầu từ 0
     const navigate = useNavigate()
+    const [assigning, setAssigning] = useState<Appointment | null>(null)
 
     // UC035: Fetch data từ API với phân trang
     const { data: pageData, isLoading, isError, error } = useAdminAppointments(page, PAGE_SIZE)
@@ -61,8 +63,7 @@ export default function AdminAppointmentsPage() {
 
     const handleSelect = (appointment: Appointment) => {
         if (appointment.status === 'unassigned') {
-            // TODO: Mở dialog phân công
-            alert('Tính năng phân công đang phát triển')
+            setAssigning(appointment)
         } else {
             // Chuyển sang trang chi tiết
             navigate(`/my-space/admin/appointments/${appointment.id}`)
@@ -133,6 +134,8 @@ export default function AdminAppointmentsPage() {
                             />
                         </>
                     )}
+
+                    <AssignDealerDialog appointment={assigning} onClose={() => setAssigning(null)} />
 
                     <footer className="mt-5 flex flex-wrap justify-between gap-3 text-xs">
                         <span className="font-semibold tracking-[0.08em] text-lambo-primary">AUTOMOBILI LAMBORGHINI</span>

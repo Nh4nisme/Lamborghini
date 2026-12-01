@@ -213,7 +213,7 @@ export default function ConfiguratorPage() {
     // Trang chi tiết dùng maDongXe (/models/:maDongXe), không phải maXe: lấy từ API,
     // chưa có thì về danh sách dòng xe thay vì đoán sai (maXe 4 != Urus).
     const modelPageUrl = !isCarPlaceholder && carData?.maDongXe ? `/models/${carData.maDongXe}` : '/models'
-    const { data: rawPaintOptions = [] } = useTuyChonTheoNhom(carId, 1)
+    const { data: rawPaintOptions = [], isSuccess: paintLoaded, isError: paintError } = useTuyChonTheoNhom(carId, 1)
     const { data: rawRimOptions = [] } = useTuyChonTheoNhom(carId, 2)
     const { data: rawInteriorOptions = [] } = useTuyChonTheoNhom(carId, 3)
     const { data: rawCaliperOptions = [] } = useTuyChonTheoNhom(carId, 4)
@@ -264,11 +264,16 @@ export default function ConfiguratorPage() {
         )
     }, [carName])
 
+    // Màu đang chọn (mặc định tĩnh, cấu hình tạm của phiên, hoặc màu admin vừa ẩn) phải là màu thật đang hiển thị:
+    // có trong danh sách thì lấy bản mới nhất (giá/tên), không có thì chuyển sang màu thật đầu tiên.
     useEffect(() => {
-        if (apiPaintColors.length > 0 && config.exteriorColor === PAINT_COLORS[0]) {
-            setConfig((prev) => ({ ...prev, exteriorColor: apiPaintColors[0] }))
-        }
-    }, [apiPaintColors])
+        if (!paintLoaded || apiPaintColors.length === 0) return
+        setConfig((prev) => {
+            const match = apiPaintColors.find((c) => c.id === prev.exteriorColor.id)
+            const next = match ?? apiPaintColors[0]
+            return next === prev.exteriorColor ? prev : { ...prev, exteriorColor: next }
+        })
+    }, [apiPaintColors, paintLoaded])
 
     useEffect(() => {
         if (apiRims.length > 0 && config.rim === RIMS[0]) {
@@ -388,7 +393,7 @@ export default function ConfiguratorPage() {
         // Reset to the first API option, falling back to the static catalogue.
         setConfig((prev) => ({
             ...prev,
-            exteriorColor: apiPaintColors[0] ?? PAINT_COLORS[0],
+            exteriorColor: apiPaintColors[0] ?? PAINT_COLORS[0], // PAINT_COLORS chỉ để 3D có màu khi xe chưa có màu thật
             rim: apiRims[0] ?? RIMS[0],
             caliper: apiCalipers[0] ?? CALIPERS[0],
             tire: apiTires[0] ?? null,
@@ -541,7 +546,8 @@ export default function ConfiguratorPage() {
                     onUpdateConfig={handleUpdateConfig}
                     onSelectColor={handleSelectColor}
                     theme={theme}
-                    paintColors={apiPaintColors.length > 0 ? apiPaintColors : undefined}
+                    paintColors={apiPaintColors}
+                    paintStatus={paintError ? 'error' : paintLoaded ? 'ready' : 'loading'}
                     rims={apiRims.length > 0 ? apiRims : undefined}
                     interiorTrims={apiInteriorTrims.length > 0 ? apiInteriorTrims : undefined}
                     calipers={apiCalipers.length > 0 ? apiCalipers : undefined}

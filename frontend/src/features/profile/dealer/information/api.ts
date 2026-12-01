@@ -1,4 +1,5 @@
 import { authHttp } from '../../../../api/http'
+import { formatMaDealer } from '../appointmentDetail/types'
 import type { ChangePasswordPayload, DealerProfileDTO } from './types'
 
 interface DealerProfileResponse {
@@ -26,7 +27,7 @@ export const dealerProfileApi = {
     getDealerProfile: async () => {
         const response = await authHttp<DealerProfileResponse>('/dealer/profile')
         return {
-            maDealer: `DL-${response.maTaiKhoan}`,
+            maDealer: formatMaDealer(response.maNV),
             hoTen: response.hoTen,
             email: response.email,
             soDienThoai: response.sdt,

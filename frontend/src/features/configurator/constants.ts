@@ -57,24 +57,7 @@ export const formatVND = (value: number | bigint | undefined | null) => {
     return num.toLocaleString('vi-VN') + ' ₫'
 }
 
-// Fallback options in case API is offline or returns empty during local dev
-export const FALLBACK_COLORS: Record<string, TuyChon[]> = {
-    Metallic: [
-        { maTuyChon: 3, nhomTuyChon: 1, tenTuyChon: 'Arancio Borealis', thuocTinhPhu: 'Metallic', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 180000000 },
-        { maTuyChon: 2, nhomTuyChon: 1, tenTuyChon: 'Verde Mantis', thuocTinhPhu: 'Metallic', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 150000000 },
-        { maTuyChon: 20, nhomTuyChon: 1, tenTuyChon: 'Giallo Inti', thuocTinhPhu: 'Metallic', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 160000000 },
-        { maTuyChon: 21, nhomTuyChon: 1, tenTuyChon: 'Blu Eleos', thuocTinhPhu: 'Metallic', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 170000000 },
-    ],
-    Solid: [
-        { maTuyChon: 4, nhomTuyChon: 1, tenTuyChon: 'Nero Noctis', thuocTinhPhu: 'Solid', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 0 },
-        { maTuyChon: 22, nhomTuyChon: 1, tenTuyChon: 'Rosso Mars', thuocTinhPhu: 'Solid', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 0 },
-    ],
-    Matt: [
-        { maTuyChon: 5, nhomTuyChon: 1, tenTuyChon: 'Bianco Monocerus', thuocTinhPhu: 'Matt', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 0 },
-        { maTuyChon: 23, nhomTuyChon: 1, tenTuyChon: 'Grigio Titans', thuocTinhPhu: 'Matt', hinhAnh: '/Images/homepage/Revuelto.png', giaCongThem: 120000000 },
-    ],
-}
-
+// Màu sơn không có dữ liệu dự phòng: luôn lấy từ DB (màu thật, đúng mã tùy chọn)
 export const FALLBACK_WHEELS: TuyChon[] = [
     { maTuyChon: 6, nhomTuyChon: 2, tenTuyChon: 'Multi-spoke', thuocTinhPhu: 'gloss black', hinhAnh: null, giaCongThem: 0, tenNhomTuyChon: 'Mâm xe' },
     { maTuyChon: 7, nhomTuyChon: 2, tenTuyChon: 'Mul-spoke', thuocTinhPhu: 'gloss black', hinhAnh: null, giaCongThem: 35000000, tenNhomTuyChon: 'Mâm xe' },

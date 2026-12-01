@@ -1,8 +1,6 @@
 package com.lamborghini.dto.profile.response;
 
-/**
- * Response DTO cho profile của Dealer
- */
+// UC021: hồ sơ của Dealer đang đăng nhập, kèm showroom phụ trách
 public record DealerProfileResponse(
         Integer maTaiKhoan,
         Integer maNV,
@@ -11,5 +9,4 @@ public record DealerProfileResponse(
         String sdt,
         String tenShowroom,
         String moTaNgan
-) {
-}
+) { }

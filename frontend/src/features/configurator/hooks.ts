@@ -5,7 +5,6 @@ import {
     getXeTheoId,
     getConfigurationByShareCode,
 } from './api'
-import { FALLBACK_COLORS } from './constants'
 
 export function useXeConfigurator(maXe: number) {
     return useQuery({
@@ -25,18 +24,11 @@ export function useXeConfigurator(maXe: number) {
 }
 
 export function useMauCuaXeTheoLoai(maXe: number, loaiMau: string) {
+    // Màu lấy từ DB, không thay bằng dữ liệu giả khi rỗng/lỗi
     return useQuery({
         queryKey: ['configurator-colors', maXe, loaiMau],
-        queryFn: async () => {
-            try {
-                const data = await getDanhSachMauCuaXeTheoLoaiMau(maXe, loaiMau)
-                return data && data.length > 0 ? data : (FALLBACK_COLORS[loaiMau] ?? [])
-            } catch {
-                return FALLBACK_COLORS[loaiMau] ?? []
-            }
-        },
+        queryFn: () => getDanhSachMauCuaXeTheoLoaiMau(maXe, loaiMau),
         enabled: !!maXe && maXe > 0 && !!loaiMau,
-        placeholderData: FALLBACK_COLORS[loaiMau] ?? [],
     })
 }
 

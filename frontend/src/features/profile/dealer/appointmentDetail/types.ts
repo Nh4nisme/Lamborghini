@@ -16,8 +16,11 @@ export interface DealerAppointmentDetailDTO {
     loiNhanKhachHang: string
     ghiChuNoiBo: string
     tenDealer: string
-    maDealer: string
+    maDealer: number | null
 }
+
+// Mã Dealer theo mã nhân viên, cùng định dạng với trang admin (DL-007)
+export const formatMaDealer = (maNV: number | null | undefined) => (maNV == null ? '' : `DL-${String(maNV).padStart(3, '0')}`)
 
 export function formatDetailSchedule(dto: DealerAppointmentDetailDTO) {
     const dateStr = dto.ngayHen ? dto.ngayHen.slice(0, 10) : '2026-11-24'
