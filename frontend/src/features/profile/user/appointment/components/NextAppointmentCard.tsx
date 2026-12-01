@@ -39,15 +39,16 @@ export function NextAppointmentCard({ appointment }: NextAppointmentCardProps) {
                 <p className="text-base text-lambo-hover">{appointment.venue}</p>
                 <div className="flex flex-wrap gap-3">
                     {!showConfirm ? (
-                        <Button type="button" variant="light" onClick={() => setShowConfirm(true)}>
+                        <Button size="md" type="button" variant="light" onClick={() => setShowConfirm(true)}>
                             Hủy lịch
                         </Button>
                     ) : (
                         <>
-                            <Button type="button" variant="primary" onClick={handleCancel} disabled={cancelMutation.isPending}>
+                            <Button size="md" type="button" variant="primary" onClick={handleCancel} disabled={cancelMutation.isPending}>
                                 {cancelMutation.isPending ? 'Đang hủy...' : 'Xác nhận hủy'}
                             </Button>
                             <Button
+                                size="md"
                                 type="button"
                                 variant="light"
                                 onClick={() => setShowConfirm(false)}

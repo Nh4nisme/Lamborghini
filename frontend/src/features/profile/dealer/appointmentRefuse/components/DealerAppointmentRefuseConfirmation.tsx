@@ -78,10 +78,10 @@ export function DealerAppointmentRefuseConfirmation({ detail, lyDoTuChoi }: Deal
                         Từ chối lịch hẹn thành công
                     </div>
                 )}
-                <Button variant="primary" className="w-full justify-center" onClick={handleReject} disabled={isSubmitting || success || !lyDoTuChoi.trim()}>
+                <Button size="md" variant="primary" className="w-full justify-center" onClick={handleReject} disabled={isSubmitting || success || !lyDoTuChoi.trim()}>
                     {isSubmitting ? 'Đang xử lý...' : 'Xác nhận từ chối'}
                 </Button>
-                <Button variant="light" className="w-full justify-center" onClick={goBackToDetail} disabled={isSubmitting}>
+                <Button size="md" variant="light" className="w-full justify-center" onClick={goBackToDetail} disabled={isSubmitting}>
                     Giữ lịch hẹn
                 </Button>
             </div>

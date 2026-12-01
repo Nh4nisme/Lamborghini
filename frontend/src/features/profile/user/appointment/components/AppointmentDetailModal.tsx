@@ -151,7 +151,7 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
                 {/* Footer Actions */}
                 <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-lambo-pressed pt-4">
                     {canCancel && !showConfirmCancel && (
-                        <Button type="button" variant="light" onClick={() => setShowConfirmCancel(true)}>
+                        <Button size="md" type="button" variant="light" onClick={() => setShowConfirmCancel(true)}>
                             Hủy lịch
                         </Button>
                     )}
@@ -159,6 +159,7 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
                     {canCancel && showConfirmCancel && (
                         <>
                             <Button
+                                size="md"
                                 type="button"
                                 variant="primary"
                                 onClick={handleConfirmCancel}
@@ -167,6 +168,7 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
                                 {cancelMutation.isPending ? 'Đang hủy...' : 'Xác nhận hủy'}
                             </Button>
                             <Button
+                                size="md"
                                 type="button"
                                 variant="light"
                                 onClick={() => setShowConfirmCancel(false)}
@@ -177,7 +179,7 @@ export function AppointmentDetailModal({ appointment, onClose }: AppointmentDeta
                         </>
                     )}
 
-                    <Button type="button" variant="primary" onClick={onClose}>
+                    <Button size="md" type="button" variant="primary" onClick={onClose}>
                         Đóng
                     </Button>
                 </div>

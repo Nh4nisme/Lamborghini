@@ -51,6 +51,7 @@ export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResp
                     </div>
                 )}
                 <Button
+                    size="md"
                     variant="primary"
                     className="w-full justify-center"
                     icon={<Check className="h-4 w-4" />}
@@ -61,6 +62,7 @@ export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResp
                     {isSubmitting ? 'Đang xử lý...' : 'Xác nhận lịch hẹn'}
                 </Button>
                 <Button
+                    size="md"
                     variant="light"
                     className="w-full justify-center"
                     icon={<X className="h-4 w-4" />}
