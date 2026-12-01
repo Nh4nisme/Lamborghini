@@ -1,15 +1,27 @@
 export type AdminShowroom = {
   code: string
   name: string
-  city: string
-  country: string
   address: string
+  khuVuc: string
   phone: string
-  email: string
-  hours: string
   status: string
-  requests: number
+  gioMoCua?: string
+  gioDongCua?: string
   dealers: number
+  requests: number
+}
+
+export type ShowroomDetailResponse = {
+  maShowroom: string
+  tenShowroom: string
+  diaChi: string
+  khuVuc: string
+  soDienThoai: string | null
+  gioMoCua: string | null
+  gioDongCua: string | null
+  trangThai: string
+  soDealers: number
+  soYeuCau: number
 }
 
 export type ShowroomResponse = {
@@ -17,4 +29,17 @@ export type ShowroomResponse = {
   trangThai: string
   tenShowroom: string
   diaChi: string
+  soDienThoai: string | null
+  gioMoCua: string | null
+  gioDongCua: string | null
+}
+
+export type CapNhatShowroomRequest = {
+  tenShowroom: string
+  diaChi: string
+  khuVuc?: string | null
+  soDienThoai?: string | null
+  gioMoCua?: string | null
+  gioDongCua?: string | null
+  trangThai: string
 }

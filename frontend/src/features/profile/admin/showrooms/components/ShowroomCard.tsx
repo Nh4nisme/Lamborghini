@@ -32,18 +32,11 @@ export function ShowroomCard({ showroom, onEdit }: { showroom: AdminShowroom; on
       </h2>
       
       <p className={`mt-3 text-xs leading-[18px] ${isInactive ? 'text-gray-500' : 'text-lambo-secondary/80'}`}>
-        Khu vực {showroom.city}, {showroom.country}.
-        <br />
         {showroom.address}
       </p>
       
       <p className={`mt-3 text-xs leading-4 ${isInactive ? 'text-gray-500' : 'text-lambo-hover'}`}>
         Tư vấn xe · Cá nhân hóa · Dịch vụ
-      </p>
-
-      {/* Thông tin Dealer và Yêu cầu */}
-      <p className={`mt-4 text-xs font-semibold leading-4 tracking-[0.08em] ${isInactive ? 'text-gray-400' : 'text-lambo-primary'}`}>
-        {String(showroom.dealers).padStart(2, '0')} DEALER &nbsp; / &nbsp; {showroom.requests} YÊU CẦU
       </p>
       
       <div className="mt-auto pt-4">

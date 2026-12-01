@@ -16,4 +16,7 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, Integer> {
             "AND tk.trangThai = com.lamborghini.enums.TrangThaiTaiKhoan.HOAT_DONG " +
             "ORDER BY nv.maNV")
     List<NhanVien> findDealerHoatDongTheoShowroom(@Param("maShowroom") Integer maShowroom);
+
+    // Đếm số dealer thuộc showroom
+    Integer countByShowroom_MaShowroom(Integer maShowroom);
 }
