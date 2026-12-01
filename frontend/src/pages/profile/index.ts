@@ -12,6 +12,7 @@ export { default as DealerAppointmentRefusePage } from './dealer/appointmentRefu
 
 // Admin Pages
 export { default as AdminModelsPage } from './admin/models/AdminModelsPage'
+export { default as AdminCustomersPage } from './admin/customers/AdminCustomersPage'
 export { default as AdminModelDetailPage } from './admin/models/AdminModelDetailPage'
 export { default as AdminAppointmentLookupPage } from './admin/appointments/AdminAppointmentLookupPage'
 export { default as AdminAppointmentDetailPage } from './admin/appointments/AdminAppointmentDetailPage'

@@ -25,6 +25,7 @@ import {
     DealerInformationPage,
     DealerAppointmentRefusePage,
     AdminModelsPage,
+    AdminCustomersPage,
     AdminModelDetailPage,
     AdminAppointmentLookupPage,
     AdminAppointmentDetailPage,
@@ -90,6 +91,7 @@ function AppContent() {
                         
                         {/* Admin routes */}
                         <Route path="admin/models" element={<AdminModelsPage />} />
+                        <Route path="admin/customers" element={<AdminCustomersPage />} />
                         <Route path="admin/models/:maXe" element={<AdminModelDetailPage />} />
                         <Route path="admin/appointments" element={<AdminAppointmentLookupPage />} />
                         <Route path="admin/appointments/:id" element={<AdminAppointmentDetailPage />} />
