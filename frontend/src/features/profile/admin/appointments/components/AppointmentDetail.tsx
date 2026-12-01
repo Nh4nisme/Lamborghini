@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
-import type { AppointmentDetailResponse, DealerResponse } from '../types'
+import type { AppointmentDetailResponse, DealerResponse, TransferHistoryItem } from '../types'
 import { dealerLabel } from './AssignDealerDialog'
 
 const fieldClass = 'h-12 w-full border border-lambo-pressed bg-lambo-tertiary px-4 text-base text-lambo-secondary outline-none focus:border-lambo-hover'
@@ -101,6 +101,52 @@ export function AppointmentSummary({ detail }: AppointmentSummaryProps) {
           </p>
         )}
       </div>
+    </section>
+  )
+}
+
+const HISTORY_STATUS: Record<string, string> = {
+  CHO_XU_LY: 'Chờ xử lý',
+  DA_DIEU_CHUYEN: 'Đã điều chuyển',
+  TU_CHOI: 'Từ chối',
+}
+
+// UC036: lịch sử điều chuyển của yêu cầu (mới nhất lên đầu)
+export function TransferHistory({ items }: { items: TransferHistoryItem[] }) {
+  const list = [...items].sort((a, b) => b.maYeuCauDieuChuyen - a.maYeuCauDieuChuyen)
+
+  return (
+    <section aria-labelledby="history-heading">
+      <h2 id="history-heading" className="text-[22px] font-semibold leading-7 text-lambo-secondary">
+        LỊCH SỬ ĐIỀU CHUYỂN
+      </h2>
+      {list.length === 0 ? (
+        <p className="mt-4 border border-lambo-pressed bg-lambo-tertiary p-5 text-sm text-lambo-hover">
+          Yêu cầu chưa được điều chuyển lần nào.
+        </p>
+      ) : (
+        <ol className="mt-5 flex flex-col gap-3">
+          {list.map((item) => (
+            <li key={item.maYeuCauDieuChuyen} className="border border-lambo-pressed bg-lambo-tertiary p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-base font-semibold text-lambo-secondary">
+                  {item.dealerCu} <span className="text-lambo-primary">→</span> {item.dealerMoi ?? 'Chưa chọn Dealer mới'}
+                </p>
+                <span className="inline-flex h-6 items-center border border-lambo-pressed px-2 text-xs font-medium text-lambo-secondary">
+                  {HISTORY_STATUS[item.trangThai] ?? item.trangThai}
+                </span>
+              </div>
+              <p className="mt-3 text-sm leading-6 text-lambo-hover">
+                Lý do: {item.lyDoAdmin || item.noiDungDieuChuyen || 'Không ghi lý do'}
+              </p>
+              <p className="mt-1 text-xs leading-5 text-lambo-hover">
+                {item.adminXuLy ? `Admin xử lý: ${item.adminXuLy}` : 'Admin xử lý: không ghi nhận'}
+                {item.ngayDieuChuyen && ` · ${new Date(item.ngayDieuChuyen).toLocaleDateString('vi-VN')}`}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }
