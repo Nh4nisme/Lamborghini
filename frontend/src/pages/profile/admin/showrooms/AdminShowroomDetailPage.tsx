@@ -2,26 +2,64 @@ import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { ScrollToTop } from '../../../../components/feedback'
+import { useToast } from '../../../../contexts/ToastContext'
 import {
-  transformShowroomResponse,
+  transformShowroomDetailResponse,
   EMPTY_SHOWROOM,
-  useAdminShowrooms,
+  useAdminShowroomDetail,
+  useCapNhatShowroom,
   ShowroomPageHeader,
   ShowroomPageFooter,
   ShowroomDetailForm,
+  type AdminShowroom,
+  type CapNhatShowroomRequest,
 } from '../../../../features/profile/admin/showrooms'
 
 export default function AdminShowroomDetailPage() {
   const { code } = useParams()
   const navigate = useNavigate()
-  const { data, isLoading } = useAdminShowrooms()
+  const toast = useToast()
+
+  // Parse mã showroom từ SR-001 -> 1
+  const maShowroom = code === 'new' ? null : code ? parseInt(code.replace('SR-', '')) : null
+
+  const { data, isLoading } = useAdminShowroomDetail(maShowroom)
+  const { mutate: capNhatShowroom, isPending } = useCapNhatShowroom()
 
   const showroom = useMemo(() => {
     if (code === 'new') return EMPTY_SHOWROOM
     if (!data) return null
-    const showrooms = transformShowroomResponse(data)
-    return showrooms.find((item) => item.code === code) || null
+    return transformShowroomDetailResponse(data)
   }, [code, data])
+
+  const handleSave = (updatedShowroom: AdminShowroom) => {
+    if (!maShowroom) {
+      toast.error('Chưa hỗ trợ tạo showroom mới')
+      return
+    }
+
+    const request: CapNhatShowroomRequest = {
+      tenShowroom: updatedShowroom.name,
+      diaChi: updatedShowroom.address,
+      khuVuc: updatedShowroom.khuVuc || null,
+      soDienThoai: updatedShowroom.phone || null,
+      gioMoCua: updatedShowroom.gioMoCua || null,
+      gioDongCua: updatedShowroom.gioDongCua || null,
+      trangThai: updatedShowroom.status,
+    }
+
+    capNhatShowroom(
+      { maShowroom, request },
+      {
+        onSuccess: () => {
+          toast.success('Cập nhật showroom thành công!')
+        },
+        onError: (error: Error) => {
+          toast.error('Lỗi khi cập nhật: ' + error.message)
+        },
+      }
+    )
+  }
 
   return (
     <>
@@ -52,10 +90,8 @@ export default function AdminShowroomDetailPage() {
                   key={showroom.code}
                   showroom={showroom}
                   onCancel={() => navigate('/my-space/admin/showrooms')}
-                  onSave={() => {
-                    // TODO: Tích hợp API lưu showroom khi backend có endpoint
-                    console.log('Lưu showroom:', showroom)
-                  }}
+                  onSave={handleSave}
+                  isSaving={isPending}
                 />
               </div>
             ) : (
