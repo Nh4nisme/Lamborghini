@@ -18,11 +18,10 @@ import com.lamborghini.dto.login.response.UserInfo;
 import com.lamborghini.entity.KhachHang;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.entity.TokenBiThuHoi;
-import com.lamborghini.enums.LoaiLichHen;
+
 import com.lamborghini.enums.TrangThaiTaiKhoan;
 import com.lamborghini.enums.VaiTro;
-import com.lamborghini.exception.AccountLockedException;
-import com.lamborghini.exception.FieldValidationExcrption;
+import com.lamborghini.exception.*;
 import com.lamborghini.repository.KhachHangRepository;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.repository.TokenBiThuHoiRepository;
@@ -71,7 +70,7 @@ public class AuthService {
         this.dummyHash = passwordEncoder.encode("khong-ai-biet-mat-khau-nay");
     }
 
-    @Transactional(noRollbackFor = {FieldValidationExcrption.class, AccountLockedException.class})
+    @Transactional(noRollbackFor = {UnauthorizedException.class, ForbiddenException.class, AccountLockedException.class})
     public LoginResponse login(LoginRequest req) {
         String email = req.email().trim().toLowerCase();
         TaiKhoan tk = taiKhoanRepository.findByEmailIgnoreCase(email);
@@ -79,7 +78,7 @@ public class AuthService {
         if (tk == null) {
             // vẫn băm một lần cho tốn thời gian như thật, kẻ xấu không đoán được email có tồn tại qua độ chậm
             passwordEncoder.matches(req.matKhau(), dummyHash);
-            throw new FieldValidationExcrption("login", "Sai thông tin đăng nhập");
+            throw new UnauthorizedException("login", "Sai thông tin đăng nhập");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -93,13 +92,12 @@ public class AuthService {
         if (!passwordEncoder.matches(req.matKhau(), tk.getMatKhau())) {
             taiKhoanRepository.tangSoLanSai(tk.getMaTaiKhoan());
             if (taiKhoanRepository.khoaTamThoi(tk.getMaTaiKhoan(), now.plusSeconds(KHOA_GIAY), TOI_DA_SAI) > 0) throw new AccountLockedException(60);
-            throw new FieldValidationExcrption("login", "Sai thông tin đăng nhập");
+            throw new UnauthorizedException("login", "Sai thông tin đăng nhập");
         }
 
         // 3) mật khẩu đúng nhưng tài khoản bị quản trị khóa (UC033)
         if (tk.getTrangThai() == TrangThaiTaiKhoan.BI_KHOA) {
-            throw new FieldValidationExcrption("locked",
-                    "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên");
+            throw new ForbiddenException("locked", "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên");
         }
 
         // 4) thành công: xóa đếm sai, cấp token
@@ -127,13 +125,13 @@ public class AuthService {
 
 
         if(!req.xacNhanMatKhau().equalsIgnoreCase(req.matKhau())) {
-            throw new FieldValidationExcrption("xacNhanMatKhau", "Mật khẩu xác nhận không khớp");
+            throw new BadRequestException("xacNhanMatKhau", "Mật khẩu xác nhận không khớp");
         }
 
         String email = req.email().trim().toLowerCase();
 
         if(taiKhoanRepository.existsByEmailIgnoreCase(email)) {
-            throw new FieldValidationExcrption("email", "Email đã được sử dụng");
+            throw new ConflictException("email", "Email đã được sử dụng");
         }
 
         // chưa xác thực / token sai / hết hạn / đã dùng → lỗi ở ô email
@@ -152,7 +150,7 @@ public class AuthService {
             taiKhoanRepository.saveAndFlush(tk);                // insert ngay để bắt lỗi trùng
         } catch (DataIntegrityViolationException e) {
             // hai người đăng ký cùng email cùng lúc: ràng buộc unique của db chặn lại
-            throw new FieldValidationExcrption("email", "Email đã được sử dụng");
+            throw new ConflictException("email", "Email đã được sử dụng");
         }
 
         KhachHang khachHang = new KhachHang();
@@ -182,10 +180,10 @@ public class AuthService {
             // xác thực token với Google (kiểm tra hạn dùng, chữ ký, clientId)
             idToken = verifier.verify(req.idToken());
         } catch (Exception e) {
-            throw new FieldValidationExcrption("google", "Xác thực tài khoản Google thất bại");
+            throw new UnauthorizedException("google", "Xác thực tài khoản Google thất bại");
         }
         if (idToken == null) {
-            throw new FieldValidationExcrption("google", "Token Google không hợp lệ hoặc đã hết hạn");
+            throw new UnauthorizedException("google", "Token Google không hợp lệ hoặc đã hết hạn");
         }
 
         // lấy thông tin người dùng từ Payload của Google
@@ -223,8 +221,7 @@ public class AuthService {
             // đã có tài khoản -> kiểm tra trạng thái khóa
             if (taiKhoanRepository.khoaTamThoi(tk.getMaTaiKhoan(), now.plusSeconds(KHOA_GIAY), TOI_DA_SAI) > 0) throw new AccountLockedException(60);
             if (tk.getTrangThai() == TrangThaiTaiKhoan.BI_KHOA) {
-                throw new FieldValidationExcrption("locked",
-                        "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+                throw new ForbiddenException("locked", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
             }
 
             taiKhoanRepository.datLaiKhiDangNhapDung(tk.getMaTaiKhoan());
@@ -242,7 +239,7 @@ public class AuthService {
 
     }
     // UC đổi mật khẩu cho dealer
-    @Transactional(noRollbackFor = {FieldValidationExcrption.class, AccountLockedException.class})
+    @Transactional(noRollbackFor = {BadRequestException.class, AccountLockedException.class})
     public ChangePasswordResponse doiatKhauChoDealer(ChangePasswordRequest req, Integer maTK) {
 
         TaiKhoan tk = taiKhoanRepository.findByMaTaiKhoan(maTK);
@@ -258,16 +255,16 @@ public class AuthService {
         if (!passwordEncoder.matches(req.matKhauHienTai(), tk.getMatKhau())) {
             taiKhoanRepository.tangSoLanSai(tk.getMaTaiKhoan());
             if (taiKhoanRepository.khoaTamThoi(tk.getMaTaiKhoan(), now.plusSeconds(KHOA_GIAY), TOI_DA_SAI) > 0) throw new AccountLockedException(60);
-            throw new FieldValidationExcrption("message", "Mật khẩu hiện tại không khớp");
+            throw new BadRequestException("matKhauHienTai", "Mật khẩu hiện tại không khớp");
         }
 
 
         if(!req.xacNhanMatKhauMoi().equalsIgnoreCase(req.matKhauMoi())) {
-            throw new FieldValidationExcrption("message", "Mật khẩu xác nhận không khớp");
+            throw new BadRequestException("xacNhanMatKhauMoi", "Mật khẩu xác nhận không khớp");
         }
 
         if(passwordEncoder.matches(req.matKhauMoi(), tk.getMatKhau())) {
-            throw new FieldValidationExcrption("message", "Mật khẩu mới phải khác mật khẩu cũ");
+            throw new BadRequestException("matKhauMoi", "Mật khẩu mới phải khác mật khẩu cũ");
         }
 
         tk.setMatKhau(passwordEncoder.encode(req.matKhauMoi()));
@@ -288,7 +285,7 @@ public class AuthService {
         String jti = jwt.getId();
 
         if(jti == null || jti.isBlank()) {
-            throw new FieldValidationExcrption("token", "Token không hợp lệ");
+            throw new UnauthorizedException("token", "Token không hợp lệ");
         }
 
         // không lưu trùng token

@@ -1,69 +1,76 @@
 package com.lamborghini.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Map;
-
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(FieldValidationExcrption.class)
-    public ResponseEntity<Map<String, Object>> handleFieldValidation(
-            FieldValidationExcrption ex) {
-
+    // Xử lý chung cho 400, 401, 403, 404, 409
+    @ExceptionHandler(AppException.class)
+    public ResponseEntity<ApiErrorResponse> handleAppException(AppException ex) {
         return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(Map.of(
-                        "message", ex.getMessage()
+                .status(ex.getStatus())
+                .body(new ApiErrorResponse(
+                        ex.getStatus().value(),
+                        ex.getMessage(),
+                        ex.getField()
                 ));
     }
 
+    // 423 Locked
     @ExceptionHandler(AccountLockedException.class)
-    public ResponseEntity<Map<String, Object>> handleAccountLocked(
-            AccountLockedException ex) {
-
+    public ResponseEntity<ApiErrorResponse> handleAccountLocked(AccountLockedException ex) {
         return ResponseEntity
                 .status(HttpStatus.LOCKED)
-                .body(Map.of(
-                        "message", "Tài khoản của bạn đang bị khóa",
-                        "retryAfterSeconds", ex.getRetryAfterSeconds()
-                 ));
-    }
-
-    //Son: xử lý ResponseStatusException để trả message cho frontend (commit bb01b6f)
-    // Lỗi @Valid trên request body: trả 400 kèm thông điệp của trường đầu tiên vi phạm
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex) {
-
-        String message = ex.getBindingResult().getFieldErrors().stream()
-                .map(e -> e.getDefaultMessage())
-                .findFirst()
-                .orElse("Dữ liệu không hợp lệ");
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                        "status", HttpStatus.BAD_REQUEST.value(),
-                        "message", message
+                .body(new ApiErrorResponse(
+                        HttpStatus.LOCKED.value(),
+                        "Tài khoản của bạn đang bị khóa",
+                        null,
+                        ex.getRetryAfterSeconds()
                 ));
     }
 
-    // Trả kèm lý do lỗi (vd "Tài khoản chưa được gán vào showroom nào") để frontend hiển thị
-    @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, Object>> handleResponseStatus(
-            ResponseStatusException ex) {
+    // 400 Bad Request từ @Valid
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+        FieldError firstError = ex.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .orElse(null);
 
+        String field = firstError != null ? firstError.getField() : null;
+        String message = firstError != null ? firstError.getDefaultMessage() : "Dữ liệu không hợp lệ";
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ApiErrorResponse(HttpStatus.BAD_REQUEST.value(), message, field));
+    }
+
+    // Giữ tương thích với các chỗ đang dùng ResponseStatusException
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiErrorResponse> handleResponseStatus(ResponseStatusException ex) {
         String message = ex.getReason() != null ? ex.getReason() : ex.getStatusCode().toString();
         return ResponseEntity
                 .status(ex.getStatusCode())
-                .body(Map.of(
-                        "status", ex.getStatusCode().value(),
-                        "message", message
+                .body(new ApiErrorResponse(ex.getStatusCode().value(), message));
+    }
+
+    // Fallback 500: log chi tiết ở server, không lộ stacktrace cho client
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception ex) {
+        log.error("Lỗi hệ thống không mong muốn", ex);
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ApiErrorResponse(
+                        HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau"
                 ));
     }
 }

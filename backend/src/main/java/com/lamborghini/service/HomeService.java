@@ -8,6 +8,7 @@ import com.lamborghini.entity.DongXe;
 import com.lamborghini.entity.TinTuc;
 import com.lamborghini.enums.TrangThaiDongXe;
 import com.lamborghini.enums.TrangThaiTinTuc;
+import com.lamborghini.exception.BadRequestException;
 import com.lamborghini.repository.DongXeRepository;
 import com.lamborghini.repository.ShowroomRepository;
 import com.lamborghini.repository.TinTucRepository;
@@ -60,8 +61,7 @@ public class HomeService {
     public List<XeCauHinhResponse> searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(Integer maDongXe, String keyword, BigInteger minPrice, BigInteger maxPrice) {
 
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Giá thấp nhất không được lớn hơn giá cao nhất");
+            throw new BadRequestException("Giá thấp nhất không được lớn hơn giá cao nhất");
         }
 
         return xeRepository.searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(maDongXe, keyword, minPrice, maxPrice)

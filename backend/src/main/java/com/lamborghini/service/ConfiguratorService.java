@@ -10,16 +10,14 @@ import com.lamborghini.dto.cauhinh.request.LuuCauHinhRequest;
 import com.lamborghini.dto.event.LuuCauHinhEvent;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.entity.*;
-import com.lamborghini.exception.FieldValidationExcrption;
+import com.lamborghini.exception.ConflictException;
 import com.lamborghini.exception.NotFoundException;
 import com.lamborghini.repository.*;
 import com.lamborghini.util.MaChiaSeUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
@@ -66,7 +64,7 @@ public class ConfiguratorService {
         Xe xe = xeRepository.findByMaXe(req.maXe());
 
         if(cauHinhRepository.existsByTaiKhoan_MaTaiKhoanAndTenCauHinh(maTK, req.tenCauHinh())) {
-            throw new FieldValidationExcrption("tenCauHinh",  "Đã tồn tại tên cấu hình này trong tài khoản của bạn");
+            throw new ConflictException("tenCauHinh", "Đã tồn tại tên cấu hình này trong tài khoản của bạn");
         }
 
         TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTK);
@@ -139,7 +137,7 @@ public class ConfiguratorService {
         String normalizedMaChiaSe = maChiaSe.trim().toUpperCase();
 
         CauHinh cauHinh = cauHinhRepository.findByMaChiaSe(normalizedMaChiaSe)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mã chia sẻ không tồn tại"));
+                .orElseThrow(() -> new NotFoundException("Mã chia sẻ không tồn tại"));
 
         ChiTietCauHinh chiTiet = cauHinh.getChiTietCauHinh();
 

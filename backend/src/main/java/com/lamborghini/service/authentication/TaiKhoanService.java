@@ -4,6 +4,9 @@ import com.lamborghini.dto.profile.request.UpdateProfileRequest;
 import com.lamborghini.dto.taikhoan.reponse.TaiKhoanResponse;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.enums.VaiTro;
+import com.lamborghini.exception.ForbiddenException;
+import com.lamborghini.exception.NotFoundException;
+import com.lamborghini.exception.UnauthorizedException;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.repository.NhanVienRepository;
 import com.lamborghini.dto.profile.response.DealerProfileResponse;
@@ -33,7 +36,7 @@ public class TaiKhoanService {
     //Son - lấy tài khoản theo mã
     public TaiKhoanResponse getTaiKhoanTheoMa(Integer maTaiKhoan) {
         TaiKhoan tk = taiKhoanRepository.findById(maTaiKhoan)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy tài khoản"));
         return chuyenThanhResponse(tk);
     } //Son
 
@@ -47,7 +50,7 @@ public class TaiKhoanService {
     //Son - lấy User theo mã
     public TaiKhoanResponse getUserTheoMa(Integer maTaiKhoan) {
         TaiKhoan tk = taiKhoanRepository.findByMaTaiKhoanAndVaiTro(maTaiKhoan, VaiTro.CUSTOMER)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy tài khoản"));
         return chuyenThanhResponse(tk);
     } //Son
 
@@ -61,14 +64,14 @@ public class TaiKhoanService {
     //Son - lấy Dealer theo mã
     public TaiKhoanResponse getDealerTheoMa(Integer maTaiKhoan) {
         TaiKhoan tk = taiKhoanRepository.findByMaTaiKhoanAndVaiTro(maTaiKhoan, VaiTro.DEALER)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy tài khoản"));
         return chuyenThanhResponse(tk);
     } //Son
 
     //Son - cập nhật User
     public TaiKhoanResponse updateUser(Integer maTaiKhoan, UpdateProfileRequest request) {
         TaiKhoan tk = taiKhoanRepository.findByMaTaiKhoanAndVaiTro(maTaiKhoan, VaiTro.CUSTOMER)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản USER"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy tài khoản USER"));
         
         if (request.hoTen() != null && !request.hoTen().isBlank()) {
             tk.setHoTen(request.hoTen().trim());
@@ -84,7 +87,7 @@ public class TaiKhoanService {
     //Son - cập nhật Dealer
     public TaiKhoanResponse updateDealer(Integer maTaiKhoan, UpdateProfileRequest request) {
         TaiKhoan tk = taiKhoanRepository.findByMaTaiKhoanAndVaiTro(maTaiKhoan, VaiTro.DEALER)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản DEALER"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy tài khoản DEALER"));
         
         if (request.hoTen() != null && !request.hoTen().isBlank()) {
             tk.setHoTen(request.hoTen().trim());
@@ -101,10 +104,10 @@ public class TaiKhoanService {
     //Son - UC013/UC021: cập nhật profile của tôi
     public TaiKhoanResponse updateProfileCuaToi(Integer maTK, UpdateProfileRequest request) {
         TaiKhoan tk = taiKhoanRepository.findById(maTK)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy tài khoản đang đăng nhập"));
+                .orElseThrow(() -> new UnauthorizedException("Không tìm thấy tài khoản đang đăng nhập"));
         if (tk.getVaiTro() == VaiTro.DEALER) return updateDealer(maTK, request);
         if (tk.getVaiTro() == VaiTro.CUSTOMER) return updateUser(maTK, request);
-        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản này không sửa hồ sơ tại đây");
+        throw new ForbiddenException("Tài khoản này không sửa hồ sơ tại đây");
     } //Son
 
     // UC021: hồ sơ Dealer kèm showroom thật lấy từ bảng nhan_vien
@@ -113,7 +116,7 @@ public class TaiKhoanService {
     public DealerProfileResponse getDealerProfile(Integer maTK) {
         NhanVien nv = nhanVienRepository.findByTaiKhoan_MaTaiKhoan(maTK);
         if (nv == null) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản chưa được gán vào showroom nào");
+            throw new ForbiddenException("Tài khoản chưa được gán vào showroom nào");
         }
         TaiKhoan tk = nv.getTaiKhoan();
         return new DealerProfileResponse(tk.getMaTaiKhoan(), nv.getMaNV(), tk.getHoTen(), tk.getEmail(), tk.getSdt(),
