@@ -61,4 +61,13 @@ public interface ShowroomRepository extends JpaRepository<Showroom, Integer> {
             "LEFT JOIN quan_tri_vien qt ON qt.ma_qt = s.ma_qt\n" +
             "WHERE qt.ma_tk = :maTK", nativeQuery = true)
     List<ShowroomResponse> getShowroomDuocQuanLyBoiAdminDangLogin(Integer maTK);
+
+    @Query(value = "SELECT s.ma_showroom FROM showroom s " +
+            "JOIN quan_tri_vien qt ON s.ma_qt = qt.ma_qt " +
+            "WHERE qt.ma_tk = :maTK", nativeQuery = true)
+    List<Integer> findManagedShowroomIdsByAdminMaTK(@Param("maTK") Integer maTK);
+
+    long countByTrangThai(TrangThaiShowroom trangThai);
+
+    long countByTrangThaiAndMaShowroomIn(TrangThaiShowroom trangThai, List<Integer> showroomIds);
 }

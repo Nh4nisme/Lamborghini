@@ -1,6 +1,7 @@
 package com.lamborghini.repository;
 
 import com.lamborghini.entity.TuyChonCauHinh;
+import com.lamborghini.enums.TrangThaiTuyChonCauHinh;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -54,6 +55,6 @@ public interface TuyChonCauHinhRepository extends JpaRepository<TuyChonCauHinh, 
             @Param("loaiMau") String loaiMau
     );
 
-
+    long countByTrangThai(TrangThaiTuyChonCauHinh trangThai);
 
 }

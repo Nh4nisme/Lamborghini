@@ -110,6 +110,10 @@ public class SecurityConfig {
                         // Appointments: specific rules trước
                         .requestMatchers("/api/admin/appointments/qlshowroom").hasRole("ADMIN_QUAN_LY_SHOWROOM")
                         .requestMatchers("/api/admin/appointments/**").hasAnyRole("SUPER_ADMIN", "ADMIN_QUAN_LY_SHOWROOM")
+                        .requestMatchers("/api/admin/statistics/overview", "/api/admin/statistics/appointments", "/api/admin/statistics/export-pdf")
+                                .hasAnyRole("SUPER_ADMIN", "ADMIN", "ADMIN_QUAN_LY_SHOWROOM")
+                        .requestMatchers("/api/admin/statistics/**")
+                                .hasAnyRole("SUPER_ADMIN", "ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/dealer/**").hasRole("DEALER")
                         .requestMatchers("/api/ai-assistant/reindex").hasRole("SUPER_ADMIN")

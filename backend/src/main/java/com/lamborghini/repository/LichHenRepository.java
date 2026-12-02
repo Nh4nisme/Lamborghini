@@ -2,6 +2,7 @@ package com.lamborghini.repository;
 
 import com.lamborghini.dto.dealer.lichhen.response.KhachHangLichHen;
 import com.lamborghini.entity.LichHen;
+import com.lamborghini.enums.TrangThaiLichHen;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -122,5 +123,120 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
             "WHERE lh.trangThaiLichHen = com.lamborghini.enums.TrangThaiLichHen.DA_XAC_NHAN " +
             "AND lh.thoiGianHen > :from AND lh.thoiGianHen <= :to")
     List<LichHen> findLichSapDienRaDeNhac(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    // ==================== ADMIN STATISTICS ====================
+
+    @Query("SELECT COUNT(DISTINCT lh.khachHang.maKhachHang) FROM LichHen lh " +
+            "WHERE lh.khachHang IS NOT NULL AND lh.showroom.maShowroom IN :showroomIds")
+    long countDistinctCustomersByShowroomIds(@Param("showroomIds") List<Integer> showroomIds);
+
+    @Query("SELECT COUNT(DISTINCT lh.khachHang.maKhachHang) FROM LichHen lh " +
+            "WHERE lh.khachHang IS NOT NULL AND lh.showroom.maShowroom IN :showroomIds " +
+            "AND lh.ngayTao >= :start AND lh.ngayTao < :end")
+    long countDistinctCustomersInRangeByShowroomIds(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("showroomIds") List<Integer> showroomIds);
+
+    long countByNgayTaoGreaterThanEqualAndNgayTaoLessThan(LocalDateTime start, LocalDateTime end);
+
+    long countByNgayTaoGreaterThanEqualAndNgayTaoLessThanAndShowroom_MaShowroomIn(
+            LocalDateTime start, LocalDateTime end, List<Integer> showroomIds);
+
+    long countByTrangThaiLichHen(TrangThaiLichHen status);
+
+    long countByTrangThaiLichHenAndShowroom_MaShowroomIn(
+            TrangThaiLichHen status, List<Integer> showroomIds);
+
+    long countByTrangThaiLichHenAndThoiGianHenGreaterThanEqual(
+            TrangThaiLichHen status, LocalDateTime now);
+
+    long countByTrangThaiLichHenAndThoiGianHenGreaterThanEqualAndShowroom_MaShowroomIn(
+            TrangThaiLichHen status, LocalDateTime now, List<Integer> showroomIds);
+
+    @Query("SELECT lh.trangThaiLichHen, COUNT(lh) FROM LichHen lh " +
+            "WHERE lh.ngayTao >= :start AND lh.ngayTao < :end " +
+            "GROUP BY lh.trangThaiLichHen")
+    List<Object[]> countStatusesInRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    @Query("SELECT lh.trangThaiLichHen, COUNT(lh) FROM LichHen lh " +
+            "WHERE lh.ngayTao >= :start AND lh.ngayTao < :end " +
+            "AND lh.showroom.maShowroom IN :showroomIds " +
+            "GROUP BY lh.trangThaiLichHen")
+    List<Object[]> countStatusesInRangeByShowrooms(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("showroomIds") List<Integer> showroomIds);
+
+    @Query("SELECT lh.showroom.maShowroom, lh.showroom.tenShowroom, COUNT(lh) " +
+            "FROM LichHen lh " +
+            "WHERE lh.ngayTao >= :start AND lh.ngayTao < :end " +
+            "GROUP BY lh.showroom.maShowroom, lh.showroom.tenShowroom " +
+            "ORDER BY COUNT(lh) DESC")
+    List<Object[]> countByShowroomInRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    @Query("SELECT lh.showroom.maShowroom, lh.showroom.tenShowroom, COUNT(lh) " +
+            "FROM LichHen lh " +
+            "WHERE lh.ngayTao >= :start AND lh.ngayTao < :end " +
+            "AND lh.showroom.maShowroom IN :showroomIds " +
+            "GROUP BY lh.showroom.maShowroom, lh.showroom.tenShowroom " +
+            "ORDER BY COUNT(lh) DESC")
+    List<Object[]> countByShowroomInRangeFiltered(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("showroomIds") List<Integer> showroomIds);
+
+    @Query("SELECT nv.maNV, nv.taiKhoan.hoTen, nv.showroom.tenShowroom, COUNT(lh) " +
+            "FROM LichHen lh JOIN lh.nhanVien nv " +
+            "WHERE lh.trangThaiLichHen = :status " +
+            "AND lh.ngayTao >= :start AND lh.ngayTao < :end " +
+            "GROUP BY nv.maNV, nv.taiKhoan.hoTen, nv.showroom.tenShowroom " +
+            "ORDER BY COUNT(lh) DESC")
+    List<Object[]> countConfirmedByDealerInRange(
+            @Param("status") TrangThaiLichHen status,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    @Query("SELECT nv.maNV, nv.taiKhoan.hoTen, nv.showroom.tenShowroom, COUNT(lh) " +
+            "FROM LichHen lh JOIN lh.nhanVien nv " +
+            "WHERE lh.trangThaiLichHen = :status " +
+            "AND lh.ngayTao >= :start AND lh.ngayTao < :end " +
+            "AND lh.showroom.maShowroom IN :showroomIds " +
+            "GROUP BY nv.maNV, nv.taiKhoan.hoTen, nv.showroom.tenShowroom " +
+            "ORDER BY COUNT(lh) DESC")
+    List<Object[]> countConfirmedByDealerInRangeFiltered(
+            @Param("status") TrangThaiLichHen status,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("showroomIds") List<Integer> showroomIds);
+
+    @Query("SELECT lh.maLichHen, lh.hoTenLienHe, lh.xe.tenPhienBan, lh.thoiGianHen, lh.showroom.tenShowroom " +
+            "FROM LichHen lh " +
+            "WHERE lh.trangThaiLichHen = :status AND lh.nhanVien IS NULL " +
+            "ORDER BY lh.ngayTao DESC")
+    List<Object[]> findPendingUnassigned(
+            @Param("status") TrangThaiLichHen status,
+            Pageable pageable);
+
+    @Query("SELECT lh.maLichHen, lh.hoTenLienHe, lh.xe.tenPhienBan, lh.thoiGianHen, lh.showroom.tenShowroom " +
+            "FROM LichHen lh " +
+            "WHERE lh.trangThaiLichHen = :status AND lh.nhanVien IS NULL " +
+            "AND lh.showroom.maShowroom IN :showroomIds " +
+            "ORDER BY lh.ngayTao DESC")
+    List<Object[]> findPendingUnassignedByShowrooms(
+            @Param("status") TrangThaiLichHen status,
+            @Param("showroomIds") List<Integer> showroomIds,
+            Pageable pageable);
+
+    @Query("SELECT COUNT(DISTINCT lh.cauHinh.maCauHinh) FROM LichHen lh " +
+            "WHERE lh.cauHinh IS NOT NULL " +
+            "AND lh.cauHinh.ngayTao >= :start AND lh.cauHinh.ngayTao < :end")
+    long countDistinctAttachedCauHinhInRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
 
 }
