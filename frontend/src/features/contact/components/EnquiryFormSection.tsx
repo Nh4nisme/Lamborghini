@@ -78,7 +78,7 @@ export function EnquiryFormSection() {
   const maXe = usingConfigurator ? lockedMaXe : modelDetail?.xe.maXe
 
   const activeShowrooms = useMemo(
-    () => showrooms.filter((s) => !s.trangThai || s.trangThai === 'HOAT_DONG'),
+    () => showrooms.filter((s) => !s.trangThaiShowroom || s.trangThaiShowroom === 'HOAT_DONG'),
     [showrooms],
   )
 

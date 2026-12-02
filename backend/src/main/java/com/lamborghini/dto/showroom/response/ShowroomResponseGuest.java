@@ -5,6 +5,7 @@ import java.sql.Time;
 
 
 public record ShowroomResponseGuest(
+        Integer maShowroom,
         String tenShowroom,
         String diaChi,
         String khuVuc,
