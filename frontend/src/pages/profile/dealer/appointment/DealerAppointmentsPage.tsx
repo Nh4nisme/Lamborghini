@@ -22,6 +22,7 @@ export default function DealerAppointmentsPage() {
     const { data, isLoading, isError, error } = useDealerAppointments()
     const [query, setQuery] = useState('')
     const [status, setStatus] = useState<DealerStatusFilter>('ALL')
+    const [date, setDate] = useState('')
     const [page, setPage] = useState(1)
 
     const appointments = useMemo(() => {
@@ -33,7 +34,8 @@ export default function DealerAppointmentsPage() {
         const thisMonth = today.slice(0, 7)
         return {
             pending: appointments.filter((item) => item.trangThai === 'CHO_XAC_NHAN').length,
-            today: appointments.filter((item) => item.ngayHen === today).length,
+            // ngayHen là LocalDateTime ("2026-12-02T10:00:00"), chỉ so phần ngày
+            today: appointments.filter((item) => item.ngayHen.slice(0, 10) === today).length,
             confirmedThisMonth: appointments.filter(
                 (item) => item.trangThai === 'DA_XAC_NHAN' && item.ngayHen.startsWith(thisMonth)
             ).length,
@@ -44,13 +46,14 @@ export default function DealerAppointmentsPage() {
         const keyword = query.trim().toLowerCase()
         return appointments.filter((item) => {
             if (status !== 'ALL' && item.trangThai !== status) return false
+            if (date && item.ngayHen.slice(0, 10) !== date) return false
             if (!keyword) return true
             return (
                 item.tenKhachHang.toLowerCase().includes(keyword) ||
                 item.maYeuCau.toLowerCase().includes(keyword)
             )
         })
-    }, [appointments, query, status])
+    }, [appointments, query, status, date])
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
     const currentPage = Math.min(page, totalPages)
@@ -76,6 +79,11 @@ export default function DealerAppointmentsPage() {
                     }}
                     onStatusChange={(value) => {
                         setStatus(value)
+                        setPage(1)
+                    }}
+                    date={date}
+                    onDateChange={(value) => {
+                        setDate(value)
                         setPage(1)
                     }}
                 />

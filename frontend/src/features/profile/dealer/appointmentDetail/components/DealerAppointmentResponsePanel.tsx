@@ -53,7 +53,7 @@ export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResp
             ) : (
                 <>
                     <p className="mt-4 font-barlow text-base leading-6 text-lambo-hover">
-                        Kiểm tra lịch của showroom trước khi xác nhận. Khách hàng sẽ được thông báo qua email.
+                        Kiểm tra lịch của showroom trước khi xác nhận.
                     </p>
 
                     <div className="mt-auto flex flex-col gap-4 pt-10">

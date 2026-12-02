@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { LoadingScreen } from '../components/feedback'
 import { http } from '../api/http'
+import { gsap } from 'gsap'
+import { getModelFolder } from '../features/model/data'
 
 /* -------------------------------------------------------------------------- */
 /*  Types & Data Structures                                                   */
@@ -52,7 +54,8 @@ interface CarSearchResult {
     powerCV: string
     acceleration: string
     topSpeed: string
-    priceUSD: number
+    /** Giá khởi điểm (VND) từ xe.giaKhoiDiem */
+    priceVND: number
     engineType: 'V12 PHEV' | 'V8 PHEV' | 'V10 NA'
     category: 'Supercar' | 'Super SUV'
     image: string
@@ -74,13 +77,21 @@ function mapXeToCarSearchResult(xe: Xe): CarSearchResult {
         powerCV: xe.congSuat?.toString() || '0',
         acceleration: xe.giaToc ? `${(xe.giaToc / 10).toFixed(1)} s` : 'N/A',
         topSpeed: xe.tocDoToiDa?.toString() || '0',
-        priceUSD: xe.giaKhoiDiem || 0,
+        priceVND: xe.giaKhoiDiem || 0,
         engineType,
         category: 'Supercar',
         image: xe.hinhAnh || '/placeholder.jpg',
         modelDetailId: xe.maXe,
     }
 }
+
+// Khoảng giá lọc tính bằng VND, khớp đơn vị giaKhoiDiem trong DB (xe hiện có từ 15,5 đến 38 tỷ).
+// Hai đầu mút nghĩa là không lọc: chỉ gửi minPrice/maxPrice khi người dùng kéo vào trong.
+const PRICE_MIN = 10_000_000_000
+const PRICE_MAX = 40_000_000_000
+const PRICE_STEP = 500_000_000
+
+const formatTy = (value: number) => `${(value / 1_000_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tỷ`
 
 const EXPLORE_CATEGORIES = [
     {
@@ -114,92 +125,109 @@ const EXPLORE_CATEGORIES = [
 ]
 
 /* -------------------------------------------------------------------------- */
-/*  3D Tilt Car Card Component                                                */
+/*  Car Card: hover = zoom out rồi lần lượt chuyển qua ảnh của model          */
 /* -------------------------------------------------------------------------- */
 
-interface TiltCardProps {
+// Ảnh lúc nghỉ hơi phóng to; hover thì thu về 1 (zoom out), mỗi ảnh mới vào cũng zoom out như vậy
+const REST_SCALE = 1.12
+const HOLD_SECONDS = 1.4
+const FADE_SECONDS = 0.6
+const ZOOM_SECONDS = 1.8
+
+/** Ảnh card + các ảnh dùng trên trang /models/:id của model đó (bỏ trùng). */
+function modelImagesFor(car: CarSearchResult): string[] {
+    const folder = getModelFolder(car.name)
+    const images = [
+        car.image,
+        `/Images/model-detail/${folder}/exterior.webp`,
+        `/Images/model-detail/${folder}/interior.webp`,
+    ]
+    return images.filter((src, i) => src && images.indexOf(src) === i)
+}
+
+interface CarCardProps {
     car: CarSearchResult
     onConfigure: (id: number) => void
     onRequestQuote: (car: CarSearchResult) => void
 }
 
-const TiltCard: React.FC<TiltCardProps> = ({ car, onConfigure, onRequestQuote }) => {
-    const cardRef = useRef<HTMLDivElement>(null)
-    const [rotateX, setRotateX] = useState(0)
-    const [rotateY, setRotateY] = useState(0)
-    const [glarePosition, setGlarePosition] = useState({ x: 50, y: 50 })
-    const [isHovered, setIsHovered] = useState(false)
+const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) => {
+    const images = modelImagesFor(car)
+    const frameRefs = useRef<(HTMLImageElement | null)[]>([])
+    const timelineRef = useRef<gsap.core.Timeline | null>(null)
 
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (!cardRef.current) return
-        const rect = cardRef.current.getBoundingClientRect()
-        const x = e.clientX - rect.left
-        const y = e.clientY - rect.top
+    useEffect(() => () => {
+        timelineRef.current?.kill()
+    }, [])
 
-        const centerX = rect.width / 2
-        const centerY = rect.height / 2
+    const handleMouseEnter = () => {
+        const frames = frameRefs.current.filter((f): f is HTMLImageElement => !!f)
+        if (frames.length === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-        // Rotate angles: max ±8 degrees
-        const rotX = ((y - centerY) / centerY) * -8
-        const rotY = ((x - centerX) / centerX) * 8
+        timelineRef.current?.kill()
+        const tl = gsap.timeline()
+        tl.to(frames[0], { scale: 1, duration: ZOOM_SECONDS, ease: 'power3.out' })
 
-        setRotateX(rotX)
-        setRotateY(rotY)
-        setGlarePosition({
-            x: (x / rect.width) * 100,
-            y: (y / rect.height) * 100,
-        })
+        if (frames.length > 1) {
+            const loop = gsap.timeline({ repeat: -1 })
+            frames.forEach((current, i) => {
+                const next = frames[(i + 1) % frames.length]
+                loop.to({}, { duration: HOLD_SECONDS })
+                    .set(current, { zIndex: 1 })
+                    .set(next, { zIndex: 2, scale: REST_SCALE, autoAlpha: 0 })
+                    .to(next, { autoAlpha: 1, duration: FADE_SECONDS, ease: 'power1.out' })
+                    .to(next, { scale: 1, duration: ZOOM_SECONDS, ease: 'power3.out' }, '<')
+                    .set(current, { autoAlpha: 0 }, `<${FADE_SECONDS}`)
+            })
+            tl.add(loop, FADE_SECONDS)
+        }
+        timelineRef.current = tl
     }
 
-    const handleMouseEnter = () => setIsHovered(true)
     const handleMouseLeave = () => {
-        setIsHovered(false)
-        setRotateX(0)
-        setRotateY(0)
+        const frames = frameRefs.current.filter((f): f is HTMLImageElement => !!f)
+        timelineRef.current?.kill()
+        timelineRef.current = null
+        if (frames.length === 0) return
+        // Quay về ảnh đầu, phóng to lại như lúc nghỉ
+        gsap.set(frames[0], { zIndex: 2 })
+        gsap.to(frames[0], { autoAlpha: 1, scale: REST_SCALE, duration: 0.5, ease: 'power2.out' })
+        gsap.to(frames.slice(1), { autoAlpha: 0, duration: 0.5, onComplete: () => gsap.set(frames.slice(1), { zIndex: 0 }) })
     }
 
     return (
         <div
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            style={{
-                perspective: '1000px',
-            }}
-            className="group relative flex flex-col justify-between overflow-hidden rounded-xs border border-white/10 bg-[#0e0f13] transition-all duration-300 hover:border-lambo-primary/50 hover:shadow-2xl hover:shadow-lambo-primary/10"
+            className="group relative flex flex-col justify-between overflow-hidden rounded-xs border border-white/10 bg-[#0e0f13] transition-colors duration-300 hover:border-lambo-primary/50 hover:shadow-2xl hover:shadow-lambo-primary/10"
         >
-            <div
-                style={{
-                    transform: isHovered
-                        ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`
-                        : 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
-                    transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.5s ease-out',
-                }}
-                className="flex flex-col h-full justify-between"
-            >
+            <div className="flex flex-col h-full justify-between">
                 {/* 1. Header Image Banner */}
                 <div className="relative aspect-16/10 w-full overflow-hidden bg-neutral-950">
-                    <img
-                        src={car.image}
-                        alt={car.name}
-                        className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f13] via-transparent to-black/30" />
-
-                    {/* Specular Glare Effect on Hover */}
-                    {isHovered && (
-                        <div
-                            className="pointer-events-none absolute inset-0 opacity-20 mix-blend-overlay transition-opacity duration-300"
-                            style={{
-                                background: `radial-gradient(circle at ${glarePosition.x}% ${glarePosition.y}%, rgba(255,255,255,0.8) 0%, transparent 60%)`,
+                    {images.map((src, i) => (
+                        <img
+                            key={src}
+                            ref={(el) => {
+                                frameRefs.current[i] = el
                             }}
+                            src={src}
+                            alt={i === 0 ? car.name : ''}
+                            aria-hidden={i === 0 ? undefined : true}
+                            decoding="async"
+                            style={{
+                                transform: `scale(${REST_SCALE})`,
+                                opacity: i === 0 ? 1 : 0,
+                                visibility: i === 0 ? 'visible' : 'hidden',
+                                zIndex: i === 0 ? 2 : 0,
+                            }}
+                            className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
                         />
-                    )}
+                    ))}
+                    <div className="absolute inset-0 z-[3] bg-gradient-to-t from-[#0e0f13] via-transparent to-black/30" />
 
-                    {/* Top Right Price Tag */}
-                    <div className="absolute top-3 right-3 rounded-xs bg-black/70 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono font-bold text-lambo-primary border border-white/10">
-                        ${car.priceUSD.toLocaleString()} USD
+                {/* Top Right Price Tag */}
+                    <div className="absolute z-[4] top-3 right-3 rounded-xs bg-black/70 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono font-bold text-lambo-primary border border-white/10">
+                        {car.priceVND.toLocaleString('vi-VN')} ₫
                     </div>
                 </div>
 
@@ -302,7 +330,7 @@ export default function SearchPage() {
 
     // Price range filter
     const [isPriceDropdownOpen, setIsPriceDropdownOpen] = useState(false)
-    const [priceRange, setPriceRange] = useState<[number, number]>([200000, 800000])
+    const [priceRange, setPriceRange] = useState<[number, number]>([PRICE_MIN, PRICE_MAX])
 
     // More filters
     const [isMoreFiltersOpen, setIsMoreFiltersOpen] = useState(false)
@@ -345,8 +373,8 @@ export default function SearchPage() {
                         const data = await http<Xe[]>(
                             `/home/search?maDongXe=${series.maDongXe}` +
                             (keyword ? `&keyword=${encodeURIComponent(keyword)}` : '') +
-                            (priceRange[0] > 200000 ? `&minPrice=${priceRange[0]}` : '') +
-                            (priceRange[1] < 800000 ? `&maxPrice=${priceRange[1]}` : '')
+                            (priceRange[0] > PRICE_MIN ? `&minPrice=${priceRange[0]}` : '') +
+                            (priceRange[1] < PRICE_MAX ? `&maxPrice=${priceRange[1]}` : '')
                         )
                         return data.map(mapXeToCarSearchResult)
                     } catch {
@@ -363,8 +391,8 @@ export default function SearchPage() {
                     const data = await http<Xe[]>(
                         `/home/search?maDongXe=${selectedSeries.maDongXe}` +
                         (keyword ? `&keyword=${encodeURIComponent(keyword)}` : '') +
-                        (priceRange[0] > 200000 ? `&minPrice=${priceRange[0]}` : '') +
-                        (priceRange[1] < 800000 ? `&maxPrice=${priceRange[1]}` : '')
+                        (priceRange[0] > PRICE_MIN ? `&minPrice=${priceRange[0]}` : '') +
+                        (priceRange[1] < PRICE_MAX ? `&maxPrice=${priceRange[1]}` : '')
                     )
                     allResults = data.map(mapXeToCarSearchResult)
                 }
@@ -391,14 +419,14 @@ export default function SearchPage() {
         keyword.trim().length > 0 ||
         selectedModelFilter !== 'ALL' ||
         selectedEngine !== 'ALL' ||
-        priceRange[0] > 200000 ||
-        priceRange[1] < 800000
+        priceRange[0] > PRICE_MIN ||
+        priceRange[1] < PRICE_MAX
 
     // Reset Handler: Trigger LoadingScreen for 600ms, then reset all filters
     const handleResetAll = () => {
         setKeyword('')
         setSelectedModelFilter('ALL')
-        setPriceRange([200000, 800000])
+        setPriceRange([PRICE_MIN, PRICE_MAX])
         setSelectedEngine('ALL')
         setIsModelDropdownOpen(false)
         setIsPriceDropdownOpen(false)
@@ -568,7 +596,7 @@ export default function SearchPage() {
                                     PRICE RANGE
                                 </span>
                                 <span className="block text-[11px] text-lambo-primary font-mono mt-1">
-                                    ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()} USD
+                                    {formatTy(priceRange[0])} – {formatTy(priceRange[1])} VNĐ
                                 </span>
                             </div>
                             {isPriceDropdownOpen ? (
@@ -581,26 +609,47 @@ export default function SearchPage() {
                         {/* Price Range Slider Popup */}
                         {isPriceDropdownOpen && (
                             <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#16171c] border border-neutral-700 shadow-2xl p-4 animate-fade-in space-y-4">
-                                <div className="flex items-center justify-between text-xs font-mono text-neutral-300">
-                                    <span>Min: ${priceRange[0].toLocaleString()}</span>
-                                    <span>Max: ${priceRange[1].toLocaleString()}</span>
-                                </div>
-                                <input
-                                    type="range"
-                                    min={200000}
-                                    max={800000}
-                                    step={25000}
-                                    value={priceRange[1]}
-                                    onChange={(e) =>
-                                        setPriceRange([priceRange[0], Number(e.target.value)])
-                                    }
-                                    className="w-full accent-lambo-primary cursor-pointer"
-                                />
+                                <label className="block space-y-1.5">
+                                    <span className="flex items-center justify-between text-xs font-mono text-neutral-300">
+                                        <span>Từ</span>
+                                        <span>{formatTy(priceRange[0])}</span>
+                                    </span>
+                                    <input
+                                        type="range"
+                                        min={PRICE_MIN}
+                                        max={PRICE_MAX}
+                                        step={PRICE_STEP}
+                                        value={priceRange[0]}
+                                        onChange={(e) =>
+                                            setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])
+                                        }
+                                        aria-label="Giá thấp nhất"
+                                        className="w-full accent-lambo-primary cursor-pointer"
+                                    />
+                                </label>
+                                <label className="block space-y-1.5">
+                                    <span className="flex items-center justify-between text-xs font-mono text-neutral-300">
+                                        <span>Đến</span>
+                                        <span>{formatTy(priceRange[1])}</span>
+                                    </span>
+                                    <input
+                                        type="range"
+                                        min={PRICE_MIN}
+                                        max={PRICE_MAX}
+                                        step={PRICE_STEP}
+                                        value={priceRange[1]}
+                                        onChange={(e) =>
+                                            setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])
+                                        }
+                                        aria-label="Giá cao nhất"
+                                        className="w-full accent-lambo-primary cursor-pointer"
+                                    />
+                                </label>
                                 <div className="flex justify-end gap-2">
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            setPriceRange([200000, 800000])
+                                            setPriceRange([PRICE_MIN, PRICE_MAX])
                                             setIsPriceDropdownOpen(false)
                                         }}
                                         className="text-[10px] uppercase font-bold text-neutral-400 hover:text-white px-2 py-1"
@@ -734,7 +783,7 @@ export default function SearchPage() {
                         ) : filteredResults.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
                                 {filteredResults.map((car) => (
-                                    <TiltCard
+                                    <CarCard
                                         key={car.id}
                                         car={car}
                                         onConfigure={handleConfigure}

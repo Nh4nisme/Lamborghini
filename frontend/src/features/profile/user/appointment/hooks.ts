@@ -18,8 +18,20 @@ export const useCancelAppointment = () => {
     const queryClient = useQueryClient()
     return useMutation({
         mutationFn: appointmentApi.cancelAppointment,
-        onSuccess: () => {
+        onSuccess: (_data, id) => {
             queryClient.invalidateQueries({ queryKey: ['my-appointments'] })
+            queryClient.invalidateQueries({ queryKey: ['appointment-detail', id] })
+        },
+    })
+}
+
+export const useRescheduleAppointment = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: appointmentApi.rescheduleAppointment,
+        onSuccess: (_data, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ['my-appointments'] })
+            queryClient.invalidateQueries({ queryKey: ['appointment-detail', id] })
         },
     })
 }

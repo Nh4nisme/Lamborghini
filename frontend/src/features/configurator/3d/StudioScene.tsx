@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import type { CarConfiguration, CameraPreset, RimOption, TireOption } from '../types';
 import { LamborghiniRevueltoModel } from './CarModel';
-import { getGlbModelProfile } from './glbModelProfiles';
+import { getGlbModelProfile, type CockpitView } from './glbModelProfiles';
 import {
   applyInteriorPalette,
   createInteriorMaterialSet,
@@ -31,6 +31,12 @@ import {
   type WheelTemplate,
 } from './wheelSwap';
 import { UploadCloud, CheckCircle2 } from 'lucide-react';
+
+// Nền studio 3D: đen hoặc trắng tuyệt đối theo theme
+const studioBackground = (theme: string | undefined) => (theme === 'light' ? '#ffffff' : '#000000');
+// Độ đậm bóng xe trên sàn (sàn dùng ShadowMaterial nên chỉ thấy bóng)
+const FLOOR_SHADOW_OPACITY_LIGHT = 0.18;
+const FLOOR_SHADOW_OPACITY_DARK = 0.6;
 
 interface StudioSceneProps {
   config: CarConfiguration;
@@ -77,6 +83,29 @@ const CAMERA_POSITIONS: Record<CameraPreset, { pos: THREE.Vector3; target: THREE
   },
 };
 
+const ORBIT_MIN_DISTANCE = 1.8;
+const ORBIT_MAX_DISTANCE = 10;
+// Trong cabin, tâm quay đặt sát trước mắt: kéo chuột là nhìn quanh tại chỗ, camera không bị đẩy ra ngoài xe.
+const COCKPIT_ORBIT_RADIUS = 0.08;
+
+interface CameraShot {
+  pos: THREE.Vector3;
+  target: THREE.Vector3;
+  inCabin: boolean;
+}
+
+/** Góc nhìn cho preset; riêng nội thất lấy vị trí ghế lái đo theo từng model GLB. */
+const resolveCameraShot = (preset: CameraPreset, cockpit: CockpitView | null): CameraShot | null => {
+  if (preset === 'cockpit') {
+    const eye = cockpit ? new THREE.Vector3(...cockpit.eye) : CAMERA_POSITIONS.cockpit.pos.clone();
+    const lookAt = cockpit ? new THREE.Vector3(...cockpit.lookAt) : CAMERA_POSITIONS.cockpit.target.clone();
+    const target = lookAt.sub(eye).normalize().multiplyScalar(COCKPIT_ORBIT_RADIUS).add(eye);
+    return { pos: eye, target, inCabin: true };
+  }
+  const shot = CAMERA_POSITIONS[preset];
+  return shot ? { pos: shot.pos.clone(), target: shot.target.clone(), inCabin: false } : null;
+};
+
 export const StudioScene: React.FC<StudioSceneProps> = ({
   config,
   activeCameraPreset,
@@ -88,12 +117,15 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
   const carModelRef = useRef<LamborghiniRevueltoModel | null>(null);
   const customModelGroupRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
-  const floorMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const floorMatRef = useRef<THREE.ShadowMaterial | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const targetCamPos = useRef<THREE.Vector3>(CAMERA_POSITIONS.three_quarter_front.pos.clone());
   const targetCamTarget = useRef<THREE.Vector3>(CAMERA_POSITIONS.three_quarter_front.target.clone());
   const isTransitioningCam = useRef(false);
+  const activePresetRef = useRef(activeCameraPreset);
+  const cockpitViewRef = useRef<CockpitView | null>(null);
+  const inCabinRef = useRef(false);
 
   // Keep a fresh ref to config for asynchronous callbacks
   const configRef = useRef(config);
@@ -421,6 +453,9 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     removeCustomModel();
 
     const profile = getGlbModelProfile(url);
+    cockpitViewRef.current = profile.cockpit ?? null;
+    // Đang xem nội thất khi đổi xe: chuyển sang ghế lái của xe mới.
+    if (activePresetRef.current === 'cockpit') moveCameraTo('cockpit');
 
     // Reset material buckets
     bodyMaterialsRef.current = [];
@@ -535,14 +570,33 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     setLoadProgress(null);
   };
 
-  useEffect(() => {
-    const preset = CAMERA_POSITIONS[activeCameraPreset];
-    if (preset) {
-      targetCamPos.current.copy(preset.pos);
-      targetCamTarget.current.copy(preset.target);
-      isTransitioningCam.current = true;
-      requestRenderRef.current();
+  /** Giới hạn zoom/pan: trong cabin chỉ cho nhìn quanh, ngoài xe giữ khoảng cách quỹ đạo cũ. */
+  const applyControlLimits = (controls: OrbitControls, inCabin: boolean) => {
+    controls.minDistance = inCabin ? COCKPIT_ORBIT_RADIUS : ORBIT_MIN_DISTANCE;
+    controls.maxDistance = inCabin ? COCKPIT_ORBIT_RADIUS : ORBIT_MAX_DISTANCE;
+    controls.enableZoom = !inCabin;
+    controls.enablePan = !inCabin;
+  };
+
+  const moveCameraTo = (preset: CameraPreset) => {
+    const shot = resolveCameraShot(preset, cockpitViewRef.current);
+    if (!shot) return;
+    targetCamPos.current.copy(shot.pos);
+    targetCamTarget.current.copy(shot.target);
+    inCabinRef.current = shot.inCabin;
+    // Bỏ giới hạn trong lúc bay, nếu không minDistance sẽ đẩy camera khỏi cabin; đặt lại khi tới nơi.
+    const controls = controlsRef.current;
+    if (controls) {
+      controls.minDistance = 0;
+      controls.maxDistance = Infinity;
     }
+    isTransitioningCam.current = true;
+    requestRenderRef.current();
+  };
+
+  useEffect(() => {
+    activePresetRef.current = activeCameraPreset;
+    moveCameraTo(activeCameraPreset);
   }, [activeCameraPreset]);
 
   // Handle configuration updates on procedural or custom model
@@ -614,17 +668,14 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
   useEffect(() => {
     if (!sceneRef.current) return;
     const isLight = theme === 'light';
-    const bgColor = isLight ? '#f2f3f5' : '#0a0b0e';
-    const floorColor = isLight ? '#e6e8eb' : '#14161d';
+    const bgColor = studioBackground(theme);
 
     sceneRef.current.background = new THREE.Color(bgColor);
     if (sceneRef.current.fog) {
       sceneRef.current.fog.color.set(bgColor);
     }
     if (floorMatRef.current) {
-      floorMatRef.current.color.set(floorColor);
-      floorMatRef.current.roughness = isLight ? 0.38 : 0.28;
-      floorMatRef.current.metalness = isLight ? 0.15 : 0.55;
+      floorMatRef.current.opacity = isLight ? FLOOR_SHADOW_OPACITY_LIGHT : FLOOR_SHADOW_OPACITY_DARK;
       floorMatRef.current.needsUpdate = true;
     }
     requestRenderRef.current();
@@ -676,8 +727,7 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     const scene = new THREE.Scene();
     sceneRef.current = scene;
     const isLightInitial = theme === 'light';
-    const initBg = isLightInitial ? '#f2f3f5' : '#0a0b0e';
-    const initFloor = isLightInitial ? '#e6e8eb' : '#14161d';
+    const initBg = studioBackground(theme);
     scene.background = new THREE.Color(initBg);
     scene.fog = new THREE.Fog(initBg, 12, 38);
 
@@ -736,10 +786,9 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
 
     // 7. Reflective Studio Floor & Runway Grid
     const floorGeo = new THREE.PlaneGeometry(60, 60);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: initFloor,
-      roughness: isLightInitial ? 0.38 : 0.28,
-      metalness: isLightInitial ? 0.15 : 0.55,
+    // Sàn trong suốt, chỉ hiện bóng đổ: nền phía sau giữ nguyên đen/trắng tuyệt đối, không lộ mép sàn
+    const floorMat = new THREE.ShadowMaterial({
+      opacity: isLightInitial ? FLOOR_SHADOW_OPACITY_LIGHT : FLOOR_SHADOW_OPACITY_DARK,
     });
     floorMatRef.current = floorMat;
     const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -776,8 +825,8 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 1.8;
-    controls.maxDistance = 10;
+    controls.minDistance = ORBIT_MIN_DISTANCE;
+    controls.maxDistance = ORBIT_MAX_DISTANCE;
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
     controls.target.copy(CAMERA_POSITIONS.three_quarter_front.target);
     controlsRef.current = controls;
@@ -836,6 +885,7 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
             camera.position.copy(targetCamPos.current);
             controls.target.copy(targetCamTarget.current);
             isTransitioningCam.current = false;
+            applyControlLimits(controls, inCabinRef.current);
           } else {
             const alpha = 1 - Math.exp(-8 * delta);
             camera.position.lerp(targetCamPos.current, alpha);
@@ -848,6 +898,7 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
               camera.position.copy(targetCamPos.current);
               controls.target.copy(targetCamTarget.current);
               isTransitioningCam.current = false;
+              applyControlLimits(controls, inCabinRef.current);
             }
           }
         }
@@ -879,6 +930,8 @@ export const StudioScene: React.FC<StudioSceneProps> = ({
     requestRenderRef.current = requestRender;
 
     controls.addEventListener('start', () => {
+      // Người dùng kéo giữa chừng: camera dừng tại chỗ, áp giới hạn của nơi đang đến.
+      if (isTransitioningCam.current) applyControlLimits(controls, inCabinRef.current);
       isTransitioningCam.current = false;
       onControlsInteracted?.();
     });

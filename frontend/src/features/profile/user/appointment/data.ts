@@ -1,9 +1,12 @@
 import type { AppointmentDTO, AppointmentTab } from './types'
 
+// Khung giờ showroom nhận lịch, giống form đặt lịch (mỗi lịch hẹn 1 tiếng)
+export const KHUNG_GIO_HEN = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00']
+
 export const APPOINTMENT_TABS: { value: AppointmentTab; label: string; heading: string }[] = [
     { value: 'UPCOMING', label: 'Sắp tới', heading: 'Tất cả lịch hẹn sắp tới' },
     { value: 'COMPLETED', label: 'Đã hoàn tất', heading: 'Lịch hẹn đã hoàn tất' },
-    { value: 'CANCELLED', label: 'Đã hủy', heading: 'Lịch hẹn đã hủy' },
+    { value: 'CANCELLED', label: 'Đã hủy', heading: 'Lịch hẹn đã hủy hoặc quá hạn' },
 ]
 
 // Dữ liệu mẫu theo thiết kế Figma, chỉ dùng khi chạy dev và API chưa sẵn sàng

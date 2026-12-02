@@ -2,6 +2,7 @@ package com.lamborghini.controller;
 
 import com.lamborghini.dto.profile.request.UpdateProfileRequest;
 import com.lamborghini.dto.taikhoan.reponse.TaiKhoanResponse;
+import com.lamborghini.service.AppointmentService;
 import com.lamborghini.service.authentication.TaiKhoanService;
 import com.lamborghini.dto.profile.response.DealerProfileResponse;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.List;
 public class ProfileController {
 
     private final TaiKhoanService taiKhoanService;
+    private final AppointmentService appointmentService;
 
     // UC013/UC021: hồ sơ của chính người đang đăng nhập, lấy từ token (không nhận id từ client)
     @GetMapping("/profile")
@@ -51,8 +53,12 @@ public class ProfileController {
         return taiKhoanService.getDanhSachUser();
     }
 
+    // Admin xem mọi khách; Dealer chỉ xem khách có lịch hẹn trong phạm vi của mình
     @GetMapping("/taikhoan/users/{maTaiKhoan}")
-    public TaiKhoanResponse getUserTheoMa(@PathVariable Integer maTaiKhoan) {
+    public TaiKhoanResponse getUserTheoMa(@PathVariable Integer maTaiKhoan, @AuthenticationPrincipal Jwt jwt) {
+        if ("DEALER".equals(jwt.getClaimAsString("role"))) {
+            appointmentService.kiemTraDealerXemKhach(maTaiKhoan, Integer.valueOf(jwt.getSubject()));
+        }
         return taiKhoanService.getUserTheoMa(maTaiKhoan);
     }
 

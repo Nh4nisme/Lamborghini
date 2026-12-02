@@ -49,6 +49,8 @@ import { X, ShieldAlert } from 'lucide-react'
 import SaveConfigDrawer from '../features/configurator/components/SaveConfigDrawer'
 import { saveConfiguration, sendShareEmail } from '../features/configurator/api'
 import { getCarModel } from '../features/configurator/data/modelCatalog'
+import { useShowroom } from '../features/showroom/hooks'
+import { useToast } from '../contexts/ToastContext'
 
 // ---------------------------------------------------------------------------
 // EX08 - Cấu hình tạm theo phiên (sessionStorage)
@@ -194,6 +196,7 @@ export default function ConfiguratorPage() {
     const { maXe } = useParams<{ maXe?: string }>()
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
+    const toast = useToast()
     const carId = Number(maXe) || 1
     const shareCodeFromUrl = searchParams.get('code')?.trim().toUpperCase() || null
 
@@ -205,6 +208,10 @@ export default function ConfiguratorPage() {
     const [isExitModalOpen, setIsExitModalOpen] = useState(false)
     const [isAudioMutedState, setIsAudioMutedState] = useState(false)
     const [isSaveDrawerOpen, setIsSaveDrawerOpen] = useState(false)
+    // Showroom chọn ở bước Summary; chưa chọn thì panel hiển thị showroom đầu tiên là đang chọn
+    const [selectedShowroom, setSelectedShowroom] = useState<number | null>(null)
+    const { data: showrooms = [] } = useShowroom()
+    const summaryShowroom = showrooms.find((s) => s.maShowroom === selectedShowroom) ?? showrooms[0] ?? null
     const isLoggedIn = !!localStorage.getItem('accessToken')
 
     const { data: carData, isPlaceholderData: isCarPlaceholder } = useXeConfigurator(carId)
@@ -381,6 +388,8 @@ export default function ConfiguratorPage() {
         } else if (currentStep === '03 OPTIONS') {
             setCurrentStep('04 SUMMARY')
         } else if (currentStep === '04 SUMMARY') {
+            // UC004: xác nhận cấu hình thì báo "Xác nhận thành công" rồi mở bảng tóm tắt
+            toast.success('Xác nhận thành công')
             setIsSummaryOpen(true)
         }
     }
@@ -427,8 +436,10 @@ export default function ConfiguratorPage() {
         return { message: saveRes.message, maChiaSe: saveRes.maChiaSe }
     }
 
+    // UC014: chưa đăng nhập thì sang trang đăng nhập, xong quay lại đúng trang này.
+    // Cấu hình đang chọn vẫn còn vì đã lưu tạm trong sessionStorage (EX08).
     const handleRequestLogin = () => {
-        window.dispatchEvent(new CustomEvent('open-login-modal'))
+        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`)
     }
 
     const isLight = theme === 'light'
@@ -552,6 +563,8 @@ export default function ConfiguratorPage() {
                     interiorTrims={apiInteriorTrims.length > 0 ? apiInteriorTrims : undefined}
                     calipers={apiCalipers.length > 0 ? apiCalipers : undefined}
                     tires={apiTires}
+                    selectedShowroom={selectedShowroom}
+                    onSelectShowroom={setSelectedShowroom}
                 />
             </div>
 
@@ -575,6 +588,7 @@ export default function ConfiguratorPage() {
                 onClose={() => setIsSummaryOpen(false)}
                 maXe={carId}
                 shareCode={shareCodeFromUrl}
+                showroom={summaryShowroom}
             />
 
             {/* 5. Exit Confirmation Modal */}

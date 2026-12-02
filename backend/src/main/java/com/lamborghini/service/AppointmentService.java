@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -170,16 +171,50 @@ public class AppointmentService {
         return new ArrayList<>(customerMap.values());
     }
 
-    // UC012: khách chỉ hủy được lịch của chính mình
+    // UC012: khách chỉ hủy được lịch sắp tới (đang chờ hoặc đã xác nhận) của chính mình
     @Transactional
     public AppointmentDetailDTO cancelAppointment(Integer id, Integer maTK) {
         LichHen lh = timLichCuaKhach(id, maTK);
 
-        if (lh.getTrangThaiLichHen() == TrangThaiLichHen.HUY || lh.getTrangThaiLichHen() == TrangThaiLichHen.TU_CHOI) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã bị hủy hoặc từ chối");
+        if (!dangHieuLuc(lh)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ hủy được lịch hẹn đang chờ hoặc đã xác nhận");
+        }
+        if (!lh.getThoiGianHen().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã qua, không thể hủy");
         }
 
         lh.setTrangThaiLichHen(TrangThaiLichHen.HUY);
+        lichHenRepository.save(lh);
+        return chuyenThanhChiTiet(lh);
+    }
+
+    // UC012: khách đổi lịch hẹn của chính mình, chậm nhất 24 giờ trước giờ hẹn hiện tại.
+    // Đổi xong lịch quay về CHO_XAC_NHAN để Dealer xác nhận lại; Dealer đang phụ trách (nếu có) giữ nguyên.
+    @Transactional
+    public AppointmentDetailDTO rescheduleAppointment(Integer id, RescheduleAppointmentRequest request, Integer maTK) {
+        LichHen lh = timLichCuaKhach(id, maTK);
+
+        if (!dangHieuLuc(lh)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ đổi được lịch hẹn đang chờ hoặc đã xác nhận");
+        }
+        if (lh.getThoiGianHen().isBefore(LocalDateTime.now().plusHours(24))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ đổi được lịch trước giờ hẹn ít nhất 24 giờ");
+        }
+
+        LocalDateTime thoiGianMoi = request != null ? request.thoiGianHen() : null;
+        if (thoiGianMoi == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ngày giờ hẹn mới");
+        }
+        // Giống form đặt lịch: ngày hẹn mới phải từ ngày mai trở đi
+        if (!thoiGianMoi.toLocalDate().isAfter(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ngày hẹn mới phải từ ngày mai trở đi");
+        }
+        if (thoiGianMoi.equals(lh.getThoiGianHen())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thời gian mới trùng với lịch hiện tại");
+        }
+
+        lh.setThoiGianHen(thoiGianMoi);
+        lh.setTrangThaiLichHen(TrangThaiLichHen.CHO_XAC_NHAN);
         lichHenRepository.save(lh);
         return chuyenThanhChiTiet(lh);
     }
@@ -220,6 +255,17 @@ public class AppointmentService {
         lh.setLyDoTuChoi(lyDo);
         lichHenRepository.save(lh);
         return chuyenThanhChiTiet(lh);
+    }
+
+    // Dealer chỉ xem được tài khoản của khách có lịch hẹn trong phạm vi của mình (danh sách UC020)
+    @Transactional(readOnly = true)
+    public void kiemTraDealerXemKhach(Integer maTaiKhoanKhach, Integer maTKDealer) {
+        NhanVien nv = timDealer(maTKDealer);
+        long soLich = lichHenRepository.demLichCuaKhachTrongPhamViDealer(
+                maTaiKhoanKhach, nv.getMaNV(), nv.getShowroom().getMaShowroom());
+        if (soLich == 0) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn chỉ xem được hồ sơ khách hàng của mình");
+        }
     }
 
     //UC020: danh sách khách hàng theo mã Dealer, chỉ cho chính Dealer đó xem
@@ -268,6 +314,12 @@ public class AppointmentService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lịch hẹn không thuộc phạm vi của bạn");
         }
         return lh;
+    }
+
+    // Lịch còn hiệu lực: chưa hủy, chưa bị từ chối, chưa hoàn thành
+    private boolean dangHieuLuc(LichHen lh) {
+        return lh.getTrangThaiLichHen() == TrangThaiLichHen.CHO_XAC_NHAN
+                || lh.getTrangThaiLichHen() == TrangThaiLichHen.DA_XAC_NHAN;
     }
 
     private String maYeuCau(LichHen lh) {

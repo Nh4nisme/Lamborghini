@@ -48,6 +48,14 @@ public class AppointmentController {
         return appointmentService.cancelAppointment(id, Integer.valueOf(jwt.getSubject()));
     }
 
+    // UC012: đổi lịch hẹn của chính mình
+    @PutMapping("/appointments/{id}")
+    public AppointmentDetailDTO rescheduleAppointment(@PathVariable Integer id,
+                                                      @RequestBody RescheduleAppointmentRequest request,
+                                                      @AuthenticationPrincipal Jwt jwt) {
+        return appointmentService.rescheduleAppointment(id, request, Integer.valueOf(jwt.getSubject()));
+    }
+
     @GetMapping("/dealer/appointments")
     public List<DealerAppointmentListDTO> getDealerAppointments(@AuthenticationPrincipal Jwt jwt) {
         return appointmentService.getDealerAppointments(Integer.valueOf(jwt.getSubject()));

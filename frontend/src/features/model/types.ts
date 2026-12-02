@@ -78,6 +78,7 @@ export function adaptModelDetailToCarData(response: ModelDetailResponse, default
         introduction: xe.moTa,
         heroHeadline: xe.tenPhienBan.toUpperCase(),
         heroImage: `/Images/model-detail/${folder}/exterior.webp`,
+        referencePrice: xe.giaKhoiDiem,
         
         // Stats từ API
         stats: {
