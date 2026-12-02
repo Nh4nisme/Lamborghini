@@ -9,6 +9,7 @@ import com.lamborghini.dto.lichhen.request.RescheduleAppointmentRequest;
 import com.lamborghini.dto.lichhen.response.*;
 import com.lamborghini.dto.dealer.lichhen.request.RejectAppointmentRequest;
 import com.lamborghini.service.AppointmentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -23,7 +24,7 @@ public class AppointmentController {
     private final AppointmentService appointmentService;
 
     @PostMapping("/appointment")
-    public AppointmentResponse datLich(@RequestBody AppointmentRequest request, @AuthenticationPrincipal Jwt jwt) {
+    public AppointmentResponse datLich(@Valid @RequestBody AppointmentRequest request, @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = null;
 
         if(jwt != null) {
@@ -52,7 +53,7 @@ public class AppointmentController {
     // UC012: đổi lịch hẹn của chính mình
     @PutMapping("/appointments/{id}")
     public AppointmentDetailDTO rescheduleAppointment(@PathVariable Integer id,
-                                                      @RequestBody RescheduleAppointmentRequest request,
+                                                      @Valid @RequestBody RescheduleAppointmentRequest request,
                                                       @AuthenticationPrincipal Jwt jwt) {
         return appointmentService.rescheduleAppointment(id, request, Integer.valueOf(jwt.getSubject()));
     }
@@ -73,7 +74,7 @@ public class AppointmentController {
     }
 
     @PutMapping("/appointment/dealer/{id}/reject")
-    public AppointmentDetailDTO rejectAppointment(@PathVariable Integer id, @RequestBody RejectAppointmentRequest request,
+    public AppointmentDetailDTO rejectAppointment(@PathVariable Integer id, @Valid @RequestBody RejectAppointmentRequest request,
                                                   @AuthenticationPrincipal Jwt jwt) {
         return appointmentService.rejectAppointment(id, request, Integer.valueOf(jwt.getSubject()));
     }
