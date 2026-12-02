@@ -34,9 +34,9 @@ export default function AdminCustomersPage() {
         customer: Customer | null
     }>({ isOpen: false, customer: null })
 
-    // Fetch customers hoặc dealers tùy theo tab
-    const { data: customersPageData, isLoading: loadingCustomers, isError: errorCustomers, error: errorCustomersMsg } = useAdminCustomers(page, PAGE_SIZE)
-    const { data: dealersPageData, isLoading: loadingDealers, isError: errorDealers, error: errorDealersMsg } = useAdminDealer(page, PAGE_SIZE)
+    // Fetch toàn bộ customers và dealers để đếm đúng tổng và phân trang client-side
+    const { data: customersPageData, isLoading: loadingCustomers, isError: errorCustomers, error: errorCustomersMsg } = useAdminCustomers(0, 1000)
+    const { data: dealersPageData, isLoading: loadingDealers, isError: errorDealers, error: errorDealersMsg } = useAdminDealer(0, 1000)
     const { mutate: deleteCustomer } = useDeleteAdminCustomer()
 
     // Lấy data tùy theo tab
@@ -111,14 +111,13 @@ export default function AdminCustomersPage() {
     // Pagination
     const isSearching = query.trim().length > 0 || status !== 'all'
     const displayItems = isSearching ? filtered : items
-    const displayTotal = isSearching ? filtered.length : totalElements
-    const displayPageCount = isSearching ? Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)) : totalPages
+    const displayTotal = displayItems.length
+    const displayPageCount = Math.max(1, Math.ceil(displayTotal / PAGE_SIZE))
 
-    // Client-side pagination cho filtered results
-    const clientStart = isSearching ? page * PAGE_SIZE : 0
-    const pageItems = isSearching ? filtered.slice(clientStart, clientStart + PAGE_SIZE) : items
+    const clientStart = page * PAGE_SIZE
+    const pageItems = displayItems.slice(clientStart, clientStart + PAGE_SIZE)
 
-    const from = displayItems.length ? (page * PAGE_SIZE) + 1 : 0
+    const from = displayItems.length ? clientStart + 1 : 0
     const to = Math.min((page + 1) * PAGE_SIZE, displayTotal)
 
     return (

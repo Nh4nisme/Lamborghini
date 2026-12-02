@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Search, Globe, Menu, X, ChevronDown, User, LogOut } from 'lucide-react'
+import { Search, Menu, X, ChevronDown, User, LogOut } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { useDongXe } from '../../features/model/hooks'
 import { useAuth } from '../../contexts/AuthContext'

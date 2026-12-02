@@ -44,7 +44,7 @@ export default function AdminAppointmentDetailPage() {
     return (
         <>
             <ScrollToTop />
-            <main className="min-h-screen bg-lambo-bold-black px-4 pb-8 pt-8 font-barlow-text sm:px-8 lg:pl-[25.55%] lg:pr-12">
+            <main className="min-h-screen bg-lambo-bold-black px-4 pb-8 pt-8 font-barlow-text sm:px-8">
                 <div className="mx-auto max-w-[1024px]">
                     {/* Back Button */}
                     <button

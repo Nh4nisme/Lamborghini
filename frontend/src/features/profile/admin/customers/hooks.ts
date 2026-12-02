@@ -114,3 +114,24 @@ export const useAdminDealer = (page = 0, size = 10) => {
         enabled: !!user && (isSuperAdmin || isShowroomAdmin),
     })
 }
+
+export const useAdminDealerById = (id: string) => {
+    const { user } = useAuth()
+    const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN' || user?.vaiTro === 'ADMIN'
+    const isShowroomAdmin = user?.vaiTro === 'ADMIN_QUAN_LY_SHOWROOM'
+
+    return useQuery({
+        queryKey: ['admin', 'dealer', id, isSuperAdmin ? 'all' : 'showroom'],
+        queryFn: async () => {
+            const dealers = isSuperAdmin
+                ? await adminCustomersApi.getAllDealers()
+                : await adminCustomersApi.getShowroomDealers()
+            const dealer = dealers.find((item) => item.id === id)
+            if (!dealer) {
+                throw new Error('Không tìm thấy thông tin dealer')
+            }
+            return dealer
+        },
+        enabled: !!user && (isSuperAdmin || isShowroomAdmin) && !!id,
+    })
+}
