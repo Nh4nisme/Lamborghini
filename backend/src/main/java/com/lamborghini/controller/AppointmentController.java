@@ -5,6 +5,7 @@ import com.lamborghini.dto.customer.lichhen.response.AppointmentListDTO;
 import com.lamborghini.dto.customer.lichhen.response.AppointmentResponse;
 import com.lamborghini.dto.dealer.lichhen.response.DealerAppointmentListDTO;
 import com.lamborghini.dto.dealer.lichhen.response.KhachHangLichHen;
+import com.lamborghini.dto.lichhen.request.RescheduleAppointmentRequest;
 import com.lamborghini.dto.lichhen.response.*;
 import com.lamborghini.dto.dealer.lichhen.request.RejectAppointmentRequest;
 import com.lamborghini.service.AppointmentService;
