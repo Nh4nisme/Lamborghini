@@ -5,6 +5,7 @@ interface ConfirmDialogProps {
     isOpen: boolean
     onClose: () => void
     onConfirm: () => void
+    headerTitle?: string
     title: string
     message: string
     confirmText?: string
@@ -16,6 +17,7 @@ export function ConfirmDialog({
     isOpen,
     onClose,
     onConfirm,
+    headerTitle = 'Cảnh báo',
     title,
     message,
     confirmText = 'Xác nhận',
@@ -83,7 +85,7 @@ export function ConfirmDialog({
                         id="confirm-dialog-title"
                         className="text-xs font-bold tracking-widest uppercase text-lambo-primary font-family-barlow"
                     >
-                        Cảnh báo
+                        {headerTitle}
                     </h2>
                     <button
                         onClick={onClose}

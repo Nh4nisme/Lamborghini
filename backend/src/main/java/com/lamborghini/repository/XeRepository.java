@@ -58,4 +58,6 @@ public interface XeRepository extends JpaRepository<Xe, Integer> {
             "    OR CAST(x.ma_xe AS CHAR) = TRIM(:keyword);", nativeQuery = true)
     List<Xe> searchXeCuaDanhMucXeAdmin(@Param("keyword") String keyword);
 
+    long countByTrangThai(TrangThaiXe trangThai);
+
 }

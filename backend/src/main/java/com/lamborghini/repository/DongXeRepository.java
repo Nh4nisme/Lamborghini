@@ -22,5 +22,10 @@ public interface DongXeRepository extends JpaRepository<DongXe, Integer> {
     // tìm tất cả dòng xe có trạng thái hiển thị phục vụ riêng cho chức năng AI Assistant
     List<DongXe> findByTrangThai(TrangThaiDongXe trangThai);
 
+    long countByTrangThai(TrangThaiDongXe trangThai);
+
+    @Query("SELECT d.tenDongXe, COUNT(x) FROM DongXe d LEFT JOIN Xe x ON x.dongXe.maDongXe = d.maDongXe " +
+            "GROUP BY d.maDongXe, d.tenDongXe ORDER BY COUNT(x) DESC")
+    List<Object[]> countCarsBySeries();
 
 }
