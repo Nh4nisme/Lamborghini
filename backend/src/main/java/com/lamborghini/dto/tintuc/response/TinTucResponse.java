@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 public record TinTucResponse(
+        Integer maTinTuc,
         String tieuDe,
         String noiDung,
         String hinhAnh,

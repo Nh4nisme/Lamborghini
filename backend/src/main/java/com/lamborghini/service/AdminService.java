@@ -48,6 +48,8 @@ import java.sql.Time;
 import java.time.LocalDate;
 import java.math.BigInteger;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -862,9 +864,11 @@ public class AdminService {
         for (Object[] cap : xeTuyChonCauHinhRepository.findAllCapTuyChonXe()) {
             xeTheoTuyChon.computeIfAbsent((Integer) cap[0], k -> new ArrayList<>()).add((Integer) cap[1]);
         }
-        // shortcut: đếm cấu hình đang dùng từng tùy chọn bằng 1 query/tùy chọn (khoảng vài chục), gộp thành 1 query khi danh sách lớn
+        // đếm cấu hình đang dùng từng tùy chọn bằng 1 truy vấn cho cả danh sách (trước đây 1 truy vấn/tùy chọn, mất ~12 giây với 43 tùy chọn)
+        Map<Integer, Long> soCauHinhTheoTuyChon = demCauHinhTheoTuyChon();
         return tuyChonCauHinhRepository.findAllForAdmin(nhom).stream()
-                .map(t -> toTuyChonResponse(t, xeTheoTuyChon.getOrDefault(t.getMaTuyChon(), List.of())))
+                .map(t -> toTuyChonResponse(t, xeTheoTuyChon.getOrDefault(t.getMaTuyChon(), List.of()),
+                        soCauHinhTheoTuyChon.getOrDefault(t.getMaTuyChon(), 0L)))
                 .toList();
     }
 
@@ -986,9 +990,25 @@ public class AdminService {
     }
 
     private TuyChonAdminResponse toTuyChonResponse(TuyChonCauHinh t, List<Integer> danhSachMaXe) {
+        return toTuyChonResponse(t, danhSachMaXe, chiTietCauHinhRepository.demSoCauHinhDungTuyChon(t.getMaTuyChon()));
+    }
+
+    private TuyChonAdminResponse toTuyChonResponse(TuyChonCauHinh t, List<Integer> danhSachMaXe, long soCauHinhDangDung) {
         return new TuyChonAdminResponse(
                 t.getMaTuyChon(), t.getNhomTuyChon(), t.getTenNhomTuyChon(), t.getTenTuyChon(), t.getThuocTinhPhu(),
-                t.getHinhAnh(), t.getGiaCongThem(), t.getTrangThai(), danhSachMaXe,
-                chiTietCauHinhRepository.demSoCauHinhDungTuyChon(t.getMaTuyChon()));
+                t.getHinhAnh(), t.getGiaCongThem(), t.getTrangThai(), danhSachMaXe, soCauHinhDangDung);
+    }
+
+    // Số bản cấu hình chứa từng tùy chọn: mỗi bản chỉ tính 1 lần cho mỗi tùy chọn (giống JSON_CONTAINS)
+    private Map<Integer, Long> demCauHinhTheoTuyChon() {
+        Map<Integer, Long> dem = new HashMap<>();
+        for (String json : chiTietCauHinhRepository.findAllMaTuyChon()) {
+            if (json == null) continue;
+            Set<Integer> trongCauHinh = new HashSet<>();
+            Matcher m = Pattern.compile("\\d+").matcher(json);
+            while (m.find()) trongCauHinh.add(Integer.valueOf(m.group()));
+            trongCauHinh.forEach(ma -> dem.merge(ma, 1L, Long::sum));
+        }
+        return dem;
     }
 }
