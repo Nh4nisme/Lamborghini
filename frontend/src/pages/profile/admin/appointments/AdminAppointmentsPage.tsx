@@ -27,11 +27,10 @@ export default function AdminAppointmentsPage() {
     const [page, setPage] = useState(0) // Spring pagination bắt đầu từ 0
     const [assigning, setAssigning] = useState<Appointment | null>(null)
 
-    // UC035: Fetch data từ API với phân trang (tự động detect role)
-    const { data: pageData, isLoading, isError, error } = useAdminAppointments(page, PAGE_SIZE)
+    // UC035: Fetch toàn bộ data từ API để đếm đúng tổng trên từng tab và phân trang client-side
+    const { data: pageData, isLoading, isError, error } = useAdminAppointments(0, 1000)
 
     const appointments = useMemo(() => pageData?.content || [], [pageData])
-    const totalPages = pageData?.totalPages || 1
 
     // Filter client-side cho tab và showroom
     const filtered = useMemo(() => {
@@ -80,8 +79,11 @@ export default function AdminAppointmentsPage() {
     }
 
     const displayTotal = filtered.length
-    const from = displayTotal ? 1 : 0
-    const to = displayTotal
+    const totalPages = Math.max(1, Math.ceil(displayTotal / PAGE_SIZE))
+    const clientStart = page * PAGE_SIZE
+    const pageItems = filtered.slice(clientStart, clientStart + PAGE_SIZE)
+    const from = displayTotal ? clientStart + 1 : 0
+    const to = Math.min((page + 1) * PAGE_SIZE, displayTotal)
 
     return (
         <>
@@ -141,7 +143,7 @@ export default function AdminAppointmentsPage() {
                     {!isLoading && !isError && (
                         <>
                             <AdminAppointmentsTable 
-                                appointments={filtered} 
+                                appointments={pageItems} 
                                 onSelect={handleSelect}
                                 viewOnly={isSuperAdmin}
                             />

@@ -30,6 +30,7 @@ import {
     AdminOptionsPage,
     AdminCustomersPage,
     AdminCustomerDetailPage,
+    AdminDealerDetailPage,
     AdminModelDetailPage,
     AdminAppointmentsPage,
     AdminAppointmentLookupPage,
@@ -37,6 +38,7 @@ import {
     AdminShowroomPage,
     AdminShowroomDetailPage,
 } from './pages/profile'
+import AdminStatisticsPage from './pages/profile/admin/AdminStatisticsPage'
 
 // The configurator pulls in three.js and the 3D studio; load it only when a configurator route opens.
 const ConfiguratorIntroPage = lazy(() => import('./pages/ConfiguratorIntroPage'))
@@ -101,12 +103,14 @@ function AppContent() {
                         <Route path="admin/models/options" element={<AdminOptionsPage />} />
                         <Route path="admin/customers" element={<AdminCustomersPage />} />
                         <Route path="admin/customers/:id" element={<AdminCustomerDetailPage />} />
+                        <Route path="admin/dealers/:id" element={<AdminDealerDetailPage />} />
                         <Route path="admin/models/:maXe" element={<AdminModelDetailPage />} />
                         <Route path="admin/appointments" element={<AdminAppointmentsPage />} />
                         <Route path="admin/appointments/lookup" element={<AdminAppointmentLookupPage />} />
                         <Route path="admin/appointments/:id" element={<AdminAppointmentDetailPage />} />
                         <Route path="admin/showrooms" element={<AdminShowroomPage />} />
                         <Route path="admin/showrooms/:code" element={<AdminShowroomDetailPage />} />
+                        <Route path="admin/statistics" element={<AdminStatisticsPage />} />
                     </Route>
                 </Routes>
             </>

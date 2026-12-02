@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useLocation, Link, Navigate } from 'react-router-dom'
-import { Menu, X, LayoutGrid, Car, Key, FileText, LogOut, Users, CalendarDays, Building2 } from 'lucide-react'
+import { Menu, X, LayoutGrid, Car, Key, FileText, LogOut, Users, CalendarDays, Building2, BarChart3 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import MySpaceWelcome from './MySpaceWelcome'
 
 type UserRole = 'customer' | 'dealer' | 'admin' | 'admin-showroom'
 
@@ -47,8 +46,9 @@ const roleConfigs: Record<UserRole, {
   },
   admin: {
     title: 'SUPER ADMIN AREA',
-    defaultPath: '/my-space/admin/models',
+    defaultPath: '/my-space/admin/statistics',
     menuItems: [
+      { icon: BarChart3, label: 'Thống kê', path: '/my-space/admin/statistics' },
       { icon: Car, label: 'Danh mục xe', path: '/my-space/admin/models' },
       { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
       { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '/my-space/admin/appointments' },
@@ -57,8 +57,9 @@ const roleConfigs: Record<UserRole, {
   },
   'admin-showroom': {
     title: 'ADMIN SHOWROOM AREA',
-    defaultPath: '/my-space/admin/customers',
+    defaultPath: '/my-space/admin/statistics',
     menuItems: [
+      { icon: BarChart3, label: 'Thống kê', path: '/my-space/admin/statistics' },
       { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
       { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '/my-space/admin/appointments' },
       { icon: Building2, label: 'Hệ thống Showroom', path: '/my-space/admin/showrooms' },
@@ -139,24 +140,21 @@ export default function MySpaceLayout() {
               {config.menuItems.map((item, index) => {
                 const Icon = item.icon
                 const isActive = location.pathname === item.path
-                const isFirstItem = index === 0
                 const hasPath = item.path !== ''
 
                 const className = `
                   flex items-center gap-3 px-4 py-3.5 rounded-sm transition-all duration-200 group
-                  ${isFirstItem 
-                    ? 'bg-lambo-primary text-[#1a1a1a] hover:bg-lambo-hover' 
-                    : isActive
-                      ? 'bg-lambo-primary/10 text-lambo-primary border-l-2 border-lambo-primary'
-                      : hasPath
-                        ? 'text-white/70 hover:bg-white/5 hover:text-white'
-                        : 'text-white/40 cursor-not-allowed'
+                  ${isActive
+                    ? 'bg-lambo-primary text-[#1a1a1a] hover:bg-lambo-hover'
+                    : hasPath
+                      ? 'text-white/70 hover:bg-white/5 hover:text-white'
+                      : 'text-white/40 cursor-not-allowed'
                   }
                 `
 
                 const content = (
                   <>
-                    <Icon className={`w-5 h-5 ${isFirstItem ? 'text-[#1a1a1a]' : ''}`} />
+                    <Icon className={`w-5 h-5 ${isActive ? 'text-[#1a1a1a]' : ''}`} />
                     <span className="text-sm font-medium font-barlow-body tracking-wide">
                       {item.label}
                     </span>
@@ -206,7 +204,7 @@ export default function MySpaceLayout() {
         } min-h-[calc(100vh-4rem)]`}
       >
         <div className="container mx-auto px-6 py-8">
-          {isRootPath ? <MySpaceWelcome /> : <Outlet />}
+          {isRootPath ? <Navigate to={config.defaultPath} replace /> : <Outlet />}
         </div>
       </main>
     </div>
