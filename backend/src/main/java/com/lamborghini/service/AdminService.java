@@ -17,6 +17,7 @@ import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
 import com.lamborghini.dto.admin.lichhen.response.LichSuDieuChuyenResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.DealerResponseAll;
+import com.lamborghini.dto.admin.taiKhoan.response.DealerListResponse;
 import com.lamborghini.entity.*;
 import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
 import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
@@ -269,12 +270,12 @@ public class AdminService {
     }
 
     // lấy tất cả tài khoản dealer trong hệ thống
-    public List<DealerResponseAll> getAllDealerTrongHeThong() {
+    public List<DealerListResponse> getAllDealerTrongHeThong() {
         return taiKhoanRepository.getAllTaiKhoanDealer();
     }
 
     // lấy tất cả tài khoản dealer thuộc các showroom mà admin đang login quản lý
-    public List<DealerResponseAll> getAllDealerThuocCacShowroomDuocQuanLy(Integer maTK) {
+    public List<DealerListResponse> getAllDealerThuocCacShowroomDuocQuanLy(Integer maTK) {
         return taiKhoanRepository.getAllDealerThuocCacShowroomDuocQuanLy(maTK);
     }
 
@@ -344,9 +345,19 @@ public class AdminService {
 
     // UC: Lấy chi tiết showroom theo ID
     @Transactional(readOnly = true)
-    public ShowroomDetailResponse getShowroomDetail(Integer maShowroom) {
+    public ShowroomDetailResponse getShowroomDetail(Integer maShowroom, Integer maTaiKhoan) {
         Showroom showroom = showroomRepository.findById(maShowroom)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy showroom có id là: " + maShowroom));
+
+        TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTaiKhoan);
+        
+        // Nếu là ADMIN_QUAN_LY_SHOWROOM thì kiểm tra quyền
+        if (!taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
+            Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(maShowroom, maTaiKhoan);
+            if (coQuyen != 1) {
+                throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào showroom này");
+            }
+        }
 
         // Đếm số dealer thuộc showroom
         Integer soDealers = nhanVienRepository.countByShowroom_MaShowroom(maShowroom);
@@ -378,9 +389,19 @@ public class AdminService {
 
     // UC: Cập nhật thông tin showroom
     @Transactional
-    public ShowroomDetailResponse capNhatShowroom(Integer maShowroom, CapNhatShowroomRequest request) {
+    public ShowroomDetailResponse capNhatShowroom(Integer maShowroom, CapNhatShowroomRequest request, Integer maTaiKhoan) {
         Showroom showroom = showroomRepository.findById(maShowroom)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy showroom có id là: " + maShowroom));
+
+        TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTaiKhoan);
+        
+        // Nếu là ADMIN_QUAN_LY_SHOWROOM thì kiểm tra quyền
+        if (!taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
+            Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(maShowroom, maTaiKhoan);
+            if (coQuyen != 1) {
+                throw new FieldValidationExcrption("message", "Bạn không có quyền cập nhật showroom này");
+            }
+        }
 
         // Cập nhật thông tin
         if (request.tenShowroom() != null && !request.tenShowroom().trim().isEmpty()) {
@@ -429,7 +450,7 @@ public class AdminService {
         showroom = showroomRepository.save(showroom);
 
         // Trả về chi tiết showroom sau khi cập nhật
-        return getShowroomDetail(showroom.getMaShowroom());
+        return getShowroomDetail(showroom.getMaShowroom(), maTaiKhoan);
     }
     // lấy tất cả dealer trực thuộc tại một showroom
     public List<DealerResponseAll> getAllDealerTheoMaShowroom(Integer maShowroom, Integer maTK){
@@ -488,11 +509,144 @@ public class AdminService {
         });
     }
 
+    // UC035: ADMIN_QUAN_LY_SHOWROOM xem danh sách lịch hẹn thuộc showroom mình quản lý
+    @Transactional(readOnly = true)
+    public Page<AdminAppointmentListResponse> getAllAppointmentsForShowroomAdmin(int page, int size, Integer maTaiKhoan) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<LichHen> lichHenPage = lichHenRepository.findAllAppointmentsForShowroomAdmin(maTaiKhoan, pageable);
+        
+        return lichHenPage.map(lh -> {
+            NhanVien nv = lh.getNhanVien();
+            String tenDealer = nv != null ? nv.getTaiKhoan().getHoTen() : "Chưa phân công";
+            
+            return new AdminAppointmentListResponse(
+                    lh.getMaLichHen(),
+                    String.format("LH-%04d", lh.getMaLichHen()),
+                    lh.getLoaiLichHen() != null ? lh.getLoaiLichHen().name() : null,
+                    lh.getTrangThaiLichHen() != null ? lh.getTrangThaiLichHen().name() : null,
+                    lh.getNgayTao(),
+                    lh.getThoiGianHen(),
+                    lh.getHoTenLienHe(),
+                    lh.getEmailLienHe(),
+                    lh.getXe().getTenPhienBan(),
+                    lh.getShowroom().getTenShowroom(),
+                    tenDealer,
+                    lh.getMoTaNgan()
+            );
+        });
+    }
+
     // UC036: admin xem chi tiết yêu cầu (Dealer đang xử lý + lịch sử điều chuyển)
     @Transactional(readOnly = true)
-    public AdminAppointmentDetailResponse getChiTietYeuCau(Integer maLichHen) {
+    public AdminAppointmentDetailResponse getChiTietYeuCau(Integer maLichHen, Integer maTaiKhoan) {
         LichHen lh = timLichHen(maLichHen);
+        
+        TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTaiKhoan);
+        
+        // Nếu là SUPER_ADMIN thì xem được tất cả
+        if (taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
+            return chuyenThanhChiTiet(lh);
+        }
+        
+        // Nếu là ADMIN_QUAN_LY_SHOWROOM thì kiểm tra quyền
+        Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(lh.getShowroom().getMaShowroom(), maTaiKhoan);
+        if (coQuyen != 1) {
+            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào lịch hẹn này");
+        }
+        
         return chuyenThanhChiTiet(lh);
+    }
+
+    // UC030: Lấy customer theo ID (SUPER_ADMIN)
+    public CustomerResponseAll getCustomerById(Integer maKH, Integer maTaiKhoan) {
+        KhachHang kh = khachHangRepository.findById(maKH)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng với mã: " + maKH));
+        
+        TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTaiKhoan);
+        
+        // Nếu là SUPER_ADMIN thì xem được tất cả
+        if (taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
+            TaiKhoan tk = kh.getTaiKhoan();
+            return new CustomerResponseAll(
+                    kh.getMaKhachHang(),
+                    tk.getMaTaiKhoan(),
+                    tk.getHoTen(),
+                    tk.getEmail(),
+                    tk.getSdt(),
+                    kh.getMaQuocGia(),
+                    tk.getTrangThai(),
+                    tk.getNgayTao()
+            );
+        }
+        
+        // Nếu là ADMIN_QUAN_LY_SHOWROOM thì kiểm tra quyền
+        List<Integer> showroomIds = showroomRepository.getShowroomDuocQuanLyBoiAdminDangLogin(maTaiKhoan)
+                .stream()
+                .map(sr -> Integer.parseInt(sr.maShowroom().replace("SR-", "")))
+                .toList();
+        
+        boolean hasAccessToCustomer = lichHenRepository.findByEmailLienHe(kh.getTaiKhoan().getEmail())
+                .stream()
+                .anyMatch(lh -> showroomIds.contains(lh.getShowroom().getMaShowroom()));
+        
+        if (!hasAccessToCustomer) {
+            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào thông tin khách hàng này");
+        }
+        
+        TaiKhoan tk = kh.getTaiKhoan();
+        return new CustomerResponseAll(
+                kh.getMaKhachHang(),
+                tk.getMaTaiKhoan(),
+                tk.getHoTen(),
+                tk.getEmail(),
+                tk.getSdt(),
+                kh.getMaQuocGia(),
+                tk.getTrangThai(),
+                tk.getNgayTao()
+        );
+    }
+    
+    // UC030: Lấy dealer theo ID
+    public DealerResponseAll getDealerById(Integer maNV, Integer maTaiKhoan) {
+        NhanVien nv = nhanVienRepository.findById(maNV)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy dealer với mã: " + maNV));
+        
+        TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTaiKhoan);
+        
+        // Nếu là SUPER_ADMIN thì xem được tất cả
+        if (taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
+            TaiKhoan tk = nv.getTaiKhoan();
+            return new DealerResponseAll(
+                    nv.getMaNV(),
+                    tk.getMaTaiKhoan(),
+                    tk.getHoTen(),
+                    tk.getEmail(),
+                    tk.getSdt(),
+                    nv.getShowroom().getMaShowroom(),
+                    nv.getShowroom().getTenShowroom(),
+                    tk.getTrangThai().name(),
+                    tk.getNgayTao()
+            );
+        }
+        
+        // Nếu là ADMIN_QUAN_LY_SHOWROOM thì kiểm tra quyền
+        Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(nv.getShowroom().getMaShowroom(), maTaiKhoan);
+        if (coQuyen != 1) {
+            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào thông tin dealer này");
+        }
+        
+        TaiKhoan tk = nv.getTaiKhoan();
+        return new DealerResponseAll(
+                nv.getMaNV(),
+                tk.getMaTaiKhoan(),
+                tk.getHoTen(),
+                tk.getEmail(),
+                tk.getSdt(),
+                nv.getShowroom().getMaShowroom(),
+                nv.getShowroom().getTenShowroom(),
+                tk.getTrangThai().name(),
+                tk.getNgayTao()
+        );
     }
 
     // UC037: admin chủ động điều chuyển yêu cầu sang Dealer khác

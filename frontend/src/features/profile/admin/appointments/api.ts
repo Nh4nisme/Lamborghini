@@ -51,11 +51,24 @@ function mapAppointmentResponse(res: AppointmentResponse): Appointment {
 
 export const adminAppointmentsApi = {
     /**
-     * UC035: Lấy danh sách appointments có phân trang
+     * UC035: Lấy danh sách appointments có phân trang (SUPER_ADMIN)
      * GET /api/admin/appointments?page=0&size=10
      */
     getAllAppointments: (page = 0, size = 10): Promise<PageResponse<Appointment>> => {
         return adminHttp<PageResponse<AppointmentResponse>>(`/admin/appointments?page=${page}&size=${size}`).then(
+            (pageRes) => ({
+                ...pageRes,
+                content: pageRes.content.map(mapAppointmentResponse),
+            }),
+        )
+    },
+
+    /**
+     * UC035: Lấy appointments thuộc showroom (ADMIN_QUAN_LY_SHOWROOM)
+     * GET /api/admin/appointments/qlshowroom?page=0&size=10
+     */
+    getShowroomAppointments: (page = 0, size = 10): Promise<PageResponse<Appointment>> => {
+        return adminHttp<PageResponse<AppointmentResponse>>(`/admin/appointments/qlshowroom?page=${page}&size=${size}`).then(
             (pageRes) => ({
                 ...pageRes,
                 content: pageRes.content.map(mapAppointmentResponse),

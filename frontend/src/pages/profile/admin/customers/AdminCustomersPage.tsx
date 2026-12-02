@@ -11,6 +11,7 @@ import {
     AdminCustomersTable,
     AdminCustomersTableFooter,
     useAdminCustomers,
+    useAdminDealer,
     useDeleteAdminCustomer,
 } from '../../../../features/profile/admin/customers'
 import { useAuth } from '../../../../contexts/AuthContext'
@@ -24,7 +25,8 @@ export default function AdminCustomersPage() {
     
     const [query, setQuery] = useState('')
     const [tab, setTab] = useState<CustomerTabKey>('customer')
-    const [page, setPage] = useState(0) // Spring pagination bắt đầu từ 0
+    const [status, setStatus] = useState('all')
+    const [page, setPage] = useState(0)
     
     // Confirm dialog state
     const [confirmDialog, setConfirmDialog] = useState<{
@@ -32,30 +34,46 @@ export default function AdminCustomersPage() {
         customer: Customer | null
     }>({ isOpen: false, customer: null })
 
-    // UC030: Fetch data từ API với phân trang (tự động detect role)
-    const { data: pageData, isLoading, isError, error } = useAdminCustomers(page, PAGE_SIZE)
+    // Fetch customers hoặc dealers tùy theo tab
+    const { data: customersPageData, isLoading: loadingCustomers, isError: errorCustomers, error: errorCustomersMsg } = useAdminCustomers(page, PAGE_SIZE)
+    const { data: dealersPageData, isLoading: loadingDealers, isError: errorDealers, error: errorDealersMsg } = useAdminDealer(page, PAGE_SIZE)
     const { mutate: deleteCustomer } = useDeleteAdminCustomer()
 
-    const customers = useMemo(() => pageData?.content || [], [pageData])
+    // Lấy data tùy theo tab
+    const pageData = tab === 'customer' ? customersPageData : dealersPageData
+    const isLoading = tab === 'customer' ? loadingCustomers : loadingDealers
+    const isError = tab === 'customer' ? errorCustomers : errorDealers
+    const error = tab === 'customer' ? errorCustomersMsg : errorDealersMsg
+
+    const items = useMemo(() => pageData?.content || [], [pageData])
     const totalElements = pageData?.totalElements || 0
     const totalPages = pageData?.totalPages || 1
 
     const counts = useMemo(
         () => ({
-            customer: totalElements,
-            dealer: 0, // TODO: Tính từ API khi có
+            customer: customersPageData?.totalElements || 0,
+            dealer: dealersPageData?.totalElements || 0,
         }),
-        [totalElements],
+        [customersPageData?.totalElements, dealersPageData?.totalElements],
     )
 
-    // Client-side filtering cho search
+    // Client-side filtering cho search và status
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase()
-        if (!q) return customers
-        return customers.filter((c) =>
-            [c.name, c.email, c.code, c.phone].some((v) => v.toLowerCase().includes(q)),
-        )
-    }, [customers, query])
+        return items.filter((item) => {
+            // Filter theo query
+            const matchesQuery =
+                !q ||
+                [item.name, item.email, item.code, item.phone].some((v) => v.toLowerCase().includes(q))
+            
+            // Filter theo status
+            const matchesStatus = status === 'all' || 
+                (status === 'HOAT_DONG' && item.status === 'active') ||
+                (status === 'BI_KHOA' && item.status === 'inactive')
+
+            return matchesQuery && matchesStatus
+        })
+    }, [items, query, status])
 
     const handleDelete = (customer: Customer) => {
         if (!isSuperAdmin) {
@@ -74,6 +92,7 @@ export default function AdminCustomersPage() {
         deleteCustomer(parseInt(customer.id), {
             onSuccess: () => {
                 toast.success('Đã xóa tài khoản customer thành công!')
+                setConfirmDialog({ isOpen: false, customer: null })
             },
             onError: (error) => {
                 toast.error('Xóa thất bại: ' + error.message)
@@ -82,18 +101,22 @@ export default function AdminCustomersPage() {
     }
 
     const handleDetail = (customer: Customer) => {
-        navigate(`/my-space/admin/customers/${customer.id}`)
+        if (tab === 'customer') {
+            navigate(`/my-space/admin/customers/${customer.id}`)
+        } else {
+            navigate(`/my-space/admin/dealers/${customer.id}`)
+        }
     }
 
-    // Pagination: nếu đang search thì dùng client-side, nếu không thì dùng server-side
-    const isSearching = query.trim().length > 0
-    const displayItems = isSearching ? filtered : customers
+    // Pagination
+    const isSearching = query.trim().length > 0 || status !== 'all'
+    const displayItems = isSearching ? filtered : items
     const displayTotal = isSearching ? filtered.length : totalElements
     const displayPageCount = isSearching ? Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)) : totalPages
 
-    // Client-side pagination cho search results
+    // Client-side pagination cho filtered results
     const clientStart = isSearching ? page * PAGE_SIZE : 0
-    const pageItems = isSearching ? filtered.slice(clientStart, clientStart + PAGE_SIZE) : customers
+    const pageItems = isSearching ? filtered.slice(clientStart, clientStart + PAGE_SIZE) : items
 
     const from = displayItems.length ? (page * PAGE_SIZE) + 1 : 0
     const to = Math.min((page + 1) * PAGE_SIZE, displayTotal)
@@ -109,7 +132,7 @@ export default function AdminCustomersPage() {
                     {!isSuperAdmin && (
                         <div className="rounded border border-lambo-primary/30 bg-lambo-primary/5 px-4 py-3">
                             <p className="text-sm text-gray-300">
-                                <span className="text-lambo-primary font-semibold">Quản lý Showroom:</span> Bạn chỉ xem được khách hàng có lịch hẹn tại showroom của bạn.
+                                <span className="text-lambo-primary font-semibold">Quản lý Showroom:</span> Bạn chỉ xem được khách hàng và dealer thuộc showroom của bạn.
                             </p>
                         </div>
                     )}
@@ -120,7 +143,11 @@ export default function AdminCustomersPage() {
                             setQuery(v)
                             setPage(0)
                         }}
-                        onFilter={() => toast.info('Tính năng đang phát triển')}
+                        status={status}
+                        onStatusChange={(v) => {
+                            setStatus(v)
+                            setPage(0)
+                        }}
                     />
 
                     <AdminCustomersTabs
@@ -153,17 +180,17 @@ export default function AdminCustomersPage() {
                             <AdminCustomersTable
                                 customers={pageItems}
                                 onDetail={handleDetail}
-                                onDelete={isSuperAdmin ? handleDelete : undefined}
+                                onDelete={isSuperAdmin && tab === 'customer' ? handleDelete : undefined}
                                 isShowroomView={!isSuperAdmin}
                             />
 
                             <AdminCustomersTableFooter
-                                page={page + 1} // UI hiển thị từ 1
+                                page={page + 1}
                                 pageCount={displayPageCount}
                                 from={from}
                                 to={to}
                                 total={displayTotal}
-                                onPageChange={(p) => setPage(p - 1)} // Convert về 0-indexed
+                                onPageChange={(p) => setPage(p - 1)}
                             />
                         </>
                     )}
@@ -176,7 +203,7 @@ export default function AdminCustomersPage() {
                 onClose={() => setConfirmDialog({ isOpen: false, customer: null })}
                 onConfirm={confirmDelete}
                 title={`Xóa tài khoản ${confirmDialog.customer?.name}?`}
-                message={`Xóa CU-${confirmDialog.customer?.code} - Trần Quốc Bảo? Thao tác này không thể hoàn tác.`}
+                message={`Xóa ${confirmDialog.customer?.code} - ${confirmDialog.customer?.name}? Thao tác này không thể hoàn tác.`}
                 confirmText="Xác nhận xóa"
                 cancelText="Hủy, giữ lại khách"
                 variant="danger"

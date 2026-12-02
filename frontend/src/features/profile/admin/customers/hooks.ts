@@ -11,14 +11,15 @@ import { useAuth } from '../../../../contexts/AuthContext'
 export const useAdminCustomers = (page = 0, size = 10) => {
     const { user } = useAuth()
     const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
-    
+    const isShowroomAdmin = user?.vaiTro === 'ADMIN_QUAN_LY_SHOWROOM'
+
     return useQuery({
         queryKey: ['admin', 'customers', isSuperAdmin ? 'all' : 'showroom', page, size],
         queryFn: async () => {
             if (isSuperAdmin) {
                 // SUPER_ADMIN: API có pagination
                 return adminCustomersApi.getAllCustomers(page, size)
-            } else {
+            } else if (isShowroomAdmin) {
                 // ADMIN_QUAN_LY_SHOWROOM: API trả List, convert thành Page format
                 const customers = await adminCustomersApi.getShowroomCustomers()
                 return {
@@ -34,7 +35,7 @@ export const useAdminCustomers = (page = 0, size = 10) => {
                 }
             }
         },
-        enabled: !!user,
+        enabled: !!user && (isSuperAdmin || isShowroomAdmin), // Chỉ chạy khi user đã load và là SUPER_ADMIN hoặc ADMIN_QUAN_LY_SHOWROOM
     })
 }
 
@@ -77,5 +78,38 @@ export const useDeleteAdminCustomer = () => {
             // Invalidate tất cả queries liên quan đến admin customers
             queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] })
         },
+    })
+}
+
+export const useAdminDealer = (page = 0, size = 10) => {
+    const { user } = useAuth()
+    const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
+    const isShowroomAdmin = user?.vaiTro === 'ADMIN_QUAN_LY_SHOWROOM'
+
+    return useQuery({
+        queryKey: ['admin', 'dealers', isSuperAdmin ? 'all' : 'showroom', page, size],
+        queryFn: async () => {
+            let dealers: Customer[] = []
+            
+            if (isSuperAdmin) {
+                dealers = await adminCustomersApi.getAllDealers()
+            } else if (isShowroomAdmin) {
+                dealers = await adminCustomersApi.getShowroomDealers()
+            }
+            
+            // Convert List response thành Page format
+            return {
+                content: dealers,
+                totalElements: dealers.length,
+                totalPages: Math.ceil(dealers.length / size),
+                size: size,
+                number: page,
+                first: page === 0,
+                last: page >= Math.ceil(dealers.length / size) - 1,
+                numberOfElements: dealers.length,
+                empty: dealers.length === 0,
+            }
+        },
+        enabled: !!user && (isSuperAdmin || isShowroomAdmin),
     })
 }

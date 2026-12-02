@@ -54,6 +54,19 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
             "ORDER BY lh.ngayTao DESC")
     Page<LichHen> findAllAppointmentsForAdmin(Pageable pageable);
 
+    // UC035: ADMIN_QUAN_LY_SHOWROOM xem danh sách lịch hẹn thuộc showroom mình quản lý
+    @Query(value = "SELECT lh.* FROM lich_hen lh " +
+            "JOIN showroom s ON lh.ma_showroom = s.ma_showroom " +
+            "JOIN quan_tri_vien qt ON s.ma_qt = qt.ma_qt " +
+            "WHERE qt.ma_tk = :maTaiKhoan " +
+            "ORDER BY lh.ngay_tao DESC", 
+            countQuery = "SELECT COUNT(*) FROM lich_hen lh " +
+            "JOIN showroom s ON lh.ma_showroom = s.ma_showroom " +
+            "JOIN quan_tri_vien qt ON s.ma_qt = qt.ma_qt " +
+            "WHERE qt.ma_tk = :maTaiKhoan",
+            nativeQuery = true)
+    Page<LichHen> findAllAppointmentsForShowroomAdmin(@Param("maTaiKhoan") Integer maTaiKhoan, Pageable pageable);
+
     // cau truy van nang cao: lien he huu tien
     @Query(value = "SELECT\n" +
             "    ds.ho_ten_lien_he,\n" +

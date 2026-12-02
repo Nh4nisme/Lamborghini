@@ -1,11 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminShowroomApi } from './api'
 import type { CapNhatShowroomRequest } from './types'
+import { useAuth } from '../../../../contexts/AuthContext'
 
 export function useAdminShowrooms() {
+  const { user } = useAuth()
+  const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
+  const isShowroomAdmin = user?.vaiTro === 'ADMIN_QUAN_LY_SHOWROOM'
+
   return useQuery({
-    queryKey: ['admin-showrooms'],
-    queryFn: adminShowroomApi.getAllShowrooms,
+    queryKey: ['admin-showrooms', isSuperAdmin ? 'all' : 'managed'],
+    queryFn: async () => {
+      if (isSuperAdmin) {
+        return adminShowroomApi.getAllShowrooms()
+      } else if (isShowroomAdmin) {
+        return adminShowroomApi.getShowroomsByAdmin()
+      }
+      return []
+    },
+    enabled: !!user && (isSuperAdmin || isShowroomAdmin),
   })
 }
 

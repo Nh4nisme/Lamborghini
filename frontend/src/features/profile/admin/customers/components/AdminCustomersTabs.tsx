@@ -10,7 +10,6 @@ export function AdminCustomersTabs({ active, onChange, counts }: Props) {
     const tabs: { key: CustomerTabKey; label: string }[] = [
         { key: 'customer', label: `Customer (${counts.customer})` },
         { key: 'dealer', label: `Dealer (${counts.dealer})` },
-        { key: 'activity', label: 'Hoạt động gần đây' },
     ]
 
     return (

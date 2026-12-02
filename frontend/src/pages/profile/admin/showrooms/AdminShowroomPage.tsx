@@ -36,7 +36,7 @@ export default function AdminShowroomPage() {
         <div className="mx-auto flex max-w-[1200px] flex-col gap-12">
           <ShowroomPageHeader />
           
-          <ShowroomToolbar query={query} onQueryChange={setQuery} onAdd={() => navigate('/my-space/admin/showrooms/new')} />
+          <ShowroomToolbar query={query} onQueryChange={setQuery} />
 
           {isLoading && (
             <div className="flex items-center justify-center py-20">

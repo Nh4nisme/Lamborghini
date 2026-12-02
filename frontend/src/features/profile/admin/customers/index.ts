@@ -4,6 +4,7 @@ export type { Customer, CustomerTabKey, CustomerFilters, PaginationInfo, Custome
 // Hooks
 export {
     useAdminCustomers,
+    useAdminDealer,
     useAdminCustomerById,
     useUpdateAdminCustomer,
     useDeleteAdminCustomer,
