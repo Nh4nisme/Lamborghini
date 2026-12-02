@@ -20,4 +20,6 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, Integer> {
 
     // Đếm số dealer thuộc showroom
     Integer countByShowroom_MaShowroom(Integer maShowroom);
+
+    long countByShowroom_MaShowroomIn(List<Integer> showroomIds);
 }

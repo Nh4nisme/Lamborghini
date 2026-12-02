@@ -134,6 +134,13 @@
             <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
         </dependency>
 
+        <!-- OpenPDF: xuất báo cáo PDF hỗ trợ UTF-8 tiếng Việt -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>2.0.3</version>
+        </dependency>
+
     </dependencies>
 
 

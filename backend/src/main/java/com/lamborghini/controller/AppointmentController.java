@@ -24,7 +24,7 @@ public class AppointmentController {
     private final AppointmentService appointmentService;
 
     @PostMapping("/appointment")
-    public AppointmentResponse datLich(@RequestBody AppointmentRequest request, @AuthenticationPrincipal Jwt jwt) {
+    public AppointmentResponse datLich(@Valid @RequestBody AppointmentRequest request, @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = null;
 
         if(jwt != null) {
@@ -53,7 +53,7 @@ public class AppointmentController {
     // UC012: đổi lịch hẹn của chính mình
     @PutMapping("/appointments/{id}")
     public AppointmentDetailDTO rescheduleAppointment(@PathVariable Integer id,
-                                                      @RequestBody RescheduleAppointmentRequest request,
+                                                      @Valid @RequestBody RescheduleAppointmentRequest request,
                                                       @AuthenticationPrincipal Jwt jwt) {
         return appointmentService.rescheduleAppointment(id, request, Integer.valueOf(jwt.getSubject()));
     }

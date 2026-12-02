@@ -3,6 +3,7 @@ package com.lamborghini.repository;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
 import com.lamborghini.dto.admin.taiKhoan.response.DealerListResponse;
 import com.lamborghini.entity.TaiKhoan;
+import com.lamborghini.enums.TrangThaiTaiKhoan;
 import com.lamborghini.enums.VaiTro;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -114,8 +115,13 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
             "\tORDER BY nv.ma_nv ASC\n", nativeQuery = true)
     List<DealerListResponse> getAllDealerThuocCacShowroomDuocQuanLy(@Param("maTK") Integer maTKAdminQL);
 
+    long countByVaiTro(VaiTro vaiTro);
 
+    long countByVaiTroAndNgayTaoGreaterThanEqualAndNgayTaoLessThan(
+            VaiTro vaiTro, LocalDateTime start, LocalDateTime end);
 
+    long countByVaiTroIn(List<VaiTro> vaiTros);
 
+    long countByTrangThai(TrangThaiTaiKhoan trangThai);
 
 }

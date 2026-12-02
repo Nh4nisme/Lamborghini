@@ -71,7 +71,7 @@ public class AdminController {
     }
     //Cập nhật xe trong hệ thống
     @PatchMapping("/cars/{maXe}")
-    public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @RequestBody CapNhatXeRequest request) {
+    public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @Valid @RequestBody CapNhatXeRequest request) {
         return ResponseEntity.ok(modelService.capNhatXeMotPhan(maXe, request));
     }
     // UC026: xem chi tiết một xe
@@ -263,12 +263,12 @@ public class AdminController {
     }
 
     @PostMapping("/options")
-    public TuyChonAdminResponse themTuyChon(@RequestBody TuyChonRequest request) {
+    public TuyChonAdminResponse themTuyChon(@Valid @RequestBody TuyChonRequest request) {
         return adminService.themTuyChon(request);
     }
 
     @PutMapping("/options/{maTuyChon}")
-    public TuyChonAdminResponse suaTuyChon(@PathVariable Integer maTuyChon, @RequestBody TuyChonRequest request) {
+    public TuyChonAdminResponse suaTuyChon(@PathVariable Integer maTuyChon,@Valid @RequestBody TuyChonRequest request) {
         return adminService.suaTuyChon(maTuyChon, request);
     }
 

@@ -83,13 +83,13 @@ public class ProfileController {
 
     //Son
     @PutMapping("/taikhoan/users/{id}")
-    public TaiKhoanResponse updateUser(@PathVariable Integer id, @RequestBody UpdateProfileRequest request) {
+    public TaiKhoanResponse updateUser(@PathVariable Integer id,@Valid @RequestBody UpdateProfileRequest request) {
         return taiKhoanService.updateUser(id, request);
     }
 
     //Son
     @PutMapping("/taikhoan/dealers/{id}")
-    public TaiKhoanResponse updateDealer(@PathVariable Integer id, @RequestBody UpdateProfileRequest request) {
+    public TaiKhoanResponse updateDealer(@PathVariable Integer id,@Valid @RequestBody UpdateProfileRequest request) {
         return taiKhoanService.updateDealer(id, request);
     }
 }

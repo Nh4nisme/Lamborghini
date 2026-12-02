@@ -9,6 +9,7 @@ import com.lamborghini.dto.cauhinh.request.LuuCauHinhEmailRequest;
 import com.lamborghini.dto.cauhinh.request.LuuCauHinhRequest;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.service.ConfiguratorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -51,7 +52,7 @@ public class ConfiguratorController {
     //UC014: lưu bản cấu hình chính thức cho người sử dụng chức năng
     @PostMapping("/save")
     public LuuCauHinhResponse luuBanCauHinhXe(
-            @RequestBody LuuCauHinhRequest req,
+            @Valid @RequestBody LuuCauHinhRequest req,
             @AuthenticationPrincipal Jwt jwt
             ) {
         Integer maTK = null;
@@ -71,7 +72,7 @@ public class ConfiguratorController {
     }
 
     @PostMapping("/send-share-email")
-    public MessageResponse luuBanCauHinhThongQuaEmail(@RequestBody LuuCauHinhEmailRequest req) {
+    public MessageResponse luuBanCauHinhThongQuaEmail(@Valid @RequestBody LuuCauHinhEmailRequest req) {
         return configuratorService.luuBanCauHinhThongQuaEmail(req);
     }
     //Son - UC004: lấy cấu hình theo mã chia sẻ

@@ -13,6 +13,7 @@ import com.lamborghini.dto.login.request.LoginRequest;
 import com.lamborghini.dto.login.response.LoginResponse;
 import com.lamborghini.service.authentication.AuthService;
 import com.lamborghini.service.authentication.EmailVerificationService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -29,22 +30,22 @@ public class AuthController {
 
 
     @PostMapping("/email-verification/send")
-    public MessageResponse guiMa(@RequestBody SendCodeRequest req) {
+    public MessageResponse guiMa(@Valid @RequestBody SendCodeRequest req) {
         return emailVerificationService.guiMaXacThuc(req.email());
     }
 
     @PostMapping("/email-verification/confirm")
-    public VerifyEmailResponse xacNhan(@RequestBody ConfirmCodeRequest req) {
+    public VerifyEmailResponse xacNhan(@Valid @RequestBody ConfirmCodeRequest req) {
         return emailVerificationService.xacNhanMa(req.email(), req.code());
     }
 
     @PostMapping("/register")
-    public RegisterResponse register(@RequestBody RegisterRequest req) {
+    public RegisterResponse register(@Valid @RequestBody RegisterRequest req) {
         return authService.register(req);
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest req) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest req) {
         return authService.login(req);
     }
 
@@ -55,11 +56,11 @@ public class AuthController {
                 "vaiTro", jwt.getClaimAsString("role"));
     }
     @PostMapping("/google")
-    public LoginResponse loginWithGoogle(@RequestBody GoogleLoginRequest req) {
+    public LoginResponse loginWithGoogle(@Valid @RequestBody GoogleLoginRequest req) {
         return authService.loginWithGoogle(req);
     }
     @PutMapping("/profile/password")
-    public ChangePasswordResponse doiatKhauChoDealer(@RequestBody ChangePasswordRequest req, @AuthenticationPrincipal Jwt jwt) {
+    public ChangePasswordResponse doiatKhauChoDealer(@Valid @RequestBody ChangePasswordRequest req, @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
         return authService.doiatKhauChoDealer(req, maTK);
     }
