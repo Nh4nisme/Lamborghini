@@ -71,7 +71,7 @@ public class AdminController {
     }
     //Cập nhật xe trong hệ thống
     @PatchMapping("/cars/{maXe}")
-    public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @RequestBody CapNhatXeRequest request) {
+    public ResponseEntity<XeResponse> capNhatXeMotPhan(@PathVariable Integer maXe, @Valid @RequestBody CapNhatXeRequest request) {
         return ResponseEntity.ok(modelService.capNhatXeMotPhan(maXe, request));
     }
     // UC026: xem chi tiết một xe
@@ -119,7 +119,7 @@ public class AdminController {
     // UC037: điều chuyển yêu cầu sang Dealer khác
     @PutMapping("/appointments/{id}/transfer")
     public AdminAppointmentDetailResponse dieuChuyenYeuCau(@PathVariable Integer id,
-                                                           @RequestBody DieuChuyenRequest request,
+                                                           @Valid @RequestBody DieuChuyenRequest request,
                                                            @AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
         log.info("UC037: Admin {} điều chuyển lịch hẹn {} sang dealer {}", maTK, id, request.maNvMoi());
@@ -135,7 +135,7 @@ public class AdminController {
     // Phân công Dealer cho yêu cầu chưa có người phụ trách
     @PutMapping("/appointments/{id}/assign")
     public AdminAppointmentDetailResponse phanCongYeuCau(@PathVariable Integer id,
-                                                        @RequestBody PhanCongRequest request,
+                                                         @Valid @RequestBody PhanCongRequest request,
                                                         @AuthenticationPrincipal Jwt jwt) {
         log.info("Admin {} phân công lịch hẹn {} cho dealer {}", jwt.getSubject(), id, request.maNv());
         return adminService.phanCong(id, request);
@@ -263,12 +263,12 @@ public class AdminController {
     }
 
     @PostMapping("/options")
-    public TuyChonAdminResponse themTuyChon(@RequestBody TuyChonRequest request) {
+    public TuyChonAdminResponse themTuyChon(@Valid @RequestBody TuyChonRequest request) {
         return adminService.themTuyChon(request);
     }
 
     @PutMapping("/options/{maTuyChon}")
-    public TuyChonAdminResponse suaTuyChon(@PathVariable Integer maTuyChon, @RequestBody TuyChonRequest request) {
+    public TuyChonAdminResponse suaTuyChon(@PathVariable Integer maTuyChon,@Valid @RequestBody TuyChonRequest request) {
         return adminService.suaTuyChon(maTuyChon, request);
     }
 

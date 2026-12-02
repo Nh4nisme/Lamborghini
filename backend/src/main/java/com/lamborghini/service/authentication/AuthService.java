@@ -157,6 +157,9 @@ public class AuthService {
 
         khachHang.setTaiKhoan(tk);
         String quocGia = CountryUtils.getCountryCode(req.quocGia());
+        if(quocGia == null) {
+            throw new BadRequestException("quocGia", "Quốc gia không hợp lệ");
+        }
         khachHang.setMaQuocGia(quocGia);
         khachHangRepository.save(khachHang);
 

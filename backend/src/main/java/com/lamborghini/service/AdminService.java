@@ -437,6 +437,11 @@ public class AdminService {
             }
         }
 
+        if (showroom.getGioMoCua() != null && showroom.getGioDongCua() != null
+                && !showroom.getGioMoCua().before(showroom.getGioDongCua())) {
+            throw new BadRequestException("gioDongCua", "Giờ đóng cửa phải sau giờ mở cửa");
+        }
+
         // Cập nhật trạng thái
         if (request.trangThai() != null) {
             try {
