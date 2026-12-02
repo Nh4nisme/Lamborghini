@@ -37,6 +37,13 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
     @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe WHERE lh.maLichHen = :id")
     LichHen findByIdWithDetails(@Param("id") Integer id);
 
+    // Số lịch hẹn của một tài khoản khách nằm trong phạm vi Dealer (cùng phạm vi với findLichCuaDealer)
+    @Query("SELECT COUNT(lh) FROM LichHen lh LEFT JOIN lh.nhanVien nv " +
+            "WHERE lh.khachHang.taiKhoan.maTaiKhoan = :maTaiKhoan " +
+            "AND (nv.maNV = :maNV OR (nv IS NULL AND lh.showroom.maShowroom = :maShowroom))")
+    long demLichCuaKhachTrongPhamViDealer(@Param("maTaiKhoan") Integer maTaiKhoan,
+                                          @Param("maNV") Integer maNV,
+                                          @Param("maShowroom") Integer maShowroom);
 
     // UC035: Admin xem danh sách toàn bộ yêu cầu/lịch hẹn, có phân trang, sắp xếp theo ngày gửi
     @Query("SELECT lh FROM LichHen lh " +
