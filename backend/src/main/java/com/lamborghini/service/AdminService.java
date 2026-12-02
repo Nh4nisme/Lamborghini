@@ -27,7 +27,7 @@ import com.lamborghini.enums.TrangThaiLichHen;
 import com.lamborghini.enums.TrangThaiYeuCauDieuChuyen;
 import com.lamborghini.enums.TrangThaiShowroom;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
-import com.lamborghini.exception.NotFoundException;
+import com.lamborghini.exception.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -38,7 +38,6 @@ import com.lamborghini.entity.KhachHang;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.entity.Xe;
 import com.lamborghini.enums.VaiTro;
-import com.lamborghini.exception.FieldValidationExcrption;
 import com.lamborghini.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -173,7 +172,7 @@ public class AdminService {
 
         if (soLichHen > 0 || soCauHinh > 0) {
             log.warn("Không thể xóa xe {} - có {} lịch hẹn, {} bản cấu hình", maXe, soLichHen, soCauHinh);
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ConflictException(
                     "Không thể xóa xe \"" + xe.getTenPhienBan() + "\" vì đang có "
                             + soLichHen + " yêu cầu/lịch hẹn và " + soCauHinh + " bản cấu hình sử dụng xe này");
         }
@@ -210,7 +209,7 @@ public class AdminService {
     // UC030: Lấy customer theo ID
     public CustomerResponseAll getCustomerById(Integer maKH) {
         KhachHang kh = khachHangRepository.findById(maKH)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng với mã: " + maKH));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy khách hàng với mã: " + maKH));
         
         TaiKhoan tk = kh.getTaiKhoan();
         return new CustomerResponseAll(
@@ -229,13 +228,13 @@ public class AdminService {
     @Transactional
     public CustomerResponseAll capNhatCustomer(Integer maKH, CapNhatCustomerRequest request) {
         KhachHang kh = khachHangRepository.findById(maKH)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng với mã: " + maKH));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy khách hàng với mã: " + maKH));
         
         TaiKhoan tk = kh.getTaiKhoan();
         
         // Validate vai trò phải là CUSTOMER
         if (tk.getVaiTro() != VaiTro.CUSTOMER) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ được phép cập nhật tài khoản khách hàng");
+            throw new BadRequestException("Chỉ được phép cập nhật tài khoản khách hàng");
         }
         
         // Cập nhật thông tin
@@ -280,19 +279,19 @@ public class AdminService {
     public void xoaTaiKhoanKhachHang(Integer maKH) {
         // Tìm KhachHang theo maKH
         KhachHang kh = khachHangRepository.findById(maKH)
-                .orElseThrow(() -> new FieldValidationExcrption("maKH", "Không tìm thấy khách hàng với mã: " + maKH));
+                .orElseThrow(() -> new NotFoundException("maKH", "Không tìm thấy khách hàng với mã: " + maKH));
         
         // Lấy TaiKhoan từ KhachHang
         TaiKhoan tk = kh.getTaiKhoan();
         if (tk == null) {
-            throw new FieldValidationExcrption("maKH", "Không tìm thấy tài khoản cho khách hàng");
+            throw new NotFoundException("maKH", "Không tìm thấy tài khoản cho khách hàng");
         }
         
         Integer maTK = tk.getMaTaiKhoan();
 
         // Validate vai trò phải là CUSTOMER
         if (tk.getVaiTro() != VaiTro.CUSTOMER) {
-            throw new FieldValidationExcrption("maKH", "Chỉ được phép xóa tài khoản của khách hàng, không được phép xóa dealer và admin");
+            throw new BadRequestException("maKH", "Chỉ được phép xóa tài khoản của khách hàng, không được phép xóa dealer và admin");
         }
 
         // Kiểm tra có lịch hẹn không
@@ -300,7 +299,7 @@ public class AdminService {
         if (hasLichHens) {
             long soLichHen = lichHenRepository.countByKhachHang_MaKhachHang(maKH);
             log.warn("Không thể xóa customer {} - có {} lịch hẹn", maKH, soLichHen);
-            throw new FieldValidationExcrption("maKH", String.format("Không thể xóa tài khoản này vì customer đã có %d yêu cầu báo giá/đặt chỗ trong hệ thống", soLichHen));
+            throw new ConflictException("maKH", String.format("Không thể xóa tài khoản này vì customer đã có %d yêu cầu báo giá/đặt chỗ trong hệ thống", soLichHen));
         }
 
         // Kiểm tra số lượng cấu hình
@@ -356,7 +355,7 @@ public class AdminService {
         if (!taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
             Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(maShowroom, maTaiKhoan);
             if (coQuyen != 1) {
-                throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào showroom này");
+                throw new ForbiddenException("Bạn không có quyền truy cập vào showroom này");
             }
         }
 
@@ -400,7 +399,7 @@ public class AdminService {
         if (!taiKhoan.getVaiTro().equals(VaiTro.SUPER_ADMIN)) {
             Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(maShowroom, maTaiKhoan);
             if (coQuyen != 1) {
-                throw new FieldValidationExcrption("message", "Bạn không có quyền cập nhật showroom này");
+                throw new ForbiddenException("Bạn không có quyền cập nhật showroom này");
             }
         }
 
@@ -426,7 +425,7 @@ public class AdminService {
             try {
                 showroom.setGioMoCua(Time.valueOf(request.gioMoCua() + ":00"));
             } catch (IllegalArgumentException e) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Định dạng giờ mở cửa không hợp lệ (HH:mm)");
+                    throw new BadRequestException("gioMoCua", "Định dạng giờ mở cửa không hợp lệ (HH:mm)");
             }
         }
 
@@ -434,7 +433,7 @@ public class AdminService {
             try {
                 showroom.setGioDongCua(Time.valueOf(request.gioDongCua() + ":00"));
             } catch (IllegalArgumentException e) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Định dạng giờ đóng cửa không hợp lệ (HH:mm)");
+                throw new BadRequestException("gioDongCua", "Định dạng giờ đóng cửa không hợp lệ (HH:mm)");
             }
         }
 
@@ -444,7 +443,7 @@ public class AdminService {
                 TrangThaiShowroom trangThai = TrangThaiShowroom.valueOf(request.trangThai());
                 showroom.setTrangThai(trangThai);
             } catch (IllegalArgumentException e) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái không hợp lệ");
+                throw new BadRequestException("trangThai", "Trạng thái không hợp lệ");
             }
         }
 
@@ -468,7 +467,7 @@ public class AdminService {
         }
 
         if(coQuyen != 1) {
-            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào showroom này");
+            throw new ForbiddenException("Bạn không có quyền truy cập vào showroom này");
         }
 
 
@@ -552,7 +551,7 @@ public class AdminService {
         // Nếu là ADMIN_QUAN_LY_SHOWROOM thì kiểm tra quyền
         Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(lh.getShowroom().getMaShowroom(), maTaiKhoan);
         if (coQuyen != 1) {
-            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào lịch hẹn này");
+            throw new ForbiddenException("Bạn không có quyền truy cập vào lịch hẹn này");
         }
         
         return chuyenThanhChiTiet(lh);
@@ -561,7 +560,7 @@ public class AdminService {
     // UC030: Lấy customer theo ID (SUPER_ADMIN)
     public CustomerResponseAll getCustomerById(Integer maKH, Integer maTaiKhoan) {
         KhachHang kh = khachHangRepository.findById(maKH)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng với mã: " + maKH));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy khách hàng với mã: " + maKH));
         
         TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTaiKhoan);
         
@@ -591,7 +590,7 @@ public class AdminService {
                 .anyMatch(lh -> showroomIds.contains(lh.getShowroom().getMaShowroom()));
         
         if (!hasAccessToCustomer) {
-            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào thông tin khách hàng này");
+            throw new ForbiddenException("Bạn không có quyền truy cập vào thông tin khách hàng này");
         }
         
         TaiKhoan tk = kh.getTaiKhoan();
@@ -610,7 +609,7 @@ public class AdminService {
     // UC030: Lấy dealer theo ID
     public DealerResponseAll getDealerById(Integer maNV, Integer maTaiKhoan) {
         NhanVien nv = nhanVienRepository.findById(maNV)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy dealer với mã: " + maNV));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy dealer với mã: " + maNV));
         
         TaiKhoan taiKhoan = taiKhoanRepository.findByMaTaiKhoan(maTaiKhoan);
         
@@ -633,7 +632,7 @@ public class AdminService {
         // Nếu là ADMIN_QUAN_LY_SHOWROOM thì kiểm tra quyền
         Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(nv.getShowroom().getMaShowroom(), maTaiKhoan);
         if (coQuyen != 1) {
-            throw new FieldValidationExcrption("message", "Bạn không có quyền truy cập vào thông tin dealer này");
+            throw new ForbiddenException("Bạn không có quyền truy cập vào thông tin dealer này");
         }
         
         TaiKhoan tk = nv.getTaiKhoan();
@@ -654,14 +653,14 @@ public class AdminService {
     @Transactional
     public AdminAppointmentDetailResponse dieuChuyen(Integer maLichHen, DieuChuyenRequest req, Integer maTK) {
         if (req == null || req.maNvMoi() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn Dealer nhận yêu cầu");
+            throw new BadRequestException("Vui lòng chọn Dealer nhận yêu cầu");
         }
         String lyDo = req.lyDo() == null ? "" : req.lyDo().trim();
         if (lyDo.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lý do điều chuyển không được để trống");
+            throw new BadRequestException("Lý do điều chuyển không được để trống");
         }
         if (lyDo.length() > 500) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lý do điều chuyển tối đa 500 ký tự");
+            throw new BadRequestException("Lý do điều chuyển tối đa 500 ký tự");
         }
 
         LichHen lh = timLichHen(maLichHen);
@@ -669,7 +668,7 @@ public class AdminService {
         // Chỉ điều chuyển yêu cầu chưa hoàn tất
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN
                 && lh.getTrangThaiLichHen() != TrangThaiLichHen.DA_XAC_NHAN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new BadRequestException(
                     "Chỉ có thể điều chuyển yêu cầu đang chờ xác nhận hoặc đã xác nhận");
         }
 
@@ -678,12 +677,12 @@ public class AdminService {
         NhanVien dealerCu = lh.getNhanVien();
 
         if (dealerCu != null && dealerCu.getMaNV().equals(dealerMoi.getMaNV())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Yêu cầu đang do Dealer này xử lý");
+            throw new BadRequestException("Yêu cầu đang do Dealer này xử lý");
         }
 
         // DB có khóa ngoại kép (ma_nv, ma_showroom): Dealer mới phải cùng showroom với yêu cầu
         if (!dealerMoi.getShowroom().getMaShowroom().equals(lh.getShowroom().getMaShowroom())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new BadRequestException(
                     "Dealer mới phải thuộc cùng showroom với yêu cầu");
         }
 
@@ -697,7 +696,7 @@ public class AdminService {
 
         if (yeuCau != null) {
             if (yeuCau.getNhanVienTuChoi().getMaNV().equals(dealerMoi.getMaNV())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                throw new BadRequestException(
                         "Dealer mới phải khác Dealer đã xin điều chuyển yêu cầu này");
             }
         } else if (dealerCu != null) {
@@ -758,22 +757,22 @@ public class AdminService {
     @Transactional
     public AdminAppointmentDetailResponse phanCong(Integer maLichHen, PhanCongRequest req) {
         if (req == null || req.maNv() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn Dealer phụ trách");
+            throw new BadRequestException("Vui lòng chọn Dealer phụ trách");
         }
 
         LichHen lh = timLichHen(maLichHen);
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ phân công được yêu cầu đang chờ xác nhận");
+            throw new BadRequestException("Chỉ phân công được yêu cầu đang chờ xác nhận");
         }
         if (lh.getNhanVien() != null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new BadRequestException(
                     "Yêu cầu đã có Dealer phụ trách, hãy dùng chức năng điều chuyển");
         }
 
         NhanVien dealer = nhanVienRepository.findById(req.maNv())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Dealer"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy Dealer"));
         if (!dealer.getShowroom().getMaShowroom().equals(lh.getShowroom().getMaShowroom())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dealer phải thuộc cùng showroom với yêu cầu");
+            throw new BadRequestException("Dealer phải thuộc cùng showroom với yêu cầu");
         }
 
         lh.setNhanVien(dealer);
@@ -922,12 +921,12 @@ public class AdminService {
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy tùy chọn có id là: " + maTuyChon));
     }
 
-    private ResponseStatusException tuyChonDaTonTai() {
-        return new ResponseStatusException(HttpStatus.CONFLICT, "Tùy chọn đã tồn tại");
+    private ConflictException tuyChonDaTonTai() {
+        return new ConflictException("Tùy chọn đã tồn tại");
     }
 
-    private ResponseStatusException loiTuyChon(String message) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    private BadRequestException loiTuyChon(String message) {
+        return new BadRequestException(message);
     }
 
     // Kiểm tra dữ liệu gửi lên rồi dựng entity mới (chưa lưu)

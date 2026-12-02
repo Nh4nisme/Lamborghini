@@ -3,7 +3,9 @@ package com.lamborghini.service;
 import com.lamborghini.entity.KhachHang;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.enums.VaiTro;
-import com.lamborghini.exception.FieldValidationExcrption;
+import com.lamborghini.exception.BadRequestException;
+import com.lamborghini.exception.ConflictException;
+import com.lamborghini.exception.NotFoundException;
 import com.lamborghini.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,9 +82,9 @@ class AdminServiceDeleteCustomerTest {
         when(khachHangRepository.findById(maKH)).thenReturn(Optional.empty());
 
         // When & Then
-        FieldValidationExcrption exception = assertThrows(
-            FieldValidationExcrption.class,
-            () -> adminService.xoaTaiKhoanKhachHang(maKH)
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> adminService.xoaTaiKhoanKhachHang(maKH)
         );
 
         assertTrue(exception.getMessage().contains("Không tìm thấy khách hàng"));
@@ -100,9 +102,9 @@ class AdminServiceDeleteCustomerTest {
         when(lichHenRepository.countByKhachHang_MaKhachHang(maKH)).thenReturn(3L);
 
         // When & Then
-        FieldValidationExcrption exception = assertThrows(
-            FieldValidationExcrption.class,
-            () -> adminService.xoaTaiKhoanKhachHang(maKH)
+        ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> adminService.xoaTaiKhoanKhachHang(maKH)
         );
 
         assertTrue(exception.getMessage().contains("yêu cầu báo giá/đặt chỗ"));
@@ -137,9 +139,9 @@ class AdminServiceDeleteCustomerTest {
         when(khachHangRepository.findById(maKH)).thenReturn(Optional.of(khachHang));
 
         // When & Then
-        FieldValidationExcrption exception = assertThrows(
-            FieldValidationExcrption.class,
-            () -> adminService.xoaTaiKhoanKhachHang(maKH)
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> adminService.xoaTaiKhoanKhachHang(maKH)
         );
 
         assertTrue(exception.getMessage().contains("Chỉ được phép xóa tài khoản của khách hàng"));

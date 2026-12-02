@@ -1,11 +1,14 @@
+// NotFoundException.java (404) — sửa lại file NotFoundException hiện có
 package com.lamborghini.exception;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
-@ResponseStatus(HttpStatus.NOT_FOUND)
-public class NotFoundException extends RuntimeException{
-    public NotFoundException(String mess) {
-        super(mess);
+public class NotFoundException extends AppException {
+    public NotFoundException(String message) {
+        super(HttpStatus.NOT_FOUND, message);
+    }
+
+    public NotFoundException(String field, String message) {
+        super(HttpStatus.NOT_FOUND, field, message);
     }
 }
