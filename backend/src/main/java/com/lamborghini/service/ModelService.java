@@ -2,7 +2,10 @@ package com.lamborghini.service;
 
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
+import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 import com.lamborghini.dto.cauhinh.reponse.ModelDetailResponse;
+import com.lamborghini.dto.cauhinh.reponse.XeCauHinhResponse;
+import com.lamborghini.dto.global.DongXeResponse;
 import com.lamborghini.entity.DongXe;
 import com.lamborghini.entity.PhuTungCoBan;
 import com.lamborghini.entity.Xe;
@@ -30,12 +33,10 @@ public class ModelService {
 
 
     @Transactional
-    public List<DongXe> getAllDongXe() {
-        List<DongXe> listDongXe = dongXeRepository.findAllByTrangThaiOrderByTenDongXeAsc(TrangThaiDongXe.HIEN_THI);
-        if(listDongXe.isEmpty()) {
-            return List.of();
-        }
-        return listDongXe;
+    //Son: trả DTO thay cho entity DongXe
+    public List<DongXeResponse> getAllDongXe() {
+        return dongXeRepository.findAllByTrangThaiOrderByTenDongXeAsc(TrangThaiDongXe.HIEN_THI)
+                .stream().map(DongXeResponse::from).toList();
     }
 
     // api cho trang model detail của một xe cụ thể
@@ -48,7 +49,12 @@ public class ModelService {
         }
         // Phụ tùng gắn với maXe, không phải maDongXe (Urus: maDongXe 4 nhưng maXe 8)
         List<PhuTungCoBan> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(xe.getMaXe());
-        return new ModelDetailResponse(xe, danhSachPhuTung);
+        //Son: bọc DTO thay cho entity Xe / PhuTungCoBan
+        return new ModelDetailResponse(
+                XeCauHinhResponse.from(xe),
+                danhSachPhuTung.stream()
+                        .map(p -> new PhuTungResponse(p.getMaPhuTung(), p.getTenPhuTung(), p.getMoTa()))
+                        .toList());
     }
 
 

@@ -1,7 +1,10 @@
 package com.lamborghini.service;
 
+import com.lamborghini.dto.cauhinh.reponse.CauHinhResponse;
 import com.lamborghini.dto.cauhinh.reponse.ChiTietChiaSeResponse;
 import com.lamborghini.dto.cauhinh.reponse.LuuCauHinhResponse;
+import com.lamborghini.dto.cauhinh.reponse.TuyChonCauHinhResponse;
+import com.lamborghini.dto.cauhinh.reponse.XeCauHinhResponse;
 import com.lamborghini.dto.cauhinh.request.LuuCauHinhEmailRequest;
 import com.lamborghini.dto.cauhinh.request.LuuCauHinhRequest;
 import com.lamborghini.dto.event.LuuCauHinhEvent;
@@ -34,18 +37,26 @@ public class ConfiguratorService {
     private final ApplicationEventPublisher eventPublisher;
 
     // dùng để lấy màu của xe theo loại màu được truền vào
-    public List<TuyChonCauHinh> getDanhSachMauCuaXeTheoLoaiMau(Integer maXe, String loaiMau){
-        return tuyChonCauHinhRepository.getDanhSachMauCuaXeTheoLoaiMau(maXe, loaiMau);
+    //Son: trả DTO thay cho entity TuyChonCauHinh
+    public List<TuyChonCauHinhResponse> getDanhSachMauCuaXeTheoLoaiMau(Integer maXe, String loaiMau){
+        return tuyChonCauHinhRepository.getDanhSachMauCuaXeTheoLoaiMau(maXe, loaiMau).stream()
+                .map(TuyChonCauHinhResponse::from)
+                .toList();
     }
 
     //UC003: getXeTheoId
-    public Xe getXeTheoId(Integer maXe) {
-        return xeRepository.findById(maXe).orElseThrow(() -> new NotFoundException("Không tìm thấy xe theo id: " + maXe));
+    //Son: trả DTO thay cho entity Xe
+    public XeCauHinhResponse getXeTheoId(Integer maXe) {
+        Xe xe = xeRepository.findById(maXe).orElseThrow(() -> new NotFoundException("Không tìm thấy xe theo id: " + maXe));
+        return XeCauHinhResponse.from(xe);
     }
 
     //UC004: getDanhSachTuyChonCuaXeTheoMaNhomTuyChon: lấy danh sách tùy chọn của chiếc xe đang được chọn
-    public List<TuyChonCauHinh> getDanhSachTuyChonCuaXeTheoMaNhomTuyChon(Integer maXe, Integer maNhomTuyChon) {
-        return tuyChonCauHinhRepository.getDanhSachTuyChonCuaXeTheoMaNhomTuyChon(maXe, maNhomTuyChon);
+    //Son: trả DTO thay cho entity TuyChonCauHinh
+    public List<TuyChonCauHinhResponse> getDanhSachTuyChonCuaXeTheoMaNhomTuyChon(Integer maXe, Integer maNhomTuyChon) {
+        return tuyChonCauHinhRepository.getDanhSachTuyChonCuaXeTheoMaNhomTuyChon(maXe, maNhomTuyChon).stream()
+                .map(TuyChonCauHinhResponse::from)
+                .toList();
     }
 
     @Transactional
@@ -95,8 +106,11 @@ public class ConfiguratorService {
     }
 
     //UC014: lấy danh sách cấu hình theo tài khoản đang đăng nhập
-    public List<CauHinh> getDanhSachCauHinhTheoMaTaiKhoan(Integer maTK) {
-        return cauHinhRepository.getAllByTaiKhoan_MaTaiKhoan(maTK);
+    //Son: trả DTO thay cho entity CauHinh
+    public List<CauHinhResponse> getDanhSachCauHinhTheoMaTaiKhoan(Integer maTK) {
+        return cauHinhRepository.getAllByTaiKhoan_MaTaiKhoan(maTK).stream()
+                .map(CauHinhResponse::from)
+                .toList();
     }
 
     //UC014:dùng cho guest với mục đích lưu bản cấu hình khi chưa đăng nhập bằng cách gửi về email
