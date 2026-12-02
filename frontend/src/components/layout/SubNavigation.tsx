@@ -49,7 +49,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'overview' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            OVERVIEW
+            TỔNG QUAN
           </button>
           <button
             onClick={() => scrollToSection('powertrain')}
@@ -57,7 +57,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'powertrain' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            POWERTRAIN
+            TRUYỀN ĐỘNG
           </button>
           <button
             onClick={() => scrollToSection('aerodynamics')}
@@ -65,7 +65,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'aerodynamics' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            AERO
+            KHÍ ĐỘNG HỌC
           </button>
           <button
             onClick={() => scrollToSection('sound')}
@@ -73,7 +73,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'sound' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            SOUND
+            ÂM THANH
           </button>
           <button
             onClick={() => scrollToSection('cockpit')}
@@ -81,7 +81,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'cockpit' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            COCKPIT
+            KHOANG LÁI
           </button>
           <button
             onClick={() => scrollToSection('dynamics')}
@@ -89,7 +89,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'dynamics' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            DYNAMICS
+            VẬN HÀNH
           </button>
           <button
             onClick={() => scrollToSection('gallery')}
@@ -97,7 +97,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'gallery' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            GALLERY
+            HÌNH ẢNH
           </button>
           <button
             onClick={() => scrollToSection('specs')}
@@ -105,10 +105,10 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
               activeTab === 'specs' ? 'text-[#D8A016]' : 'text-[#c4c4c4] hover:text-[#D8A016]'
             }`}
           >
-            SPECS
+            THÔNG SỐ
           </button>
           <Link to="/showroom" className="text-[#c4c4c4] hover:text-[#D8A016] transition-colors whitespace-nowrap">
-            DEALERSHIP
+            SHOWROOM
           </Link>
         </nav>
 
@@ -116,7 +116,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
           onClick={onOpenConfigurator}
           className="px-6 py-2.5 bg-[#D8A016] hover:bg-[#F9CE5C] active:bg-[#9F6B08] text-black font-barlow font-bold uppercase text-xs tracking-[0.2em] transition-all duration-300 whitespace-nowrap"
         >
-          CONFIGURE
+          CẤU HÌNH
         </button>
       </div>
     </div>

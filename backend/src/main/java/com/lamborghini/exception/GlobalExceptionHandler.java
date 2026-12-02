@@ -2,6 +2,7 @@ package com.lamborghini.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,6 +32,24 @@ public class GlobalExceptionHandler {
                 .body(Map.of(
                         "message", "Tài khoản của bạn đang bị khóa",
                         "retryAfterSeconds", ex.getRetryAfterSeconds()
+                 ));
+    }
+
+    //Son: xử lý ResponseStatusException để trả message cho frontend (commit bb01b6f)
+    // Lỗi @Valid trên request body: trả 400 kèm thông điệp của trường đầu tiên vi phạm
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex) {
+
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(e -> e.getDefaultMessage())
+                .findFirst()
+                .orElse("Dữ liệu không hợp lệ");
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "status", HttpStatus.BAD_REQUEST.value(),
+                        "message", message
                 ));
     }
 

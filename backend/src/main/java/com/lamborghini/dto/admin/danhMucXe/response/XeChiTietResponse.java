@@ -5,6 +5,7 @@ import com.lamborghini.enums.TrangThaiXe;
 import java.math.BigInteger;
 import java.util.List;
 
+//Son: DTO này do s0nwchef tạo mới (commit 603c16f) - UC026
 // UC026: chi tiết đầy đủ của một xe cho admin
 public record XeChiTietResponse(
         Integer maXe,

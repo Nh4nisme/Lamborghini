@@ -14,6 +14,7 @@ public interface CauHinhRepository extends JpaRepository<CauHinh, Integer> {
 
     List<CauHinh> getAllByTaiKhoan_MaTaiKhoan(Integer maTK);
 
+    //Son - UC004: cấu hình theo mã chia sẻ
     Optional<CauHinh> findByMaChiaSe(String maChiaSe);
 
     //Xóa tất cả cấu hình của tài khoản

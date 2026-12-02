@@ -85,59 +85,59 @@ export function adaptModelDetailToCarData(response: ModelDetailResponse, default
             combinedPower: { 
                 value: xe.congSuat.toString(), 
                 unit: 'CV',
-                label: 'Combined Power'
+                label: 'Tổng công suất'
             },
             acceleration: { 
                 value: (xe.giaToc / 10).toFixed(1), 
                 unit: 's',
-                label: '0-100 km/h'
+                label: 'Tăng tốc 0-100 km/h'
             },
             topSpeed: { 
                 value: xe.tocDoToiDa.toString(), 
                 unit: 'km/h',
-                label: 'Top Speed'
+                label: 'Tốc độ tối đa'
             },
             engineSpeed: { 
                 value: xe.tocDoDongCo.toString(), 
-                unit: 'rpm',
-                label: 'Max RPM'
+                unit: 'vòng/phút',
+                label: 'Vòng tua tối đa'
             }
         },
         
         // Powertrain section
         powertrain: {
-            headline: powertrain?.tenPhuTung || 'PURE PERFORMANCE',
+            headline: powertrain?.tenPhuTung || 'HIỆU NĂNG THUẦN KHIẾT',
             story: powertrain?.moTa || defaultData.powertrain.story,
             image: `/Images/model-detail/${folder}/exterior.webp`,
             displacement: xe.phanKhoi.toLocaleString() + ' cm³',
-            turbos: xe.dongCo.includes('twin-turbo') ? 'Twin-Turbo' : 'Naturally Aspirated',
-            electricMotors: xe.dongCo.includes('mô-tơ điện') || xe.dongCo.includes('PHEV') ? '3 Electric Motors' : '-',
+            turbos: xe.dongCo.includes('twin-turbo') ? 'Tăng áp kép' : 'Hút khí tự nhiên',
+            electricMotors: xe.dongCo.includes('mô-tơ điện') || xe.dongCo.includes('PHEV') ? '3 mô-tơ điện' : '-',
             transmission: xe.dongCo
         },
         
         // Engineering sections (2 Technology Cards thuộc 01 / POWERTRAIN)
         engineering: {
             ldvi: {
-                title: card1?.tenPhuTung || 'TECHNOLOGY',
-                headline: card1?.tenPhuTung || 'INTEGRATED VEHICLE DYNAMICS',
+                title: card1?.tenPhuTung || 'CÔNG NGHỆ',
+                headline: card1?.tenPhuTung || 'ĐỘNG LỰC HỌC TÍCH HỢP',
                 description: card1?.moTa || defaultData.engineering.ldvi.description
             },
             spaceframe: {
-                title: card2?.tenPhuTung || 'STRUCTURE',
-                headline: card2?.tenPhuTung || 'CHASSIS & SPACEFRAME',
+                title: card2?.tenPhuTung || 'KẾT CẤU',
+                headline: card2?.tenPhuTung || 'KHUNG GẦM & KHUNG XE',
                 description: card2?.moTa || defaultData.engineering.spaceframe.description
             },
             technologyCards: techCardsPhuTung.map((pt, idx) => ({
                 title: pt.tenPhuTung,
                 description: pt.moTa,
-                tag: idx === 0 ? '02 / TECHNOLOGY' : '03 / STRUCTURE'
+                tag: idx === 0 ? '02 / CÔNG NGHỆ' : '03 / KẾT CẤU'
             }))
         },
         
         // Aerodynamics section
         aerodynamics: {
             ...defaultData.aerodynamics,
-            headline: exterior?.tenPhuTung || 'AERODYNAMIC EXCELLENCE',
+            headline: exterior?.tenPhuTung || 'KHÍ ĐỘNG HỌC VƯỢT TRỘI',
             story: exterior?.moTa || defaultData.aerodynamics.story,
             image: `/Images/model-detail/${folder}/exterior.webp`
         },
@@ -145,7 +145,7 @@ export function adaptModelDetailToCarData(response: ModelDetailResponse, default
         // Sound Study section
         soundStudy: {
             ...defaultData.soundStudy,
-            title: engineSound?.tenPhuTung || 'ENGINE SOUND',
+            title: engineSound?.tenPhuTung || 'ÂM THANH ĐỘNG CƠ',
             description: engineSound?.moTa || defaultData.soundStudy.description,
             image: `/Images/model-detail/${folder}/exterior.webp`
         },
@@ -153,7 +153,7 @@ export function adaptModelDetailToCarData(response: ModelDetailResponse, default
         // Interior section
         interior: {
             ...defaultData.interior,
-            headline: interior?.tenPhuTung || 'THE DRIVER. AT THE CENTER.',
+            headline: interior?.tenPhuTung || 'NGƯỜI LÁI. LÀ TRUNG TÂM.',
             story: interior?.moTa || defaultData.interior.story,
             image: `/Images/model-detail/${folder}/interior.webp`
         },
@@ -182,45 +182,45 @@ export function adaptModelDetailToCarData(response: ModelDetailResponse, default
         // Technical Specifications - CÓ GÌ LẤY NẤY
         specifications: [
             {
-                parameter: 'Powertrain',
+                parameter: 'Hệ truyền động',
                 value: xe.dongCo,
                 unit: '—',
-                context: 'Hybrid electric powertrain',
+                context: 'Hệ truyền động hybrid điện',
                 category: 'engine' as const
             },
             {
-                parameter: 'Combined power',
+                parameter: 'Tổng công suất',
                 value: xe.congSuat.toString(),
                 unit: 'CV / kW',
-                context: 'Maximum combined output',
+                context: 'Công suất kết hợp tối đa',
                 category: 'performance' as const
             },
             {
-                parameter: 'Acceleration',
+                parameter: 'Tăng tốc',
                 value: (xe.giaToc / 10).toFixed(1),
                 unit: 's',
                 context: '0-100 km/h',
                 category: 'performance' as const
             },
             {
-                parameter: 'Top speed',
+                parameter: 'Tốc độ tối đa',
                 value: xe.tocDoToiDa.toString(),
                 unit: 'km/h',
-                context: 'Manufacturer reference',
+                context: 'Theo nhà sản xuất',
                 category: 'performance' as const
             },
             {
-                parameter: 'Displacement',
+                parameter: 'Dung tích',
                 value: xe.phanKhoi.toLocaleString(),
                 unit: 'cm³',
                 context: xe.dongCo,
                 category: 'engine' as const
             },
             {
-                parameter: 'Engine speed',
+                parameter: 'Vòng tua động cơ',
                 value: xe.tocDoDongCo.toLocaleString(),
-                unit: 'rpm',
-                context: 'Maximum engine speed',
+                unit: 'vòng/phút',
+                context: 'Vòng tua tối đa của động cơ',
                 category: 'engine' as const
             }
         ],

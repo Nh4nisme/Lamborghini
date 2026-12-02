@@ -529,12 +529,12 @@ export default function ConfiguratorPage() {
                         modelTitle={modelTitle}
                         viewModeLabel={
                             currentStep === '02 INTERIOR'
-                                ? 'INTERIOR COCKPIT VIEW'
+                                ? 'GÓC NHÌN KHOANG LÁI'
                                 : currentStep === '03 OPTIONS'
-                                ? 'AERODYNAMICS & OPTIONS'
+                                ? 'KHÍ ĐỘNG HỌC & TÙY CHỌN'
                                 : currentStep === '04 SUMMARY'
-                                ? 'SPECIFICATION OVERVIEW'
-                                : 'EXTERIOR VIEW'
+                                ? 'TỔNG QUAN CẤU HÌNH'
+                                : 'GÓC NHÌN NGOẠI THẤT'
                         }
                     />
 

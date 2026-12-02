@@ -23,16 +23,16 @@ export function Footer() {
               Lamborghini
             </h2>
             <p className="text-gray-400 text-sm leading-relaxed max-w-md">
-              A study in extraordinary performance, design and possibility.
+              Hành trình khám phá hiệu năng, thiết kế và những điều phi thường.
             </p>
           </div>
 
           {/* Newsletter Section */}
           <div>
             <h3 className="text-sm font-barlow font-bold uppercase tracking-wider text-lambo-primary mb-4">
-              STAY IN THE KNOW
+              CẬP NHẬT TIN MỚI
             </h3>
-            <p className="text-gray-400 text-sm mb-4">Newsletter / Email address</p>
+            <p className="text-gray-400 text-sm mb-4">Bản tin / Địa chỉ email</p>
             
             <form onSubmit={handleSubscribe} className="space-y-4">
               <div className="relative">
@@ -40,7 +40,7 @@ export function Footer() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="email@cuaban.com"
                   className="w-full bg-transparent border border-lambo-primary/50 focus:border-lambo-primary px-4 py-3 text-white placeholder-gray-600 outline-none transition-colors"
                   required
                 />
@@ -48,14 +48,14 @@ export function Footer() {
               </div>
               
               <p className="text-xs text-gray-600">
-                Design-only signup. No information is collected.
+                Ô đăng ký chỉ để minh họa, hệ thống không thu thập thông tin.
               </p>
               
               <button
                 type="submit"
                 className="group border-2 border-lambo-primary hover:bg-lambo-primary text-lambo-primary hover:text-black font-barlow font-bold px-8 py-3 uppercase tracking-wider text-sm transition-all duration-300 flex items-center gap-2"
               >
-                <span>SUBSCRIBE</span>
+                <span>ĐĂNG KÝ</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </form>
@@ -70,7 +70,7 @@ export function Footer() {
             {/* Models */}
             <div>
               <h4 className="font-barlow font-bold text-sm uppercase tracking-wider text-white mb-4">
-                Models
+                Mẫu xe
               </h4>
               <ul className="space-y-2 text-sm">
                 <li>
@@ -94,22 +94,22 @@ export function Footer() {
             {/* Company */}
             <div>
               <h4 className="font-barlow font-bold text-sm uppercase tracking-wider text-white mb-4">
-                Company
+                Công ty
               </h4>
               <ul className="space-y-2 text-sm">
                 <li>
                   <a href="#" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    About
+                    Giới thiệu
                   </a>
                 </li>
                 <li>
                   <a href="#" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    Design
+                    Thiết kế
                   </a>
                 </li>
                 <li>
                   <a href="#" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    History
+                    Lịch sử
                   </a>
                 </li>
               </ul>
@@ -118,17 +118,17 @@ export function Footer() {
             {/* Ownership */}
             <div>
               <h4 className="font-barlow font-bold text-sm uppercase tracking-wider text-white mb-4">
-                Ownership
+                Sở hữu
               </h4>
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link to="/showroom" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    Dealership
+                    Showroom
                   </Link>
                 </li>
                 <li>
                   <Link to="/contact" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    Contact
+                    Liên hệ
                   </Link>
                 </li>
               </ul>
@@ -137,22 +137,22 @@ export function Footer() {
             {/* Beyond */}
             <div>
               <h4 className="font-barlow font-bold text-sm uppercase tracking-wider text-white mb-4">
-                Beyond
+                Khám phá thêm
               </h4>
               <ul className="space-y-2 text-sm">
                 <li>
                   <a href="#" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    Motorsport
+                    Đua xe
                   </a>
                 </li>
                 <li>
                   <a href="#" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    Museum
+                    Bảo tàng
                   </a>
                 </li>
                 <li>
                   <a href="#" className="text-gray-400 hover:text-lambo-primary transition-colors">
-                    Newsroom
+                    Tin tức
                   </a>
                 </li>
               </ul>
@@ -166,16 +166,16 @@ export function Footer() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6">
           {/* Legal Links */}
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-600 mb-6">
-            <a href="#" className="hover:text-lambo-primary transition-colors">Company</a>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Cookie Settings</a>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Financials</a>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Sitemap</a>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Careers</a>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Recall Campaign</a>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Privacy & Legal</a>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Newsletter</a>
-            <Link to="/contact" className="hover:text-lambo-primary transition-colors">Contact</Link>
-            <a href="#" className="hover:text-lambo-primary transition-colors">Accessibility</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Công ty</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Cài đặt cookie</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Tài chính</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Sơ đồ trang</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Tuyển dụng</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Chiến dịch triệu hồi</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Quyền riêng tư & pháp lý</a>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Bản tin</a>
+            <Link to="/contact" className="hover:text-lambo-primary transition-colors">Liên hệ</Link>
+            <a href="#" className="hover:text-lambo-primary transition-colors">Hỗ trợ tiếp cận</a>
           </div>
 
           {/* Social Links */}
@@ -205,11 +205,10 @@ export function Footer() {
 
           {/* Disclaimer */}
           <p className="text-xs text-gray-600 leading-relaxed">
-            Lamborghini — Independent illustrative design study. Not an official Lamborghini website. 
-            Model names are used for reference. Original concept imagery is illustrative, not an exact 
-            representation of the vehicles. Figures are manufacturer references; local specifications 
-            and consumption information must be confirmed before publication. Static interface only: 
-            no navigation, configuration, locator or enquiry is connected.
+            Lamborghini — Đồ án thiết kế minh họa độc lập, không phải website chính thức của Lamborghini.
+            Tên mẫu xe chỉ dùng để tham khảo. Hình ảnh mang tính minh họa, không thể hiện chính xác
+            xe thực tế. Số liệu theo nhà sản xuất; thông số và mức tiêu hao tại Việt Nam cần được
+            xác nhận trước khi công bố.
           </p>
         </div>
       </div>

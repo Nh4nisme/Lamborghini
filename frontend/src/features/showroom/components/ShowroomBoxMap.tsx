@@ -156,7 +156,7 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
 
       const popupHtml = `
         <div class="bg-[#0a0a0a] border border-[#D8A016] p-3 text-white font-sans max-w-[240px] shadow-2xl">
-          <div class="text-[9px] font-bold text-[#D8A016] tracking-[0.16em] uppercase">OFFICIAL SHOWROOM</div>
+          <div class="text-[9px] font-bold text-[#D8A016] tracking-[0.16em] uppercase">SHOWROOM CHÍNH HÃNG</div>
           <div class="text-sm font-extrabold uppercase mt-0.5 tracking-wide text-white font-barlow">${showroom.name}</div>
           <div class="text-[10px] text-[#bbb] mt-1 leading-snug">${showroom.address}</div>
           ${showroom.phone ? `<div class="text-[10px] text-[#D8A016] font-semibold mt-1.5">${showroom.phone}</div>` : ''}
@@ -223,8 +223,8 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
             <Shield className="w-3.5 h-3.5 text-[#D8A016]" />
             <span>
               {viewMode === 'live'
-                ? (isVietnam ? 'MAP / VIETNAM SHOWROOM NETWORK' : 'MAP / OFFICIAL SHOWROOM NETWORK')
-                : (isVietnam ? 'SCHEMATIC / VIETNAM LOCATIONS' : 'SCHEMATIC / EMILIA-ROMAGNA')}
+                ? (isVietnam ? 'BẢN ĐỒ / HỆ THỐNG SHOWROOM VIỆT NAM' : 'BẢN ĐỒ / HỆ THỐNG SHOWROOM CHÍNH HÃNG')
+                : (isVietnam ? 'SƠ ĐỒ / CÁC ĐỊA ĐIỂM TẠI VIỆT NAM' : 'SƠ ĐỒ / EMILIA-ROMAGNA')}
             </span>
           </div>
 
@@ -233,7 +233,7 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
             onClick={() => setViewMode(viewMode === 'live' ? 'schematic' : 'live')}
             className="text-[9px] uppercase tracking-wider px-2 py-0.5 border border-[#383020] hover:border-[#D8A016] text-[#8e826b] hover:text-white transition-colors cursor-pointer"
           >
-            {viewMode === 'live' ? 'Switch to Schematic' : 'Switch to Live Map'}
+            {viewMode === 'live' ? 'Chuyển sang sơ đồ' : 'Chuyển sang bản đồ thực'}
           </button>
         </div>
 
@@ -263,7 +263,7 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
                     : 'text-[#888] hover:text-white'
                 }`}
               >
-                Dark
+                Tối
               </button>
               <button
                 onClick={() => setMapStyle('satellite')}
@@ -273,7 +273,7 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
                     : 'text-[#888] hover:text-white'
                 }`}
               >
-                Satellite
+                Vệ tinh
               </button>
             </div>
 
@@ -281,14 +281,14 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
               <button
                 onClick={handleZoomIn}
                 className="w-7 h-7 flex items-center justify-center text-white hover:text-[#D8A016] hover:bg-[#1a1610] cursor-pointer"
-                title="Zoom In" 
+                title="Phóng to" 
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={handleZoomOut}
                 className="w-7 h-7 flex items-center justify-center text-white hover:text-[#D8A016] hover:bg-[#1a1610] cursor-pointer border-t border-[#221c12]"
-                title="Zoom Out"
+                title="Thu nhỏ"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -297,7 +297,7 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
             <button
               onClick={handleResetOverview}
               className="bg-black/90 border border-[#332a18] hover:border-[#D8A016] text-[#D8A016] p-1.5 flex items-center justify-center shadow-lg cursor-pointer"
-              title={isVietnam ? 'Reset View to Vietnam Network' : 'Reset View to Italy Network'}
+              title={isVietnam ? 'Về khung nhìn Việt Nam' : 'Về khung nhìn Ý'}
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -306,7 +306,7 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
           {/* Bottom active showroom indicator badge */}
           <div className="absolute bottom-2 left-2 z-[400] bg-black/90 border border-[#383020] px-2.5 py-1 text-[10px] text-white flex items-center gap-1.5 shadow-lg">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D8A016] animate-pulse" />
-            <span className="text-[#888] uppercase tracking-wider text-[9px]">Showing:</span>
+            <span className="text-[#888] uppercase tracking-wider text-[9px]">Đang xem:</span>
             <span className="font-bold text-[#D8A016] uppercase">{currentShowroom.name}</span>
           </div>
         </div>
@@ -501,8 +501,8 @@ export const ShowroomBoxMap: React.FC<ShowroomBoxMapProps> = ({
       <div className="flex items-center justify-between text-[10px] text-[#777] z-10 pt-2.5 border-t border-[#1d1911]">
         <span>
           {viewMode === 'live'
-            ? 'Interactive official Lamborghini showroom network with live coordinates.'
-            : 'Illustrative sample locations. No live map data or distance estimates.'}
+            ? 'Bản đồ tương tác hệ thống showroom Lamborghini chính hãng theo tọa độ thực.'
+            : 'Vị trí minh họa, không có dữ liệu bản đồ thực hay ước tính khoảng cách.'}
         </span>
         <span className="text-[#8e826b] font-medium hidden sm:inline">
           {showrooms.length} locations

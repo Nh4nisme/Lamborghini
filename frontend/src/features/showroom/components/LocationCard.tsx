@@ -37,7 +37,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({
       <div className="space-y-2.5">
         {/* 1. Category / Sub-tag */}
         <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.22em] text-lambo-primary uppercase font-barlow">
-          {isSelected ? 'SELECTED SHOWROOM' : 'OFFICIAL SHOWROOM'}
+          {isSelected ? 'SHOWROOM ĐANG CHỌN' : 'SHOWROOM CHÍNH HÃNG'}
         </div>
 
         {/* 2. Showroom Title */}
@@ -69,7 +69,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({
             }}
             className="w-fit py-2 px-5 bg-black border border-lambo-primary text-lambo-primary hover:bg-lambo-primary hover:text-black transition-colors font-barlow text-xs font-bold uppercase tracking-[0.18em] flex items-center gap-2 cursor-pointer"
           >
-            <span>REQUEST APPOINTMENT</span>
+            <span>ĐẶT LỊCH HẸN</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         ) : (
@@ -81,7 +81,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({
             }}
             className="w-fit py-2 px-5 bg-black border border-lambo-primary text-lambo-primary hover:bg-lambo-primary hover:text-black transition-colors font-barlow text-xs font-bold uppercase tracking-[0.18em] flex items-center gap-2 cursor-pointer"
           >
-            <span>VIEW DETAILS</span>
+            <span>XEM CHI TIẾT</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         )}

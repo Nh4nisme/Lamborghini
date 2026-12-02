@@ -13,7 +13,7 @@ import lombok.ToString;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
+//Son: Entity này do s0nwchef tạo mới (commit 603c16f)
 public class QuanTriVien {
 
     @Id

@@ -101,7 +101,7 @@ export const AdPersonamSection: React.FC<AdPersonamSectionProps> = ({ carData, o
             <div className="relative border border-[#2b2518] overflow-hidden bg-[#0c0c0c] group">
               <img
                 src={`/Images/model-detail/${modelFolder}/craftman.svg`}
-                alt="Lamborghini Ad Personam Italian Artisan Leather Craftsmanship"
+                alt="Lamborghini Ad Personam - nghệ thuật chế tác da thủ công Ý"
                 className="w-full h-auto object-cover filter brightness-95 group-hover:scale-102 transition-transform duration-700"
                 loading="lazy"
               />
@@ -129,14 +129,14 @@ export const AdPersonamSection: React.FC<AdPersonamSectionProps> = ({ carData, o
 
             {/* Description */}
             <p ref={descriptionRef} className="text-sm sm:text-base text-[#a3a3a3] font-normal leading-relaxed mb-8">
-              Explore the relationship between color, material and personal expression. Your showroom
-              can guide a conversation about the finishes and details of your next configuration.
+              Khám phá sự kết hợp giữa màu sắc, chất liệu và cá tính riêng. Showroom sẽ cùng bạn
+              trao đổi về lớp hoàn thiện và từng chi tiết cho cấu hình tiếp theo.
             </p>
 
             {/* Material & Stitch Color Preview Picker */}
             <div ref={pickerRef} className="p-4 border border-[#2e2617] bg-[#0d0d0d] mb-8">
               <div className="flex items-center justify-between mb-3 text-xs uppercase tracking-wider text-[#999]">
-                <span className="font-semibold text-lambo-primary">Atelier Stitch Color:</span>
+                <span className="font-semibold text-lambo-primary">Màu chỉ khâu Atelier:</span>
                 <span className="font-mono text-white text-[11px]">
                   {stitchColors[activeStitchColor].name}
                 </span>
@@ -166,7 +166,7 @@ export const AdPersonamSection: React.FC<AdPersonamSectionProps> = ({ carData, o
                 onClick={onOpenConfigurator}
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-lambo-primary hover:text-[#f3cd60] transition-colors cursor-pointer group font-barlow"
               >
-                <span>EXPLORE PERSONALIZATION</span>
+                <span>KHÁM PHÁ CÁ NHÂN HÓA</span>
                 <ArrowUpRight className="w-4 h-4 text-lambo-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </button>
             </div>

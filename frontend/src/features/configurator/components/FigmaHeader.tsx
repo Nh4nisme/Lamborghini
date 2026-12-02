@@ -3,6 +3,14 @@ import { Sun, Moon, Volume2, VolumeX } from 'lucide-react';
 
 export type ConfigStep = '01 EXTERIOR' | '02 INTERIOR' | '03 OPTIONS' | '04 SUMMARY';
 
+/** Nhãn tiếng Việt để hiển thị; ConfigStep vẫn giữ làm khóa logic */
+export const STEP_LABELS: Record<ConfigStep, string> = {
+  '01 EXTERIOR': '01 NGOẠI THẤT',
+  '02 INTERIOR': '02 NỘI THẤT',
+  '03 OPTIONS': '03 TÙY CHỌN',
+  '04 SUMMARY': '04 TỔNG KẾT',
+};
+
 interface FigmaHeaderProps {
   modelTitle?: string;
   currentStep: ConfigStep;
@@ -42,7 +50,7 @@ export const FigmaHeader: React.FC<FigmaHeaderProps> = ({
             isLight ? 'text-[#171817]' : 'text-[#f7de9f]'
           }`}
         >
-          {modelTitle} <span className={isLight ? 'text-neutral-400 font-light' : 'text-[#9ea39b]/60 font-light'}>/</span> CONFIGURATOR
+          {modelTitle} <span className={isLight ? 'text-neutral-400 font-light' : 'text-[#9ea39b]/60 font-light'}>/</span> CẤU HÌNH XE
         </div>
       </div>
 
@@ -65,7 +73,7 @@ export const FigmaHeader: React.FC<FigmaHeaderProps> = ({
                   : 'text-[#9ea39b] hover:text-[#f5f5f1]'
               }`}
             >
-              {step}
+              {STEP_LABELS[step]}
             </button>
           );
         })}
@@ -77,7 +85,7 @@ export const FigmaHeader: React.FC<FigmaHeaderProps> = ({
           type="button"
           onClick={onToggleAudio}
           title={isAudioMuted ? 'Bật âm thanh động cơ V12' : 'Tắt âm thanh'}
-          aria-label="Toggle V12 Engine Sound"
+          aria-label="Bật/tắt âm thanh động cơ V12"
           className={`w-10 h-10 flex items-center justify-center border transition-colors cursor-pointer ${
             isLight
               ? 'border-neutral-300 text-neutral-600 hover:text-black hover:bg-neutral-100'
@@ -90,8 +98,8 @@ export const FigmaHeader: React.FC<FigmaHeaderProps> = ({
         <button
           type="button"
           onClick={onToggleTheme}
-          title={isLight ? 'Chuyển sang Dark Studio' : 'Chuyển sang Light Studio'}
-          aria-label="Toggle Theme"
+          title={isLight ? 'Chuyển sang nền tối' : 'Chuyển sang nền sáng'}
+          aria-label="Đổi nền sáng/tối"
           className={`w-10 h-10 flex items-center justify-center border transition-colors cursor-pointer ${
             isLight
               ? 'border-neutral-300 text-neutral-600 hover:text-black hover:bg-neutral-100'
@@ -110,7 +118,7 @@ export const FigmaHeader: React.FC<FigmaHeaderProps> = ({
               : 'bg-[#191b19] border-[#d8a016] text-[#9ea39b] hover:text-[#f7de9f] hover:border-[#eac500]'
           }`}
         >
-          EXIT CONFIGURATOR
+          THOÁT CẤU HÌNH
         </button>
       </div>
     </header>

@@ -72,7 +72,7 @@ export function Navbar() {
                       location.pathname.startsWith('/models') ? 'text-white' : ''
                   }`}
               >
-                <span>MODELS</span>
+                <span>MẪU XE</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${modelsDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -99,7 +99,7 @@ export function Navbar() {
                               ))
                       ) : (
                           <div className="px-4 py-3 text-xs text-gray-600">
-                            Loading models...
+                            Đang tải mẫu xe...
                           </div>
                       )}
                     </div>
@@ -114,7 +114,7 @@ export function Navbar() {
                     location.pathname === '/showroom' ? 'text-white' : ''
                 }`}
             >
-              DEALERSHIP
+              SHOWROOM
             </Link>
 
             {/* About Dropdown */}
@@ -126,7 +126,7 @@ export function Navbar() {
                   }}
                   className="hover:text-white transition-colors flex items-center gap-1 py-2"
               >
-                <span>ABOUT</span>
+                <span>GIỚI THIỆU</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -138,28 +138,28 @@ export function Navbar() {
                           onClick={() => setAboutDropdownOpen(false)}
                           className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors uppercase tracking-wide"
                       >
-                        Company
+                        Công ty
                       </Link>
                       <Link
                           to="/about-us"
                           onClick={() => setAboutDropdownOpen(false)}
                           className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors uppercase tracking-wide"
                       >
-                        Developer
+                        Nhóm phát triển
                       </Link>
                       <a
                           href="#history"
                           onClick={() => setAboutDropdownOpen(false)}
                           className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors uppercase tracking-wide"
                       >
-                        History
+                        Lịch sử
                       </a>
                       <Link
                           to="/contact"
                           onClick={() => setAboutDropdownOpen(false)}
                           className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors uppercase tracking-wide"
                       >
-                        Contact
+                        Liên hệ
                       </Link>
                       {/* My Space - Desktop */}
                     </div>
@@ -172,16 +172,16 @@ export function Navbar() {
                 to="/news"
                 className="hover:text-white transition-colors py-2"
             >
-              NEWS
+              TIN TỨC
             </Link>
           </nav>
 
           {/* Right Actions */}
           <div className="flex items-center gap-4">
-            <Link to="/search" className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Search">
+            <Link to="/search" className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Tìm kiếm">
               <Search className="w-5 h-5" />
             </Link>
-            <button className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Language">
+            <button className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Ngôn ngữ">
               <Globe className="w-5 h-5" />
             </button>
 
@@ -191,7 +191,7 @@ export function Navbar() {
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors"
-                  aria-label="User menu"
+                  aria-label="Menu tài khoản"
                 >
                   <User className="w-5 h-5" />
                 </button>
@@ -208,7 +208,7 @@ export function Navbar() {
                         onClick={() => setUserDropdownOpen(false)}
                         className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors"
                       >
-                        My Space
+                        Không gian của tôi
                       </Link>
                       <button
                         onClick={handleLogout}
@@ -225,7 +225,7 @@ export function Navbar() {
               <button
                 onClick={handleUserIconClick}
                 className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors"
-                aria-label="Login"
+                aria-label="Đăng nhập"
               >
                 <User className="w-5 h-5" />
               </button>
@@ -236,7 +236,7 @@ export function Navbar() {
               <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors"
-                  aria-label="Menu"
+                  aria-label="Mở menu"
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
@@ -259,7 +259,7 @@ export function Navbar() {
                             onClick={() => setModelsDropdownOpen(!modelsDropdownOpen)}
                             className="text-left hover:text-lambo-primary py-2 flex items-center justify-between w-full"
                         >
-                          <span>Models</span>
+                          <span>Mẫu xe</span>
                           <ChevronDown className={`w-4 h-4 transition-transform ${modelsDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
 
@@ -289,7 +289,7 @@ export function Navbar() {
                           className="hover:text-lambo-primary transition-colors py-2"
                           onClick={() => setMobileMenuOpen(false)}
                       >
-                        Dealership
+                        Showroom
                       </Link>
 
                       <div>
@@ -297,7 +297,7 @@ export function Navbar() {
                             onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
                             className="text-left hover:text-lambo-primary py-2 flex items-center justify-between w-full"
                         >
-                          <span>About</span>
+                          <span>Giới thiệu</span>
                           <ChevronDown className={`w-4 h-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
 
@@ -311,7 +311,7 @@ export function Navbar() {
                                   }}
                                   className="block text-sm text-gray-400 hover:text-lambo-primary py-1"
                               >
-                                Company
+                                Công ty
                               </Link>
                               <Link
                                   to="/about-us"
@@ -321,7 +321,7 @@ export function Navbar() {
                                   }}
                                   className="block text-sm text-gray-400 hover:text-lambo-primary py-1"
                               >
-                                Developer
+                                Nhóm phát triển
                               </Link>
                               <a
                                   href="#history"
@@ -331,7 +331,7 @@ export function Navbar() {
                                   }}
                                   className="block text-sm text-gray-400 hover:text-lambo-primary py-1"
                               >
-                                History
+                                Lịch sử
                               </a>
                               <Link
                                   to="/contact"
@@ -341,7 +341,7 @@ export function Navbar() {
                                   }}
                                   className="block text-sm text-gray-400 hover:text-lambo-primary py-1"
                               >
-                                Contact
+                                Liên hệ
                               </Link>
                             </div>
                         )}
@@ -352,7 +352,7 @@ export function Navbar() {
                           className="hover:text-lambo-primary transition-colors py-2"
                           onClick={() => setMobileMenuOpen(false)}
                       >
-                        News
+                        Tin tức
                       </Link>
                     </nav>
                   </div>

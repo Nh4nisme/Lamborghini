@@ -64,7 +64,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ carData }) => 
           {/* Stat 1: MAXIMUM COMBINED POWER */}
           <div className="stat-card border border-[#383020] bg-[#0d0d0d]/90 p-5 sm:p-6 transition-all duration-300 hover:border-lambo-primary/70 group">
             <span className="block text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-semibold text-[#8a7f68] mb-3 group-hover:text-lambo-primary transition-colors">
-              MAXIMUM COMBINED POWER
+              TỔNG CÔNG SUẤT TỐI ĐA
             </span>
             <div
               className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-wide mb-2 font-barlow"
@@ -72,14 +72,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ carData }) => 
               {stats.combinedPower.value} {stats.combinedPower.unit}
             </div>
             <p className="text-[11px] text-[#6b6b6b] leading-tight">
-              {carData.tagline || 'Hybrid High Performance Powertrain'}
+              {carData.tagline || 'Hệ truyền động hybrid hiệu năng cao'}
             </p>
           </div>
 
           {/* Stat 2: 0-100 KM/H */}
           <div className="stat-card border border-[#383020] bg-[#0d0d0d]/90 p-5 sm:p-6 transition-all duration-300 hover:border-lambo-primary/70 group">
             <span className="block text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-semibold text-[#8a7f68] mb-3 group-hover:text-lambo-primary transition-colors">
-              0-100 KM/H
+              TĂNG TỐC 0-100 KM/H
             </span>
             <div
               className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-wide mb-2 font-barlow"
@@ -87,14 +87,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ carData }) => 
               {stats.acceleration.value} {stats.acceleration.unit}
             </div>
             <p className="text-[11px] text-[#6b6b6b] leading-tight">
-              Electric launch control with e-torque vectoring
+              Kiểm soát khởi hành bằng điện, phân bổ mô-men điện tử
             </p>
           </div>
 
           {/* Stat 3: TOP SPEED */}
           <div className="stat-card border border-[#383020] bg-[#0d0d0d]/90 p-5 sm:p-6 transition-all duration-300 hover:border-lambo-primary/70 group">
             <span className="block text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-semibold text-[#8a7f68] mb-3 group-hover:text-lambo-primary transition-colors">
-              TOP SPEED
+              TỐC ĐỘ TỐI ĐA
             </span>
             <div
               className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-wide mb-2 font-barlow"
@@ -102,14 +102,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ carData }) => 
               {stats.topSpeed.value} {stats.topSpeed.unit}
             </div>
             <p className="text-[11px] text-[#6b6b6b] leading-tight">
-              Aerodynamic low-drag high downforce trim
+              Khí động học lực cản thấp, lực ép cao
             </p>
           </div>
 
           {/* Stat 4: ENGINE SPEED */}
           <div className="stat-card border border-[#383020] bg-[#0d0d0d]/90 p-5 sm:p-6 transition-all duration-300 hover:border-lambo-primary/70 group">
             <span className="block text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-semibold text-[#8a7f68] mb-3 group-hover:text-lambo-primary transition-colors">
-              ENGINE SPEED
+              VÒNG TUA ĐỘNG CƠ
             </span>
             <div
               className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-wide mb-2 font-barlow"
@@ -117,7 +117,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ carData }) => 
               {stats.engineSpeed.value} {stats.engineSpeed.unit}
             </div>
             <p className="text-[11px] text-[#6b6b6b] leading-tight">
-              Flat-plane crankshaft record 10,000 RPM redline
+              Trục khuỷu phẳng, vòng tua kỷ lục 10.000 vòng/phút
             </p>
           </div>
         </div>

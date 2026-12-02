@@ -5,6 +5,7 @@ import com.lamborghini.enums.VaiTro;
 
 import java.time.LocalDateTime;
 
+//Son: DTO này do s0nwchef tạo mới (commit 7c998b3)
 public record TaiKhoanResponse(
         Integer maTaiKhoan,
         String hoTen,

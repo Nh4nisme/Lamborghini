@@ -382,48 +382,48 @@ export const CALIPERS: CaliperOption[] = [
 export const CARBON_LOWER_OPTIONS: CarbonOption[] = [
   {
     id: 'body',
-    name: 'Nero / gloss black',
+    name: 'Nero / đen bóng',
     priceUSD: 0,
     priceVND: 0,
-    description: 'Splitter, side rocker strakes, and rear diffuser in high-gloss Nero finish.',
+    description: 'Cánh gió trước, ốp sườn và bộ khuếch tán sau hoàn thiện Nero bóng cao.',
   },
   {
     id: 'matt_carbon',
-    name: 'Lower Matt Carbon Package',
+    name: 'Gói carbon mờ phần dưới',
     priceUSD: 14800,
     priceVND: 440000000,
-    description: 'Satin twill weave carbon fiber front splitter, aerodynamic side skirts, and race diffuser.',
+    description: 'Cánh gió trước, ốp sườn khí động học và bộ khuếch tán bằng sợi carbon dệt chéo hoàn thiện satin.',
   },
   {
     id: 'shiny_carbon',
-    name: 'Lower Shiny Carbon Package',
+    name: 'Gói carbon bóng phần dưới',
     priceUSD: 17500,
     priceVND: 520000000,
-    description: 'High-gloss lacquer carbon weave reflecting razor-sharp aerodynamic ground effects.',
+    description: 'Sợi carbon phủ sơn mài bóng cao, làm nổi bật các chi tiết khí động học.',
   },
 ];
 
 export const CARBON_UPPER_OPTIONS: CarbonOption[] = [
   {
     id: 'body',
-    name: 'Body Color Standard',
+    name: 'Cùng màu thân xe (tiêu chuẩn)',
     priceUSD: 0,
     priceVND: 0,
-    description: 'Roof panel, rearview mirror caps, and engine air outlets in body paint.',
+    description: 'Mui xe, vỏ gương chiếu hậu và cửa thoát khí động cơ cùng màu sơn thân xe.',
   },
   {
     id: 'matt_carbon',
-    name: 'Upper Matt Carbon Package',
+    name: 'Gói carbon mờ phần trên',
     priceUSD: 11200,
     priceVND: 330000000,
-    description: 'Weight-saving dry carbon roof and side mirror housings in satin finish.',
+    description: 'Mui và vỏ gương bằng carbon khô giảm trọng lượng, hoàn thiện satin.',
   },
   {
     id: 'shiny_carbon',
-    name: 'Upper Shiny Carbon Package',
+    name: 'Gói carbon bóng phần trên',
     priceUSD: 13800,
     priceVND: 410000000,
-    description: 'Exposed glossy autoclave pre-preg carbon roof and exterior mirror housings.',
+    description: 'Mui và vỏ gương bằng carbon pre-preg ép nhiệt, để lộ vân bóng.',
   },
 ];
 

@@ -59,6 +59,7 @@ public class LichHen {
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnore
     @JoinColumn(name = "ma_kh")
+    //Son: thêm quan hệ khachHang (commit 582eddd)
     private KhachHang khachHang;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -72,6 +73,7 @@ public class LichHen {
     private Xe xe;
 
     // Dealer đang phụ trách lịch hẹn (null nếu chưa ai tiếp nhận)
+    //Son: thêm quan hệ nhanVien - Dealer phụ trách (commit 90ee7c6)
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnore
     @ToString.Exclude
@@ -80,6 +82,7 @@ public class LichHen {
     private NhanVien nhanVien;
 
     // Cấu hình xe khách hàng đã lưu/chia sẻ (không bắt buộc), đặt lịch từ configurator
+    //Son: thêm quan hệ cauHinh - cấu hình đính kèm (commit 1fa7972)
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnore
     @ToString.Exclude

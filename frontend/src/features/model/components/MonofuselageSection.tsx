@@ -22,7 +22,7 @@ export const MonofuselageSection: React.FC<MonofuselageSectionProps> = ({ carDat
         {/* Tag */}
         <div className="text-[11px] sm:text-xs font-semibold tracking-[0.24em] text-lambo-primary uppercase mb-3 flex items-center gap-2">
           <Box className="w-4 h-4" />
-          <span>07 / STRUCTURE</span>
+          <span>07 / KẾT CẤU</span>
         </div>
 
         {/* Headline */}
@@ -40,7 +40,7 @@ export const MonofuselageSection: React.FC<MonofuselageSectionProps> = ({ carDat
               <div className="text-center">
                 <Shield className="w-16 h-16 text-lambo-primary mx-auto mb-4 opacity-30" />
                 <p className="text-xs text-[#666] uppercase tracking-wider">
-                  Chassis Structure Visualization
+                  Mô phỏng kết cấu khung gầm
                 </p>
               </div>
             </div>
@@ -58,10 +58,10 @@ export const MonofuselageSection: React.FC<MonofuselageSectionProps> = ({ carDat
                 <Box className="w-5 h-5 text-lambo-primary mt-0.5 shrink-0" />
                 <div>
                   <h4 className="text-sm font-bold text-white uppercase tracking-wide mb-1 font-barlow">
-                    Lightweight Design
+                    Thiết kế nhẹ
                   </h4>
                   <p className="text-xs text-[#888]">
-                    Carbon fiber and aerospace-grade materials for optimal strength-to-weight ratio
+                    Sợi carbon và vật liệu hàng không cho tỉ lệ sức bền trên trọng lượng tối ưu
                   </p>
                 </div>
               </div>
@@ -70,10 +70,10 @@ export const MonofuselageSection: React.FC<MonofuselageSectionProps> = ({ carDat
                 <Shield className="w-5 h-5 text-lambo-primary mt-0.5 shrink-0" />
                 <div>
                   <h4 className="text-sm font-bold text-white uppercase tracking-wide mb-1 font-barlow">
-                    Enhanced Safety
+                    An toàn vượt trội
                   </h4>
                   <p className="text-xs text-[#888]">
-                    Monocoque structure provides superior occupant protection and crash safety
+                    Kết cấu liền khối bảo vệ người ngồi trong xe và an toàn va chạm vượt trội
                   </p>
                 </div>
               </div>

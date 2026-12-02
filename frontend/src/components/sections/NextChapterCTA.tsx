@@ -32,17 +32,17 @@ export const NextChapterCTA: React.FC<NextChapterCTAProps> = ({
           <div className="max-w-3xl animate-fadeInUp">
             {/* Eyebrow */}
             <div className="text-xs font-barlow font-semibold tracking-wider text-lambo-primary uppercase mb-4">
-              BEYOND THE EXPECTED
+              VƯỢT NGOÀI MONG ĐỢI
             </div>
 
             {/* Headline */}
             <h2 className="text-4xl sm:text-5xl lg:text-6xl font-barlow font-bold uppercase text-white tracking-tight leading-tight mb-6">
-              YOUR NEXT CHAPTER.
+              CHƯƠNG MỚI CỦA BẠN.
             </h2>
 
             {/* Subtitle */}
             <p className="text-base sm:text-lg text-gray-400 leading-relaxed mb-10">
-              Explore your configuration, or start a conversation with a showroom.
+              Khám phá cấu hình của bạn, hoặc bắt đầu trò chuyện với showroom.
             </p>
 
             {/* Two Action Buttons */}
@@ -54,7 +54,7 @@ export const NextChapterCTA: React.FC<NextChapterCTAProps> = ({
                   onClick={handleConfigurator}
                   className="group bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed text-lambo-bold-black font-barlow font-bold px-10 py-5 uppercase tracking-wider text-base transition-all duration-300 flex items-center gap-3 shadow-lg"
               >
-                <span>START CONFIGURATION</span>
+                <span>BẮT ĐẦU CẤU HÌNH</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
 
@@ -62,7 +62,7 @@ export const NextChapterCTA: React.FC<NextChapterCTAProps> = ({
                   onClick={handleEnquiry}
                   className="group border-2 border-white hover:bg-white hover:text-lambo-bold-black text-white font-barlow font-bold px-10 py-5 uppercase tracking-wider text-base transition-all duration-300 flex items-center gap-3"
               >
-                <span>FIND A SHOWROOM</span>
+                <span>TÌM SHOWROOM</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

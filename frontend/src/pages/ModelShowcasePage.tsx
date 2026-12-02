@@ -52,12 +52,12 @@ const ModelShowcasePage: React.FC = () => {
     return (
       <div className="min-h-screen bg-lambo-bold-black flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-400 mb-4">Failed to load model data</p>
+          <p className="text-red-400 mb-4">Không tải được dữ liệu mẫu xe</p>
           <button 
             onClick={() => window.location.reload()}
             className="px-6 py-3 bg-lambo-primary text-black font-bold uppercase text-sm"
           >
-            Retry
+            Thử lại
           </button>
         </div>
       </div>
@@ -103,12 +103,12 @@ const ModelShowcasePage: React.FC = () => {
       {isConfiguratorOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center">
           <div className="bg-[#0a0a0a] p-8 rounded max-w-2xl">
-            <h2 className="text-2xl text-white mb-4 font-barlow">Configurator Coming Soon</h2>
+            <h2 className="text-2xl text-white mb-4 font-barlow">Tính năng cấu hình sắp ra mắt</h2>
             <button
               onClick={() => setIsConfiguratorOpen(false)}
               className="px-6 py-2 bg-lambo-primary text-black font-bold"
             >
-              Close
+              Đóng
             </button>
           </div>
         </div>

@@ -9,13 +9,14 @@ import java.util.List;
 
 public interface TuyChonCauHinhRepository extends JpaRepository<TuyChonCauHinh, Integer> {
 
-    // UC029: danh sách cho admin, theo nhóm rồi tên; nhom = null là lấy tất cả
+    //Son - UC029
     @Query("SELECT t FROM TuyChonCauHinh t WHERE :nhom IS NULL OR t.nhomTuyChon = :nhom ORDER BY t.nhomTuyChon, t.tenTuyChon")
     List<TuyChonCauHinh> findAllForAdmin(@Param("nhom") Integer nhom);
 
-    // UC029: khóa duy nhất của DB là (nhom_tuy_chon, ten_tuy_chon)
+    //Son - UC029
     boolean existsByNhomTuyChonAndTenTuyChon(Integer nhomTuyChon, String tenTuyChon);
 
+    //Son - UC029
     boolean existsByNhomTuyChonAndTenTuyChonAndMaTuyChonNot(Integer nhomTuyChon, String tenTuyChon, Integer maTuyChon);
 
     //UC004: dùng để lấy danh sách tùy chọn của xe theo mã nhóm tùy chọn
@@ -26,7 +27,7 @@ public interface TuyChonCauHinhRepository extends JpaRepository<TuyChonCauHinh, 
             "LEFT JOIN xe x ON xt.ma_xe = x.ma_xe\n" +
             "WHERE xt.ma_xe = :maXe \n" +
             "AND t.nhom_tuy_chon = :maNhomTuyChon\n" +
-            // configurator chỉ hiện tùy chọn đang mở; admin đổi ẩn/hiện ở UC029 là có hiệu lực ngay
+            //Son - UC004: chỉ lấy tùy chọn HIEN_THI
             "AND t.trang_thai = 'HIEN_THI'\n" +
             "ORDER BY t.ten_tuy_chon asc", nativeQuery = true)
     List<TuyChonCauHinh> getDanhSachTuyChonCuaXeTheoMaNhomTuyChon(
@@ -43,6 +44,7 @@ public interface TuyChonCauHinhRepository extends JpaRepository<TuyChonCauHinh, 
             "AND x.ma_xe = :maXe\n" +
             // thuoc_tinh_phu có dạng "Metallic #FFCC00" nên so khớp phần đầu, không so bằng tuyệt đối
             "AND t.thuoc_tinh_phu LIKE CONCAT(:loaiMau, '%')\n" +
+            //Son - UC004: chỉ lấy tùy chọn HIEN_THI
             "AND t.trang_thai = 'HIEN_THI'\n" +
             "ORDER BY t.ten_tuy_chon asc",nativeQuery = true)
 

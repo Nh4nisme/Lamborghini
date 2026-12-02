@@ -11,6 +11,7 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, Integer> {
     NhanVien findByTaiKhoan_MaTaiKhoan(Integer maTK);
 
     // Dealer đang hoạt động của 1 showroom, dùng cho danh sách chọn khi phân công / điều chuyển
+    //Son - UC037: Dealer cùng showroom
     @Query("SELECT nv FROM NhanVien nv JOIN FETCH nv.taiKhoan tk " +
             "WHERE nv.showroom.maShowroom = :maShowroom " +
             "AND tk.trangThai = com.lamborghini.enums.TrangThaiTaiKhoan.HOAT_DONG " +

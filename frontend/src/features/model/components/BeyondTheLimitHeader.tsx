@@ -21,8 +21,8 @@ const carImages = [
 ]
 
 export default function BeyondTheLimitHeader({
-    title = 'BEYOND THE LIMIT.',
-    description = 'Three families. Distinct characters. Discover a range where sculpted design, electrified performance and unmistakable emotion meet.',
+    title = 'VƯỢT MỌI GIỚI HẠN.',
+    description = 'Ba dòng xe. Ba cá tính riêng biệt. Khám phá dải sản phẩm nơi thiết kế điêu khắc, hiệu năng điện hóa và cảm xúc khó lẫn hội tụ.',
 }: BeyondTheLimitHeaderProps) {
     const containerRef = useRef<HTMLDivElement>(null)
     const carContainerRef = useRef<HTMLDivElement>(null)

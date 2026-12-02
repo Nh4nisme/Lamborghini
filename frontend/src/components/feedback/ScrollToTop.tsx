@@ -44,7 +44,7 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({
       <button
         onClick={scrollToTop}
         className="fixed bottom-8 right-8 z-50 p-3 bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 transition-all duration-300 rounded-full shadow-lg hover:scale-110"
-        aria-label="Scroll to top"
+        aria-label="Lên đầu trang"
       >
         <ChevronUp className="w-5 h-5" />
       </button>
@@ -56,7 +56,7 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({
     <button
       onClick={scrollToTop}
       className="fixed bottom-8 right-8 z-40 group animate-fadeIn"
-      aria-label="Scroll to top"
+      aria-label="Lên đầu trang"
     >
       {/* Outer glow ring */}
       <div className="absolute inset-0 rounded-full bg-lambo-primary/20 blur-xl group-hover:bg-lambo-primary/30 transition-all duration-300" />
@@ -69,7 +69,7 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({
         
         {/* Label */}
         <span className="text-[9px] uppercase tracking-[0.2em] font-bold text-[#8e826b] group-hover:text-lambo-primary transition-colors duration-300 whitespace-nowrap">
-          Top
+          Lên đầu
         </span>
       </div>
     </button>

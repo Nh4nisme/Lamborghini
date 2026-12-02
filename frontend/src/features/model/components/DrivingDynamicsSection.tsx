@@ -22,7 +22,7 @@ export const DrivingDynamicsSection: React.FC<DrivingDynamicsSectionProps> = ({ 
         {/* Tag */}
         <div className="text-[11px] sm:text-xs font-semibold tracking-[0.24em] text-lambo-primary uppercase mb-3 flex items-center gap-2">
           <Gauge className="w-4 h-4" />
-          <span>06 / DRIVING DYNAMICS</span>
+          <span>06 / ĐỘNG LỰC HỌC VẬN HÀNH</span>
         </div>
 
         {/* Headline */}
@@ -46,10 +46,10 @@ export const DrivingDynamicsSection: React.FC<DrivingDynamicsSectionProps> = ({ 
                 <Zap className="w-5 h-5 text-lambo-primary mt-0.5 shrink-0" />
                 <div>
                   <h4 className="text-sm font-bold text-white uppercase tracking-wide mb-1 font-barlow">
-                    Integrated Control
+                    Điều khiển tích hợp
                   </h4>
                   <p className="text-xs text-[#888]">
-                    Real-time coordination of powertrain, steering, and traction systems
+                    Phối hợp thời gian thực giữa hệ truyền động, lái và kiểm soát lực kéo
                   </p>
                 </div>
               </div>
@@ -58,10 +58,10 @@ export const DrivingDynamicsSection: React.FC<DrivingDynamicsSectionProps> = ({ 
                 <Gauge className="w-5 h-5 text-lambo-primary mt-0.5 shrink-0" />
                 <div>
                   <h4 className="text-sm font-bold text-white uppercase tracking-wide mb-1 font-barlow">
-                    Predictive Logic
+                    Logic dự đoán
                   </h4>
                   <p className="text-xs text-[#888]">
-                    Anticipates driver input and road conditions for optimal response
+                    Dự đoán thao tác người lái và mặt đường để phản hồi tối ưu
                   </p>
                 </div>
               </div>
@@ -74,7 +74,7 @@ export const DrivingDynamicsSection: React.FC<DrivingDynamicsSectionProps> = ({ 
               <div className="text-center">
                 <Gauge className="w-16 h-16 text-lambo-primary mx-auto mb-4 opacity-30" />
                 <p className="text-xs text-[#666] uppercase tracking-wider">
-                  Driving Dynamics Visualization
+                  Mô phỏng động lực học vận hành
                 </p>
               </div>
             </div>

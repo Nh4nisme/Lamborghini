@@ -90,7 +90,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
           ref={titleRef}
           className="text-3xl sm:text-5xl font-black uppercase text-white tracking-tight mb-10 font-barlow"
         >
-          THE JOURNEY CONTINUES.
+          HÀNH TRÌNH TIẾP NỐI.
         </h2>
 
         {/* Two Cards Grid matching screenshot */}
@@ -110,7 +110,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
               </h3>
 
               <p className="text-sm text-[#8a8a8a] leading-relaxed mb-8">
-                Discover other expressions of performance and design.
+                Khám phá những biểu tượng khác của hiệu năng và thiết kế.
               </p>
             </div>
 
@@ -119,7 +119,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                 onClick={onOpenConfigurator}
                 className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white border border-[#4d3f23] hover:border-lambo-primary bg-black/80 hover:bg-lambo-primary/10 transition-all cursor-pointer font-barlow"
               >
-                <span>EXPLORE MODELS</span>
+                <span>KHÁM PHÁ CÁC MẪU XE</span>
                 <ArrowUpRight className="w-4 h-4 text-lambo-primary" />
               </button>
             </div>
@@ -136,11 +136,11 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
               <h3
                 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-wide mb-3 font-barlow"
               >
-                PRE-OWNED
+                XE ĐÃ QUA SỬ DỤNG
               </h3>
 
               <p className="text-sm text-[#8a8a8a] leading-relaxed mb-8">
-                Begin a conversation about pre-owned vehicles and local availability.
+                Trao đổi về xe đã qua sử dụng và tình trạng sẵn có tại Việt Nam.
               </p>
             </div>
 
@@ -149,7 +149,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
                 onClick={onOpenEnquiry}
                 className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white border border-[#4d3f23] hover:border-lambo-primary bg-black/80 hover:bg-lambo-primary/10 transition-all cursor-pointer font-barlow"
               >
-                <span>EXPLORE PRE-OWNED</span>
+                <span>KHÁM PHÁ XE ĐÃ QUA SỬ DỤNG</span>
                 <ArrowUpRight className="w-4 h-4 text-lambo-primary" />
               </button>
             </div>

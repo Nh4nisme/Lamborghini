@@ -56,7 +56,7 @@ export const PowertrainSection: React.FC<PowertrainSectionProps> = ({ carData })
               </video>
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-3 left-4 text-[10px] uppercase tracking-widest text-lambo-secondary font-mono">
-                ENGINE ARCHITECTURE / {carData.tagline || (carData.name === 'REVUELTO' ? '6.5L V12 NATURALLY ASPIRATED + 3 ELECTRIC MOTORS' : '4.0L V8 TWIN-TURBO + 3 ELECTRIC MOTORS')}
+                KIẾN TRÚC ĐỘNG CƠ / {carData.tagline || (carData.name === 'REVUELTO' ? 'V12 6.5L HÚT KHÍ TỰ NHIÊN + 3 MÔ-TƠ ĐIỆN' : 'V8 4.0L TĂNG ÁP KÉP + 3 MÔ-TƠ ĐIỆN')}
               </div>
             </div>
           </div>
@@ -65,7 +65,7 @@ export const PowertrainSection: React.FC<PowertrainSectionProps> = ({ carData })
           <div className="lg:col-span-5 flex flex-col justify-center">
             {/* Tag */}
             <div className="text-[11px] sm:text-xs font-semibold tracking-[0.24em] text-lambo-primary uppercase mb-3">
-              01 / POWERTRAIN
+              01 / HỆ TRUYỀN ĐỘNG
             </div>
 
             {/* Headline */}
@@ -86,7 +86,7 @@ export const PowertrainSection: React.FC<PowertrainSectionProps> = ({ carData })
                 onClick={() => setShowArchitectureDetails(!showArchitectureDetails)}
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-lambo-primary hover:text-lambo-primary-light transition-colors cursor-pointer group font-barlow"
               >
-                <span>EXPLORE POWERTRAIN</span>
+                <span>KHÁM PHÁ HỆ TRUYỀN ĐỘNG</span>
                 <ArrowUpRight className="w-4 h-4 text-lambo-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </button>
             </div>
@@ -96,23 +96,23 @@ export const PowertrainSection: React.FC<PowertrainSectionProps> = ({ carData })
               <div className="mt-6 p-4 border border-lambo-primary bg-lambo-dark animate-fadeIn text-xs text-[#b8b8b8] space-y-3">
                 <div className="flex items-center gap-2 text-lambo-primary font-semibold tracking-wider uppercase text-[11px]">
                   <Flame className="w-3.5 h-3.5" />
-                  <span>Verified Hybrid Telemetry</span>
+                  <span>Thông số hybrid đã kiểm chứng</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#222]">
                   <div>
-                    <span className="text-[#777] block text-[10px] uppercase">Power:</span>
+                    <span className="text-[#777] block text-[10px] uppercase">Công suất:</span>
                     <span className="text-white font-mono">{carData.stats.combinedPower.value} {carData.stats.combinedPower.unit}</span>
                   </div>
                   <div>
-                    <span className="text-[#777] block text-[10px] uppercase">Engine Speed:</span>
+                    <span className="text-[#777] block text-[10px] uppercase">Vòng tua động cơ:</span>
                     <span className="text-white font-mono">{carData.stats.engineSpeed.value} {carData.stats.engineSpeed.unit}</span>
                   </div>
                   <div>
-                    <span className="text-[#777] block text-[10px] uppercase">0-100 km/h:</span>
+                    <span className="text-[#777] block text-[10px] uppercase">Tăng tốc 0-100 km/h:</span>
                     <span className="text-white font-mono">{carData.stats.acceleration.value} {carData.stats.acceleration.unit}</span>
                   </div>
                   <div>
-                    <span className="text-[#777] block text-[10px] uppercase">Top Speed:</span>
+                    <span className="text-[#777] block text-[10px] uppercase">Tốc độ tối đa:</span>
                     <span className="text-white font-mono">{carData.stats.topSpeed.value} {carData.stats.topSpeed.unit}</span>
                   </div>
                 </div>
