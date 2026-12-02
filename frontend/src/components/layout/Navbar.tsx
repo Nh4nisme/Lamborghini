@@ -3,6 +3,7 @@ import { Search, Globe, Menu, X, ChevronDown, User, LogOut } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { useDongXe } from '../../features/model/hooks'
 import { useAuth } from '../../contexts/AuthContext'
+import { NotificationBell } from '../../features/notifications'
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -184,6 +185,8 @@ export function Navbar() {
             <button className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Ngôn ngữ">
               <Globe className="w-5 h-5" />
             </button>
+
+            <NotificationBell />
 
             {/* User Icon - Login/Profile */}
             {isAuthenticated ? (

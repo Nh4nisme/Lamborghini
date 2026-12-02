@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { NOTIFICATIONS_QUERY_KEY } from '../../../notifications'
 import { appointmentApi } from './api'
 
 export const useMyAppointments = () =>
@@ -21,6 +22,7 @@ export const useCancelAppointment = () => {
         onSuccess: (_data, id) => {
             queryClient.invalidateQueries({ queryKey: ['my-appointments'] })
             queryClient.invalidateQueries({ queryKey: ['appointment-detail', id] })
+            queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
         },
     })
 }
@@ -32,6 +34,7 @@ export const useRescheduleAppointment = () => {
         onSuccess: (_data, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['my-appointments'] })
             queryClient.invalidateQueries({ queryKey: ['appointment-detail', id] })
+            queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
         },
     })
 }

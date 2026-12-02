@@ -39,6 +39,7 @@ public class AppointmentService {
     private final CauHinhRepository cauHinhRepository;
     private final TaiKhoanRepository taiKhoanRepository;
     private final NhanVienRepository nhanVienRepository;
+    private final ThongBaoService thongBaoService;
 
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -84,6 +85,7 @@ public class AppointmentService {
         }
         lh.setMoTaNgan(moTaNgan);
         lichHenRepository.save(lh);
+        thongBaoService.thongBaoTaoLichHen(lh);
 
         String maYeuCau = String.format("LH-%04d", lh.getMaLichHen());
 
@@ -186,6 +188,7 @@ public class AppointmentService {
 
         lh.setTrangThaiLichHen(TrangThaiLichHen.HUY);
         lichHenRepository.save(lh);
+        thongBaoService.thongBaoHuyLichHen(lh);
         return chuyenThanhChiTiet(lh);
     }
 
@@ -217,6 +220,7 @@ public class AppointmentService {
         lh.setThoiGianHen(thoiGianMoi);
         lh.setTrangThaiLichHen(TrangThaiLichHen.CHO_XAC_NHAN);
         lichHenRepository.save(lh);
+        thongBaoService.thongBaoDoiLichHen(lh);
         return chuyenThanhChiTiet(lh);
     }
 
@@ -233,6 +237,7 @@ public class AppointmentService {
         lh.setNhanVien(nv);
         lh.setTrangThaiLichHen(TrangThaiLichHen.DA_XAC_NHAN);
         lichHenRepository.save(lh);
+        thongBaoService.thongBaoXacNhanLichHen(lh, nv);
         return chuyenThanhChiTiet(lh);
     }
 
@@ -255,6 +260,7 @@ public class AppointmentService {
         lh.setTrangThaiLichHen(TrangThaiLichHen.TU_CHOI);
         lh.setLyDoTuChoi(lyDo);
         lichHenRepository.save(lh);
+        thongBaoService.thongBaoTuChoiLichHen(lh, lyDo);
         return chuyenThanhChiTiet(lh);
     }
 

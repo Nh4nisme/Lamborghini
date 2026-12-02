@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../../../../components/ui/Button'
 import { Field, Select } from '../../../../../components/ui/FormField'
 import { useAppointmentDealers, useAssignAppointment } from '../hooks'
+import { useToast } from '../../../../../contexts/ToastContext'
 import type { Appointment, DealerResponse } from '../types'
 
 // Cùng định dạng mã với danh sách Dealer của admin (DL-003)
@@ -19,6 +20,7 @@ function AssignForm({ appointment, onClose, onBusyChange }: AssignFormProps) {
     const [touched, setTouched] = useState(false)
     const dealers = useAppointmentDealers(id)
     const { mutate, isPending, error } = useAssignAppointment()
+    const toast = useToast()
 
     useEffect(() => onBusyChange(isPending), [isPending, onBusyChange])
 
@@ -26,7 +28,18 @@ function AssignForm({ appointment, onClose, onBusyChange }: AssignFormProps) {
         e.preventDefault()
         setTouched(true)
         if (!maNv) return
-        mutate({ id, maNv: Number(maNv) }, { onSuccess: onClose })
+        mutate(
+            { id, maNv: Number(maNv) },
+            {
+                onSuccess: () => {
+                    toast.success(`Đã phân công Dealer cho yêu cầu ${appointment.code}`, 'Phân công thành công')
+                    onClose()
+                },
+                onError: (err) => {
+                    toast.error(err instanceof Error ? err.message : 'Phân công thất bại')
+                },
+            },
+        )
     }
 
     const list = dealers.data ?? []

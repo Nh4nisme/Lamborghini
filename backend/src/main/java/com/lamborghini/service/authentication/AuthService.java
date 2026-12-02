@@ -26,6 +26,7 @@ import com.lamborghini.exception.FieldValidationExcrption;
 import com.lamborghini.repository.KhachHangRepository;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.repository.TokenBiThuHoiRepository;
+import com.lamborghini.service.ThongBaoService;
 import com.lamborghini.util.CountryUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +58,7 @@ public class AuthService {
     private final ApplicationEventPublisher eventPublisher;
     private final EmailVerificationService emailVerificationService;
     private final TokenBiThuHoiRepository tokenBiThuHoiRepository;
+    private final ThongBaoService thongBaoService;
 
     private String dummyHash;
     private static final int TOI_DA_SAI = 5;
@@ -160,6 +162,7 @@ public class AuthService {
         khachHang.setMaQuocGia(quocGia);
         khachHangRepository.save(khachHang);
 
+        thongBaoService.taoThongBaoDangKy(tk);
         eventPublisher.publishEvent(new DangKyThanhCongEvent(email, tk.getHoTen()));
         return new RegisterResponse(tk.getMaTaiKhoan(), email, tk.getHoTen(), "Đăng ký thành công. Vui lòng đăng nhập.");
 
@@ -214,6 +217,7 @@ public class AuthService {
             khachHang.setTaiKhoan(tk);
             khachHang.setMaQuocGia(maQuocGia);
             khachHangRepository.save(khachHang);
+            thongBaoService.taoThongBaoDangKy(tk);
         } else {
             LocalDateTime now = LocalDateTime.now();
             // đã có tài khoản -> kiểm tra trạng thái khóa

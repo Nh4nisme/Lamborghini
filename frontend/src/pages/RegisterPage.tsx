@@ -4,11 +4,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AuthHeading, AuthLayout } from '../components/auth/AuthLayout'
 import { Checkbox, EmailField, PasswordField, PrimaryButton, SelectField, TextField } from '../components/auth/Fields'
 import { useAuth } from '../contexts/AuthContext'
+import { useToast } from '../contexts/ToastContext'
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{12,}$/
 
 export default function RegisterPage() {
   const { register } = useAuth()
+  const toast = useToast()
   const navigate = useNavigate()
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
@@ -44,8 +46,10 @@ export default function RegisterPage() {
 
       setVerificationStep('code')
       setSuccess('Mã xác thực đã được gửi đến email của bạn')
+      toast.info('Mã xác thực đã được gửi đến email của bạn')
     } catch (err: any) {
       setError(err.message)
+      toast.error(err.message || 'Gửi mã thất bại')
     } finally {
       setIsLoading(false)
     }
@@ -77,8 +81,10 @@ export default function RegisterPage() {
       setVerificationStep('verified')
       setSuccess('Email đã được xác thực thành công!')
       setError('')
+      toast.success('Email đã được xác thực thành công!')
     } catch (err: any) {
       setError(err.message)
+      toast.error(err.message || 'Xác thực thất bại')
     } finally {
       setIsLoading(false)
     }
@@ -122,9 +128,11 @@ export default function RegisterPage() {
       })
       
       setSuccess('Đăng ký thành công! Đang chuyển đến trang đăng nhập...')
-      setTimeout(() => navigate('/login'), 2000)
+      toast.success('Đăng ký tài khoản thành công! Vui lòng đăng nhập.', 'Chào mừng thành viên mới')
+      setTimeout(() => navigate('/login'), 1800)
     } catch (err: any) {
       setError(err.message || 'Đăng ký thất bại')
+      toast.error(err.message || 'Đăng ký thất bại')
     } finally {
       setIsLoading(false)
     }

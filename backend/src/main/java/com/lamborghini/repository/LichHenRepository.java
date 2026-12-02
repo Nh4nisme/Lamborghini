@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
@@ -109,5 +110,17 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
             "WHERE ds.rn = 1\n" +
             "ORDER BY ds.thoi_gian_hen ASC;", nativeQuery = true)
     List<KhachHangLichHen> getDanhSachKhachHangCuaDealer(@Param("maNV") Integer maNV);
+
+    // Lịch hẹn đã xác nhận sắp diễn ra trong khoảng [from, to] để sinh thông báo nhắc lịch
+    @Query("SELECT lh FROM LichHen lh " +
+            "JOIN FETCH lh.showroom " +
+            "JOIN FETCH lh.xe " +
+            "LEFT JOIN FETCH lh.khachHang kh " +
+            "LEFT JOIN FETCH kh.taiKhoan " +
+            "LEFT JOIN FETCH lh.nhanVien nv " +
+            "LEFT JOIN FETCH nv.taiKhoan " +
+            "WHERE lh.trangThaiLichHen = com.lamborghini.enums.TrangThaiLichHen.DA_XAC_NHAN " +
+            "AND lh.thoiGianHen > :from AND lh.thoiGianHen <= :to")
+    List<LichHen> findLichSapDienRaDeNhac(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
 }

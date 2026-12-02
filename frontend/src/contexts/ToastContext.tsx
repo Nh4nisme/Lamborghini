@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
-import { CheckCircle, XCircle, AlertCircle, X } from 'lucide-react'
+import { CheckCircle, XCircle, AlertCircle, Info, X } from 'lucide-react'
 
 type ToastType = 'success' | 'error' | 'warning' | 'info'
 
@@ -7,14 +7,15 @@ interface Toast {
   id: string
   type: ToastType
   message: string
+  title?: string
 }
 
 interface ToastContextType {
-  showToast: (type: ToastType, message: string) => void
-  success: (message: string) => void
-  error: (message: string) => void
-  warning: (message: string) => void
-  info: (message: string) => void
+  showToast: (type: ToastType, message: string, title?: string) => void
+  success: (message: string, title?: string) => void
+  error: (message: string, title?: string) => void
+  warning: (message: string, title?: string) => void
+  info: (message: string, title?: string) => void
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined)
@@ -26,18 +27,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => prev.filter((toast) => toast.id !== id))
   }, [])
 
-  const showToast = useCallback((type: ToastType, message: string) => {
+  const showToast = useCallback((type: ToastType, message: string, title?: string) => {
     const id = `toast-${Date.now()}-${Math.random()}`
-    setToasts((prev) => [...prev, { id, type, message }])
+    setToasts((prev) => [...prev.slice(-4), { id, type, message, title }])
 
-    // Auto remove after 4 seconds
-    setTimeout(() => removeToast(id), 4000)
+    // Auto remove after 4.5 seconds
+    setTimeout(() => removeToast(id), 4500)
   }, [removeToast])
 
-  const success = useCallback((message: string) => showToast('success', message), [showToast])
-  const error = useCallback((message: string) => showToast('error', message), [showToast])
-  const warning = useCallback((message: string) => showToast('warning', message), [showToast])
-  const info = useCallback((message: string) => showToast('info', message), [showToast])
+  const success = useCallback((message: string, title?: string) => showToast('success', message, title), [showToast])
+  const error = useCallback((message: string, title?: string) => showToast('error', message, title), [showToast])
+  const warning = useCallback((message: string, title?: string) => showToast('warning', message, title), [showToast])
+  const info = useCallback((message: string, title?: string) => showToast('info', message, title), [showToast])
 
   return (
     <ToastContext.Provider value={{ showToast, success, error, warning, info }}>
@@ -59,7 +60,7 @@ function ToastContainer({ toasts, onRemove }: { toasts: Toast[]; onRemove: (id: 
   if (toasts.length === 0) return null
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex flex-col items-end justify-start gap-3 p-6">
+    <div className="pointer-events-none fixed inset-x-0 top-16 z-[100] flex flex-col items-end gap-3 p-4 sm:p-6">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onRemove={onRemove} />
       ))}
@@ -71,43 +72,54 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
   const config = {
     success: {
       icon: CheckCircle,
-      bgColor: 'bg-green-900/95',
-      borderColor: 'border-green-500',
-      iconColor: 'text-green-400',
-      textColor: 'text-green-100',
+      bgColor: 'bg-[#0f1f14]/95',
+      borderColor: 'border-emerald-500/70',
+      iconColor: 'text-emerald-400',
+      titleColor: 'text-emerald-300',
+      textColor: 'text-emerald-50',
     },
     error: {
       icon: XCircle,
-      bgColor: 'bg-red-900/95',
-      borderColor: 'border-red-500',
+      bgColor: 'bg-[#220e0e]/95',
+      borderColor: 'border-red-500/70',
       iconColor: 'text-red-400',
-      textColor: 'text-red-100',
+      titleColor: 'text-red-300',
+      textColor: 'text-red-50',
     },
     warning: {
       icon: AlertCircle,
-      bgColor: 'bg-yellow-900/95',
-      borderColor: 'border-yellow-500',
-      iconColor: 'text-yellow-400',
-      textColor: 'text-yellow-100',
+      bgColor: 'bg-[#211a08]/95',
+      borderColor: 'border-lambo-primary',
+      iconColor: 'text-lambo-primary',
+      titleColor: 'text-lambo-hover',
+      textColor: 'text-lambo-secondary',
     },
     info: {
-      icon: AlertCircle,
-      bgColor: 'bg-blue-900/95',
-      borderColor: 'border-blue-500',
-      iconColor: 'text-blue-400',
-      textColor: 'text-blue-100',
+      icon: Info,
+      bgColor: 'bg-[#12161f]/95',
+      borderColor: 'border-sky-500/70',
+      iconColor: 'text-sky-400',
+      titleColor: 'text-sky-300',
+      textColor: 'text-slate-100',
     },
   }
 
-  const { icon: Icon, bgColor, borderColor, iconColor, textColor } = config[toast.type]
+  const { icon: Icon, bgColor, borderColor, iconColor, titleColor, textColor } = config[toast.type]
 
   return (
     <div
-      className={`pointer-events-auto flex min-w-[320px] max-w-md items-start gap-3 rounded border ${borderColor} ${bgColor} px-4 py-3 shadow-lg backdrop-blur-sm animate-in slide-in-from-right-5 fade-in`}
+      className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded border ${borderColor} ${bgColor} px-4 py-3 shadow-2xl backdrop-blur-md animate-fadeIn`}
       role="alert"
     >
       <Icon size={20} className={`mt-0.5 shrink-0 ${iconColor}`} />
-      <p className={`flex-1 text-sm leading-6 ${textColor}`}>{toast.message}</p>
+      <div className="flex-1 min-w-0">
+        {toast.title && (
+          <p className={`text-xs font-semibold uppercase tracking-wider ${titleColor} mb-0.5`}>
+            {toast.title}
+          </p>
+        )}
+        <p className={`text-sm leading-5 ${textColor} break-words`}>{toast.message}</p>
+      </div>
       <button
         onClick={() => onRemove(toast.id)}
         className={`shrink-0 rounded p-1 transition-colors hover:bg-white/10 ${textColor}`}
