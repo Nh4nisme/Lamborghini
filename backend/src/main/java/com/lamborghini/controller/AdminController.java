@@ -7,7 +7,7 @@ import com.lamborghini.dto.admin.showroom.response.ShowroomDetailResponse;
 import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
-import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
+
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
@@ -65,8 +65,8 @@ public class AdminController {
         return adminService.getAllXeDangLaBanNhap();
     }
     @GetMapping("/cars/searchDanhMucXe")
-    public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(@RequestBody SearchDanhMucXeRequest req) {
-        return adminService.searchXeCuaDanhMucXeAdmin(req);
+    public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(@RequestParam String keyword) {
+        return adminService.searchXeCuaDanhMucXeAdmin(keyword);
     }
     //Cập nhật xe trong hệ thống
     @PatchMapping("/cars/{maXe}")

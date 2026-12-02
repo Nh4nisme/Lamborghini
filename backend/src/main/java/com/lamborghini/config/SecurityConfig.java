@@ -110,6 +110,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/appointments/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/dealer/**").hasRole("DEALER")
+                        .requestMatchers("/api/ai-assistant/reindex").hasRole("SUPER_ADMIN")
                         // còn lại phải đăng nhập
                         .anyRequest().authenticated()
                 );
