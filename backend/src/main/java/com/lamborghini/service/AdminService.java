@@ -667,6 +667,15 @@ public class AdminService {
 
         LichHen lh = timLichHen(maLichHen);
 
+        TaiKhoan taiKhoanAdmin = taiKhoanRepository.findByMaTaiKhoan(maTK);
+        if (taiKhoanAdmin != null && taiKhoanAdmin.getVaiTro() == VaiTro.ADMIN_QUAN_LY_SHOWROOM) {
+            Integer coQuyen = showroomRepository.kiemTraQuyenTruyCapShowroomCuaAdmin(
+                    lh.getShowroom().getMaShowroom(), maTK);
+            if (coQuyen == null || coQuyen != 1) {
+                throw new ForbiddenException("Bạn không có quyền điều chuyển lịch hẹn của showroom này");
+            }
+        }
+
         // Chỉ điều chuyển yêu cầu chưa hoàn tất
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN
                 && lh.getTrangThaiLichHen() != TrangThaiLichHen.DA_XAC_NHAN) {

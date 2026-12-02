@@ -168,7 +168,6 @@ class AppointmentControllerTest {
     // Đúng chuẩn là chặn ở tầng request (400) trước khi gọi service.
 
     @Test
-    @Disabled("Chờ sửa code: thêm @NotBlank vào RejectAppointmentRequest và @Valid vào AppointmentController.rejectAppointment (hiện trả 200)")
     void rejectAppointment_lyDoRong_tra400VaKhongGoiService() throws Exception {
         mockMvc.perform(put("/api/appointment/dealer/28/reject").with(dealer(MA_TK_DEALER))
                         .contentType(MediaType.APPLICATION_JSON)

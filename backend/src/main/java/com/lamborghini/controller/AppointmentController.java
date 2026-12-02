@@ -9,6 +9,7 @@ import com.lamborghini.dto.lichhen.request.RescheduleAppointmentRequest;
 import com.lamborghini.dto.lichhen.response.*;
 import com.lamborghini.dto.dealer.lichhen.request.RejectAppointmentRequest;
 import com.lamborghini.service.AppointmentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -73,7 +74,7 @@ public class AppointmentController {
     }
 
     @PutMapping("/appointment/dealer/{id}/reject")
-    public AppointmentDetailDTO rejectAppointment(@PathVariable Integer id, @RequestBody RejectAppointmentRequest request,
+    public AppointmentDetailDTO rejectAppointment(@PathVariable Integer id, @Valid @RequestBody RejectAppointmentRequest request,
                                                   @AuthenticationPrincipal Jwt jwt) {
         return appointmentService.rejectAppointment(id, request, Integer.valueOf(jwt.getSubject()));
     }
