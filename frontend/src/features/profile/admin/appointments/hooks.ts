@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminAppointmentsApi } from './api'
 import { useAuth } from '../../../../contexts/AuthContext'
+import { NOTIFICATIONS_QUERY_KEY } from '../../../notifications'
 
 /**
  * UC035: Hook lấy danh sách appointments có phân trang
@@ -48,6 +49,7 @@ export const useTransferAppointment = () => {
         onSuccess: () => {
             // Invalidate tất cả queries liên quan đến appointments
             queryClient.invalidateQueries({ queryKey: ['admin', 'appointments'] })
+            queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
         },
     })
 }
@@ -67,6 +69,9 @@ export const useAssignAppointment = () => {
 
     return useMutation({
         mutationFn: ({ id, maNv }: { id: number; maNv: number }) => adminAppointmentsApi.assignAppointment(id, maNv),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'appointments'] }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['admin', 'appointments'] })
+            queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
+        },
     })
 }

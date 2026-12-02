@@ -9,27 +9,25 @@ import {
     TransferHistory,
 } from '../../../../features/profile/admin/appointments/components/AppointmentDetail'
 import { useAdminAppointmentById, useAppointmentDealers, useTransferAppointment } from '../../../../features/profile/admin/appointments/hooks'
+import { useToast } from '../../../../contexts/ToastContext'
 
 export default function AdminAppointmentDetailPage() {
     const { id = '' } = useParams()
     const navigate = useNavigate()
+    const toast = useToast()
     const { data: detail, isLoading, isError, error } = useAdminAppointmentById(parseInt(id))
     const { mutate: transfer, isPending } = useTransferAppointment()
 
     const handleTransferSubmit = (data: { maNvMoi: number; lyDo: string; notifyEmail: boolean }) => {
-        console.log('Submit transfer data:', data)
-        
         transfer(
             { id: parseInt(id), request: { maNvMoi: data.maNvMoi, lyDo: data.lyDo } },
             {
                 onSuccess: () => {
-                    alert('✅ Điều chuyển thành công!')
-                    // Optionally navigate back or refresh
+                    toast.success('Điều chuyển lịch hẹn và gửi thông báo cho Dealer mới thành công!', 'Điều chuyển thành công')
                 },
-                onError: (error: any) => {
-                    console.error('Transfer error:', error)
-                    const message = error.message || 'Điều chuyển thất bại'
-                    alert('❌ ' + message)
+                onError: (err: unknown) => {
+                    const message = err instanceof Error && err.message ? err.message : 'Điều chuyển thất bại'
+                    toast.error(message, 'Điều chuyển thất bại')
                 },
             }
         )

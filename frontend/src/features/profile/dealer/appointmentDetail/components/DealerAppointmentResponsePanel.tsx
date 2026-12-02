@@ -1,7 +1,10 @@
 import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../../components/ui/Button'
+import { useToast } from '../../../../../contexts/ToastContext'
+import { NOTIFICATIONS_QUERY_KEY } from '../../../../notifications'
 import { AppointmentStatusBadge } from '../../../user/appointment/components/AppointmentStatusBadge'
 import { dealerDetailApi } from '../api'
 import { formatMaDealer, type DealerAppointmentDetailDTO } from '../types'
@@ -12,6 +15,8 @@ interface DealerAppointmentResponsePanelProps {
 
 export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResponsePanelProps) {
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
+    const toast = useToast()
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [success, setSuccess] = useState(false)
@@ -25,9 +30,15 @@ export function DealerAppointmentResponsePanel({ detail }: DealerAppointmentResp
         try {
             await dealerDetailApi.confirmAppointment(detail.maLichHen)
             setSuccess(true)
-            setTimeout(() => navigate('/my-space/dealer/appointment'), 1500)
+            toast.success(`Đã xác nhận lịch hẹn ${detail.maYeuCau}`, 'Xác nhận thành công')
+            queryClient.invalidateQueries({ queryKey: ['dealer-appointments'] })
+            queryClient.invalidateQueries({ queryKey: ['dealer-appointment-detail', String(detail.maLichHen)] })
+            queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
+            setTimeout(() => navigate('/my-space/dealer/appointment'), 1200)
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Không thể xác nhận lịch hẹn. Vui lòng thử lại.')
+            const msg = err instanceof Error ? err.message : 'Không thể xác nhận lịch hẹn. Vui lòng thử lại.'
+            setError(msg)
+            toast.error(msg)
         } finally {
             setIsSubmitting(false)
         }

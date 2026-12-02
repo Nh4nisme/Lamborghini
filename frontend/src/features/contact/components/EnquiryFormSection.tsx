@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight, CheckCircle2, Mail, Phone, User } from 'lucide-react'
 import { Field, Input, PrimaryButton, SectionHeading, Select, Textarea, Eyebrow } from '../../../components/ui'
 import { useAuth } from '../../../contexts/AuthContext'
+import { useToast } from '../../../contexts/ToastContext'
+import { NOTIFICATIONS_QUERY_KEY } from '../../notifications'
 import { useDongXe, useModelDetail } from '../../model/hooks'
 import { useShowroom } from '../../showroom/hooks'
 import { useSharedConfiguration, useXeConfigurator } from '../../configurator/hooks'
@@ -33,6 +36,8 @@ type FormErrors = Partial<Record<'loai' | 'model' | 'showroom' | 'date' | 'time'
  */
 export function EnquiryFormSection() {
   const { user } = useAuth()
+  const toast = useToast()
+  const queryClient = useQueryClient()
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const shareCode = searchParams.get('code')
@@ -124,8 +129,12 @@ export function EnquiryFormSection() {
       setTime('')
       setNote('')
       setConsent(false)
+      toast.success(`Đã gửi yêu cầu ${response.maYeuCau}, trạng thái chờ xác nhận.`, 'Đặt lịch hẹn thành công')
+      queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Không thể đặt lịch hẹn. Vui lòng thử lại.')
+      const msg = error instanceof Error ? error.message : 'Không thể đặt lịch hẹn. Vui lòng thử lại.'
+      setSubmitError(msg)
+      toast.error(msg)
     } finally {
       setIsSubmitting(false)
     }

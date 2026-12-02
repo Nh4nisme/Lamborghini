@@ -23,7 +23,6 @@ import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
 import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
 import com.lamborghini.dto.admin.tuychon.response.XoaTuyChonResponse;
 import com.lamborghini.enums.TrangThaiTuyChonCauHinh;
-import com.lamborghini.enums.LoaiThongBao;
 import com.lamborghini.enums.TrangThaiLichHen;
 import com.lamborghini.enums.TrangThaiYeuCauDieuChuyen;
 import com.lamborghini.enums.TrangThaiShowroom;
@@ -48,8 +47,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Time;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -73,9 +70,8 @@ public class AdminService {
     private final YeuCauDieuChuyenRepository yeuCauDieuChuyenRepository;
     private final QuanTriVienYeuCauDieuChuyenRepository quanTriVienYeuCauDieuChuyenRepository;
     private final ThongBaoRepository thongBaoRepository;
+    private final ThongBaoService thongBaoService;
     private final TuyChonCauHinhRepository tuyChonCauHinhRepository; // UC029: tùy chọn cấu hình
-
-    private static final DateTimeFormatter GIO_NGAY = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
 
 
     // =============== Chức năng Danh mục xe ===============
@@ -320,6 +316,11 @@ public class AdminService {
                 List<CauHinh> danhSachCauHinh = cauHinhRepository.getAllByTaiKhoan_MaTaiKhoan(maTK);
                 cauHinhRepository.deleteAll(danhSachCauHinh);
                 log.info("Đã xóa {} cấu hình của customer {}", soCauHinh, maKH);
+            }
+
+            // Xóa thông báo gắn với tài khoản (nếu có) trước khi xóa tài khoản
+            if (thongBaoRepository != null) {
+                thongBaoRepository.deleteByTaiKhoan_MaTaiKhoan(maTK);
             }
 
             // Xóa KhachHang
@@ -733,7 +734,7 @@ public class AdminService {
         lh.setNhanVien(dealerMoi);
         lichHenRepository.save(lh);
 
-        thongBaoDealerMoi(lh, dealerMoi);
+        thongBaoService.thongBaoDieuChuyenDealerMoi(lh, dealerMoi);
 
         return chuyenThanhChiTiet(lh);
     }
@@ -778,22 +779,9 @@ public class AdminService {
         lh.setNhanVien(dealer);
         lh.setTrangThaiLichHen(TrangThaiLichHen.DA_XAC_NHAN);
         lichHenRepository.save(lh);
-        thongBaoDealerMoi(lh, dealer);
+        thongBaoService.thongBaoPhanCongDealer(lh, dealer);
 
         return chuyenThanhChiTiet(lh);
-    }
-
-    // Thông báo cho Dealer vừa nhận lịch (dùng chung cho phân công và điều chuyển)
-    private void thongBaoDealerMoi(LichHen lh, NhanVien dealer) {
-        ThongBao thongBao = new ThongBao();
-        thongBao.setTaiKhoan(dealer.getTaiKhoan());
-        thongBao.setLoai(LoaiThongBao.DIEU_CHUYEN);
-        thongBao.setNoiDung("Bạn được phân công phụ trách lịch hẹn " + maYeuCau(lh)
-                + " lúc " + lh.getThoiGianHen().format(GIO_NGAY) + ".");
-        thongBao.setDaDoc(false);
-        thongBao.setNgayTao(LocalDateTime.now());
-        thongBao.setLichHen(lh);
-        thongBaoRepository.save(thongBao);
     }
 
     // =============== Helper methods (private) ===============

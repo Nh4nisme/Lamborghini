@@ -1,8 +1,11 @@
 import { Info, X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../../components/ui/Button'
 import { Eyebrow } from '../../../../../components/ui/Eyebrow'
+import { useToast } from '../../../../../contexts/ToastContext'
+import { NOTIFICATIONS_QUERY_KEY } from '../../../../notifications'
 import { dealerDetailApi } from '../../appointmentDetail/api'
 import type { DealerAppointmentDetailDTO } from '../../appointmentDetail/types'
 
@@ -13,6 +16,8 @@ interface DealerAppointmentRefuseConfirmationProps {
 
 export function DealerAppointmentRefuseConfirmation({ detail, lyDoTuChoi }: DealerAppointmentRefuseConfirmationProps) {
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
+    const toast = useToast()
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [success, setSuccess] = useState(false)
@@ -21,6 +26,7 @@ export function DealerAppointmentRefuseConfirmation({ detail, lyDoTuChoi }: Deal
     const handleReject = async () => {
         if (!lyDoTuChoi.trim()) {
             setError('Vui lòng nhập lý do từ chối')
+            toast.warning('Vui lòng nhập lý do từ chối')
             return
         }
         
@@ -30,9 +36,15 @@ export function DealerAppointmentRefuseConfirmation({ detail, lyDoTuChoi }: Deal
         try {
             await dealerDetailApi.rejectAppointment(detail.maLichHen, lyDoTuChoi)
             setSuccess(true)
-            setTimeout(() => navigate('/my-space/dealer/appointment'), 1500)
+            toast.success(`Đã từ chối lịch hẹn ${detail.maYeuCau}`)
+            queryClient.invalidateQueries({ queryKey: ['dealer-appointments'] })
+            queryClient.invalidateQueries({ queryKey: ['dealer-appointment-detail', String(detail.maLichHen)] })
+            queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
+            setTimeout(() => navigate('/my-space/dealer/appointment'), 1200)
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Không thể từ chối lịch hẹn. Vui lòng thử lại.')
+            const msg = err instanceof Error ? err.message : 'Không thể từ chối lịch hẹn. Vui lòng thử lại.'
+            setError(msg)
+            toast.error(msg)
         } finally {
             setIsSubmitting(false)
         }

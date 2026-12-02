@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthHeading, AuthLayout } from '../components/auth/AuthLayout'
 import { Checkbox, EmailField, PasswordField, PrimaryButton } from '../components/auth/Fields'
 import { useAuth } from '../contexts/AuthContext'
+import { useToast } from '../contexts/ToastContext'
 
 // Declare google globally
 declare global {
@@ -31,6 +32,7 @@ function trangSauDangNhap(redirect: string | null) {
 
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth()
+  const toast = useToast()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const sauDangNhap = trangSauDangNhap(searchParams.get('redirect'))
@@ -71,9 +73,11 @@ export default function LoginPage() {
 
     try {
       await loginWithGoogle(response.credential)
+      toast.success('Đăng nhập Google thành công')
       navigate(sauDangNhap)
     } catch (err: any) {
       setError(err.message || 'Đăng nhập Google thất bại')
+      toast.error(err.message || 'Đăng nhập Google thất bại')
     } finally {
       setIsLoading(false)
     }
@@ -98,9 +102,11 @@ export default function LoginPage() {
 
     try {
       await login(email, matKhau)
+      toast.success('Đăng nhập thành công')
       navigate(sauDangNhap)
     } catch (err: any) {
       setError(err.message || 'Đăng nhập thất bại')
+      toast.error(err.message || 'Đăng nhập thất bại')
     } finally {
       setIsLoading(false)
     }

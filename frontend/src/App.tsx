@@ -4,6 +4,7 @@ import { Navbar, Footer, Breadcrumb } from './components/layout'
 import { ChatWindow } from './features/ai-assistant/components'
 import { AuthProvider } from './contexts/AuthContext'
 import { ToastProvider } from './contexts/ToastContext'
+import { NotificationAutoToaster } from './features/notifications'
 import HomePage from './pages/HomePage'
 import ShowroomPage from './pages/ShowroomPage'
 import ModelShowcasePage from './pages/ModelShowcasePage'
@@ -141,6 +142,7 @@ function App() {
     return (
         <AuthProvider>
             <ToastProvider>
+                <NotificationAutoToaster />
                 <AppContent />
             </ToastProvider>
         </AuthProvider>
