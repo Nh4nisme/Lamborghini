@@ -2,6 +2,7 @@ import React from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { buildEnquiryLink } from '../../contact/enquiryLink'
+import type { Showroom } from '../../showroom/types'
 import type { CarConfiguration } from '../types'
 import { calculatePriceBreakdown, formatCurrency } from '../utils/pricing'
 import { playUiClick } from '../audio/engineAudio'
@@ -15,6 +16,8 @@ interface SummaryModalProps {
     maXe: number
     /** mã chia sẻ (nếu cấu hình đã lưu), gửi kèm ma_cau_hinh */
     shareCode?: string | null
+    /** Showroom khách chọn ở bước Summary, chọn sẵn trong form đặt lịch hẹn */
+    showroom?: Showroom | null
 }
 
 interface SpecRow {
@@ -201,6 +204,7 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
     onClose,
     maXe,
     shareCode,
+    showroom,
 }) => {
     const navigate = useNavigate()
 
@@ -443,9 +447,11 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
                                             : 'OFFICIAL LAMBORGHINI AUTHORIZED DEALERSHIP'}
                                     </div>
                                     <div className="text-[11px] text-[#9ea39b] mt-0.5">
-                                        {isVN
-                                            ? 'Showroom TP. Hồ Chí Minh · Quận 7 / Showroom Hà Nội · Quận Hoàn Kiếm'
-                                            : 'Via Modena 12, Sant\'Agata Bolognese (BO), Italy'}
+                                        {showroom
+                                            ? `${showroom.tenShowroom} · ${showroom.diaChi}`
+                                            : isVN
+                                              ? 'Showroom TP. Hồ Chí Minh · Quận 7 / Showroom Hà Nội · Quận Hoàn Kiếm'
+                                              : 'Via Modena 12, Sant\'Agata Bolognese (BO), Italy'}
                                     </div>
                                 </div>
                             </div>
@@ -467,7 +473,7 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
                                     type="button"
                                     onClick={() => {
                                         onClose()
-                                        navigate(buildEnquiryLink({ xe: maXe, code: shareCode }))
+                                        navigate(buildEnquiryLink({ xe: maXe, code: shareCode, showroom: showroom?.maShowroom }))
                                     }}
                                     className="flex-1 lg:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 bg-lambo-primary hover:bg-lambo-hover text-[#101110] text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
                                 >

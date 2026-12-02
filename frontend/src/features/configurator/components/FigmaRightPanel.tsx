@@ -33,6 +33,9 @@ interface FigmaRightPanelProps {
   calipers?: CaliperOption[];
   /** Tyre options (group 6). The section is hidden when the car has none. */
   tires?: TireOption[];
+  /** Showroom khách chọn ở bước Summary (state nằm ở trang để nút liên hệ dùng lại) */
+  selectedShowroom: number | null;
+  onSelectShowroom: (maShowroom: number) => void;
 }
 
 /** Keeps the first option per id so list keys stay unique whatever the data source returns. */
@@ -57,12 +60,13 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
   interiorTrims,
   calipers,
   tires,
+  selectedShowroom,
+  onSelectShowroom,
 }) => {
   const isLight = theme === 'light';
   const [paintFilter, setPaintFilter] = useState<string>('METALLIC');
   const [isWheelsOpen, setIsWheelsOpen] = useState(false);
   const [isTrimOpen, setIsTrimOpen] = useState(false);
-  const [selectedShowroom, setSelectedShowroom] = useState<number | null>(null);
 
   const availablePaintColors = uniqueById(paintColors ?? [])
   const availableRims = uniqueById(rims ?? RIMS)
@@ -730,7 +734,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                     key={s.maShowroom}
                     type="button"
                     aria-pressed={activeShowroom === s.maShowroom}
-                    onClick={() => setSelectedShowroom(s.maShowroom)}
+                    onClick={() => onSelectShowroom(s.maShowroom)}
                     className={`w-full p-2.5 text-left border text-xs flex items-center justify-between cursor-pointer transition-colors ${
                       activeShowroom === s.maShowroom
                         ? 'border-lambo-primary bg-lambo-primary/10 font-bold'
