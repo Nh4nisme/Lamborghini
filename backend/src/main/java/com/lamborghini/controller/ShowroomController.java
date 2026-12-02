@@ -1,6 +1,8 @@
 package com.lamborghini.controller;
 
-import com.lamborghini.entity.Showroom;
+
+import com.lamborghini.dto.showroom.response.ShowroomResponseGuest;
+
 import com.lamborghini.service.ShowroomService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +22,7 @@ public class ShowroomController {
 
     //UC005: getAllShowroom: lấy toàn bộ showroom có trạng thái hoạt động
     @GetMapping
-    public List<Showroom> getAllShowroom() {
+    public List<ShowroomResponseGuest> getAllShowroom() {
         return showroomService.getAllShowroom();
     }
 
