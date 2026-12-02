@@ -22,7 +22,11 @@ export default function SavedConfigurationsPage() {
                     </p>
                 </header>
 
-                <Eyebrow className="mt-10">02 Bản cấu hình / Được lưu vào tài khoản</Eyebrow>
+                {configurations && (
+                    <Eyebrow className="mt-10">
+                        {String(configurations.length).padStart(2, '0')} Bản cấu hình / Được lưu vào tài khoản
+                    </Eyebrow>
+                )}
 
                 <div className="mt-8">
                     {isLoading && (

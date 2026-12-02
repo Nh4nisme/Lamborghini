@@ -99,12 +99,12 @@ public class AppointmentService {
 
     }
 
-    // UC012: lịch hẹn của chính khách đang đăng nhập (khớp theo email tài khoản, gồm cả lịch đặt lúc chưa đăng nhập)
+    // UC012: lịch hẹn của chính khách đang đăng nhập (khớp theo tài khoản, lịch đặt lúc chưa đăng nhập thì khớp theo email)
     @Transactional(readOnly = true)
     public List<AppointmentListDTO> getMyAppointments(Integer maTK) {
         TaiKhoan tk = timTaiKhoan(maTK);
 
-        return lichHenRepository.findByEmailLienHe(tk.getEmail()).stream().map(lh -> new AppointmentListDTO(
+        return lichHenRepository.findLichCuaKhach(tk.getMaTaiKhoan(), tk.getEmail()).stream().map(lh -> new AppointmentListDTO(
                 lh.getMaLichHen(),
                 maYeuCau(lh),
                 tieuDe(lh),
@@ -309,10 +309,20 @@ public class AppointmentService {
 
     private LichHen timLichCuaKhach(Integer id, Integer maTK) {
         LichHen lh = timLich(id);
-        if (!timTaiKhoan(maTK).getEmail().equalsIgnoreCase(lh.getEmailLienHe())) {
+        if (!laLichCuaKhach(lh, timTaiKhoan(maTK))) {
             throw new ForbiddenException("Bạn không có quyền xem lịch hẹn này");
         }
         return lh;
+    }
+
+    //Son - UC012: lịch có ma_kh thì so theo tài khoản (đổi email vẫn thấy lịch cũ);
+    // lịch đặt lúc chưa đăng nhập (không có ma_kh) thì so theo email liên hệ
+    private boolean laLichCuaKhach(LichHen lh, TaiKhoan tk) {
+        if (lh.getKhachHang() != null) {
+            TaiKhoan chuLich = lh.getKhachHang().getTaiKhoan();
+            return chuLich != null && tk.getMaTaiKhoan().equals(chuLich.getMaTaiKhoan());
+        }
+        return tk.getEmail().equalsIgnoreCase(lh.getEmailLienHe());
     }
 
     // Cùng phạm vi với danh sách: lịch của chính Dealer, hoặc chưa ai nhận và thuộc showroom của Dealer

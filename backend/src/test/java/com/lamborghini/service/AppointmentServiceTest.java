@@ -125,9 +125,9 @@ class AppointmentServiceTest {
     // ---------------- UC012: khách xem lịch ----------------
 
     @Test
-    void getMyAppointments_coHaiLich_traDungDanhSachTheoEmail() {
+    void getMyAppointments_coHaiLich_traDungDanhSachCuaTaiKhoan() {
         khachDangNhap();
-        when(lichHenRepository.findByEmailLienHe("son@example.com")).thenReturn(List.of(
+        when(lichHenRepository.findLichCuaKhach(MA_TK_KHACH, "son@example.com")).thenReturn(List.of(
                 lichHen(5, TrangThaiLichHen.CHO_XAC_NHAN, LocalDateTime.now().plusDays(3)),
                 lichHen(28, TrangThaiLichHen.DA_XAC_NHAN, LocalDateTime.now().plusDays(5))));
 
@@ -137,7 +137,7 @@ class AppointmentServiceTest {
         assertEquals("LH-0005", ketQua.get(0).maYeuCau());
         assertEquals("TU_VAN - Revuelto", ketQua.get(0).tieuDe());
         assertEquals("LH-0028", ketQua.get(1).maYeuCau());
-        verify(lichHenRepository).findByEmailLienHe("son@example.com");
+        verify(lichHenRepository).findLichCuaKhach(MA_TK_KHACH, "son@example.com");
     }
 
     @Test
@@ -146,7 +146,37 @@ class AppointmentServiceTest {
 
         assertLoi(HttpStatus.UNAUTHORIZED, "Không tìm thấy tài khoản đang đăng nhập",
                 () -> appointmentService.getMyAppointments(MA_TK_KHACH));
-        verify(lichHenRepository, never()).findByEmailLienHe(anyString());
+        verify(lichHenRepository, never()).findLichCuaKhach(any(), anyString());
+    }
+
+    // Lịch gắn ma_kh của chính khách: email liên hệ khác email tài khoản (admin đã đổi email) vẫn xem được
+    @Test
+    void getMyAppointmentDetail_lichCoMaKhDaDoiEmail_vanXemDuoc() {
+        khachDangNhap();
+        LichHen lh = lichHen(5, TrangThaiLichHen.CHO_XAC_NHAN, LocalDateTime.now().plusDays(3));
+        lh.setEmailLienHe("emailcu@example.com");
+        KhachHang kh = new KhachHang();
+        kh.setTaiKhoan(khach);
+        lh.setKhachHang(kh);
+        coLich(lh);
+
+        AppointmentDetailDTO ketQua = appointmentService.getMyAppointmentDetail(5, MA_TK_KHACH);
+
+        assertEquals("LH-0005", ketQua.maYeuCau());
+    }
+
+    // Lịch có ma_kh của người khác thì trùng email cũng không xem được
+    @Test
+    void getMyAppointmentDetail_lichCoMaKhNguoiKhacCungEmail_tra403() {
+        khachDangNhap();
+        LichHen lh = lichHen(5, TrangThaiLichHen.CHO_XAC_NHAN, LocalDateTime.now().plusDays(3));
+        KhachHang nguoiKhac = new KhachHang();
+        nguoiKhac.setTaiKhoan(taiKhoan(99, "Nguoi Khac", "khac@example.com"));
+        lh.setKhachHang(nguoiKhac);
+        coLich(lh);
+
+        assertLoi(HttpStatus.FORBIDDEN, "Bạn không có quyền xem lịch hẹn này",
+                () -> appointmentService.getMyAppointmentDetail(5, MA_TK_KHACH));
     }
 
     @Test

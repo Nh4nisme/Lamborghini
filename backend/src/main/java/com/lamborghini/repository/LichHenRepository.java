@@ -6,6 +6,7 @@ import com.lamborghini.enums.TrangThaiLichHen;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -28,6 +29,19 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
 
     @Query("SELECT lh FROM LichHen lh WHERE lh.emailLienHe = :email ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findByEmailLienHe(@Param("email") String email);
+
+    //Son - UC012: lịch của khách theo mã tài khoản (ma_kh); lịch đặt lúc chưa đăng nhập (ma_kh rỗng) thì khớp theo email
+    @Query("SELECT lh FROM LichHen lh LEFT JOIN lh.khachHang kh LEFT JOIN kh.taiKhoan tk " +
+            "WHERE tk.maTaiKhoan = :maTK OR (kh IS NULL AND LOWER(lh.emailLienHe) = LOWER(:email)) " +
+            "ORDER BY lh.thoiGianHen DESC")
+    List<LichHen> findLichCuaKhach(@Param("maTK") Integer maTK, @Param("email") String email);
+
+    //Son - UC013: khách sửa hồ sơ thì cập nhật họ tên, SĐT liên hệ trên các lịch gắn với tài khoản đó
+    @Modifying
+    @Query("UPDATE LichHen lh SET lh.hoTenLienHe = :hoTen, lh.sdtLienHe = :sdt " +
+            "WHERE lh.khachHang.maKhachHang IN " +
+            "(SELECT kh.maKhachHang FROM KhachHang kh WHERE kh.taiKhoan.maTaiKhoan = :maTK)")
+    int capNhatLienHeTheoTaiKhoan(@Param("maTK") Integer maTK, @Param("hoTen") String hoTen, @Param("sdt") String sdt);
 
     
     // Lịch hẹn Dealer được thấy: do chính Dealer phụ trách, hoặc chưa ai nhận và thuộc showroom của Dealer

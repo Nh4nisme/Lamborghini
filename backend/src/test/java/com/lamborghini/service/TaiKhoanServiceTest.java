@@ -7,6 +7,7 @@ import com.lamborghini.entity.NhanVien;
 import com.lamborghini.entity.Showroom;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.enums.VaiTro;
+import com.lamborghini.repository.LichHenRepository;
 import com.lamborghini.repository.NhanVienRepository;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.service.authentication.TaiKhoanService;
@@ -33,6 +34,8 @@ class TaiKhoanServiceTest {
     private TaiKhoanRepository taiKhoanRepository;
     @Mock
     private NhanVienRepository nhanVienRepository;
+    @Mock
+    private LichHenRepository lichHenRepository;
 
     @InjectMocks
     private TaiKhoanService taiKhoanService;
@@ -67,6 +70,8 @@ class TaiKhoanServiceTest {
         assertEquals("0911372189", khach.getSdt());
         verify(taiKhoanRepository).save(khach);
         verify(taiKhoanRepository, never()).findByMaTaiKhoanAndVaiTro(35, VaiTro.DEALER);
+        // lịch hẹn của khách nhận họ tên, SĐT mới
+        verify(lichHenRepository).capNhatLienHeTheoTaiKhoan(35, "Nguyễn Sơn", "0911372189");
     }
 
     @Test
@@ -80,6 +85,7 @@ class TaiKhoanServiceTest {
         assertEquals("Dealer Test", dealer.getHoTen());
         verify(taiKhoanRepository).save(dealer);
         verify(taiKhoanRepository, never()).findByMaTaiKhoanAndVaiTro(22, VaiTro.CUSTOMER);
+        verify(lichHenRepository, never()).capNhatLienHeTheoTaiKhoan(any(), any(), any());
     }
 
     @Test
@@ -111,6 +117,7 @@ class TaiKhoanServiceTest {
         assertEquals("Tên cũ", khach.getHoTen());
         assertEquals("0900000000", khach.getSdt());
         verify(taiKhoanRepository).save(khach);
+        verify(lichHenRepository).capNhatLienHeTheoTaiKhoan(35, "Tên cũ", "0900000000");
     }
 
     // ---------------- UC021: hồ sơ Dealer ----------------

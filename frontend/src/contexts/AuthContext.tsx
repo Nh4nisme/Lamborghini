@@ -15,6 +15,8 @@ interface AuthContextType {
   loginWithGoogle: (idToken: string) => Promise<void>
   logout: () => Promise<void>
   register: (data: RegisterData) => Promise<void>
+  // Son - UC013: cập nhật thông tin user đang lưu (state + localStorage) sau khi sửa hồ sơ
+  capNhatThongTinUser: (thongTin: Partial<Pick<User, 'hoTen'>>) => void
   isLoading: boolean
 }
 
@@ -143,6 +145,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  // Son - UC013: user chỉ được lưu lúc đăng nhập, nên sửa hồ sơ xong phải cập nhật lại
+  // để form đặt lịch, Navbar hiện họ tên mới
+  const capNhatThongTinUser = (thongTin: Partial<Pick<User, 'hoTen'>>) => {
+    setUser((cu) => {
+      if (!cu) return cu
+      const moi = { ...cu, ...thongTin }
+      localStorage.setItem('user', JSON.stringify(moi))
+      return moi
+    })
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -153,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginWithGoogle,
         logout,
         register,
+        capNhatThongTinUser,
         isLoading
       }}
     >

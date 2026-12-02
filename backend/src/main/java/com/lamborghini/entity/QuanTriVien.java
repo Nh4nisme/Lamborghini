@@ -21,9 +21,6 @@ public class QuanTriVien {
     @Column(name = "ma_qt")
     private Integer maQT;
 
-    @Column(name = "cap_quyen")
-    private String capQuyen;
-
     @Column(name = "mo_ta_ngan")
     private String moTaNgan;
 
