@@ -26,6 +26,7 @@ import { formatCurrency } from '../features/configurator/utils/pricing'
 import type { CarConfiguration, TuyChon } from '../features/configurator/types'
 
 type ReviewTab = 'EXTERIOR' | 'INTERIOR' | 'EQUIPMENT'
+const REVIEW_TAB_LABELS: Record<ReviewTab, string> = { EXTERIOR: 'NGOẠI THẤT', INTERIOR: 'NỘI THẤT', EQUIPMENT: 'TRANG BỊ' }
 const EMPTY_OPTIONS: TuyChon[] = []
 
 export default function ConfiguratorIntroPage() {
@@ -284,7 +285,7 @@ export default function ConfiguratorIntroPage() {
                     <div className="hidden lg:block absolute bottom-6 right-8 z-20 w-[340px] bg-[#f5f5f1] text-[#101110] p-5 border border-[#343831]">
                         <div className="flex items-start justify-between gap-3 pb-4 border-b border-neutral-300">
                             <div>
-                                <p className="text-xs text-neutral-600">Your configuration code is:</p>
+                                <p className="text-xs text-neutral-600">Mã cấu hình của bạn:</p>
                                 <p className="font-mono text-2xl font-bold tracking-wider text-[#101110] mt-0.5">
                                     {sharedData.maChiaSe}
                                 </p>
@@ -306,7 +307,7 @@ export default function ConfiguratorIntroPage() {
                                 className="w-full py-2.5 px-4 border border-[#101110] text-xs font-bold uppercase tracking-wider hover:bg-[#101110] hover:text-[#f5f5f1] transition-colors flex items-center justify-center gap-2 cursor-pointer font-barlow"
                             >
                                 <Bookmark className="w-3.5 h-3.5" />
-                                SAVE
+                                LƯU
                             </button>
 
                             <button
@@ -315,7 +316,7 @@ export default function ConfiguratorIntroPage() {
                                 className="w-full py-2.5 px-4 border border-[#101110] text-xs font-bold uppercase tracking-wider hover:bg-[#101110] hover:text-[#f5f5f1] transition-colors flex items-center justify-center gap-2 cursor-pointer font-barlow"
                             >
                                 <Share2 className="w-3.5 h-3.5" />
-                                {copiedShareLink ? 'LINK COPIED' : 'SHARE'}
+                                {copiedShareLink ? 'ĐÃ SAO CHÉP LIÊN KẾT' : 'CHIA SẺ'}
                             </button>
 
                             <button
@@ -324,7 +325,7 @@ export default function ConfiguratorIntroPage() {
                                 className="w-full py-2.5 px-4 bg-[#191b19] text-[#f5f5f1] text-xs font-bold uppercase tracking-wider hover:bg-[#343831] transition-colors flex items-center justify-center gap-2 cursor-pointer font-barlow"
                             >
                                 <MessageSquare className="w-3.5 h-3.5" />
-                                ENQUIRE
+                                LIÊN HỆ
                             </button>
 
                             <button
@@ -334,7 +335,7 @@ export default function ConfiguratorIntroPage() {
                                 }
                                 className="w-full py-3 px-4 bg-[#eac500] hover:bg-[#f7de9f] text-[#101110] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer font-barlow"
                             >
-                                START CONFIGURATION
+                                BẮT ĐẦU CẤU HÌNH
                             </button>
                         </div>
                     </div>
@@ -343,7 +344,7 @@ export default function ConfiguratorIntroPage() {
                 {/* Lower Specification Summary Section */}
                 <div className="flex-1 bg-[#191b19] border-t border-[#343831] px-6 sm:px-10 py-8">
                     <div className="max-w-5xl">
-                        <p className="text-xs uppercase tracking-[0.2em] text-[#9ea39b]">Your Lamborghini</p>
+                        <p className="text-xs uppercase tracking-[0.2em] text-[#9ea39b]">Lamborghini của bạn</p>
                         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-4">
                             <h1 className="font-barlow text-3xl sm:text-4xl font-bold uppercase tracking-wide">
                                 {carData?.tenPhienBan ?? modelTitle}
@@ -363,7 +364,7 @@ export default function ConfiguratorIntroPage() {
                                 onClick={() => setIsSaveDrawerOpen(true)}
                                 className="py-2.5 px-3 border border-[#343831] text-xs font-bold uppercase tracking-wider cursor-pointer"
                             >
-                                SAVE
+                                LƯU
                             </button>
                             <button
                                 type="button"
@@ -377,7 +378,7 @@ export default function ConfiguratorIntroPage() {
                                 onClick={openEnquiry}
                                 className="py-2.5 px-3 bg-[#343831] text-xs font-bold uppercase tracking-wider cursor-pointer"
                             >
-                                ENQUIRE
+                                LIÊN HỆ
                             </button>
                             <button
                                 type="button"
@@ -386,7 +387,7 @@ export default function ConfiguratorIntroPage() {
                                 }
                                 className="py-2.5 px-3 bg-[#eac500] text-[#101110] text-xs font-bold uppercase tracking-wider cursor-pointer"
                             >
-                                START CONFIGURATION
+                                BẮT ĐẦU CẤU HÌNH
                             </button>
                         </div>
 
@@ -405,7 +406,7 @@ export default function ConfiguratorIntroPage() {
                                                 : 'bg-transparent text-[#9ea39b] border-[#343831] hover:text-[#f5f5f1]'
                                         }`}
                                     >
-                                        {tab}
+                                        {REVIEW_TAB_LABELS[tab]}
                                     </button>
                                 )
                             })}
@@ -416,7 +417,7 @@ export default function ConfiguratorIntroPage() {
                             {reviewTab === 'EXTERIOR' && (
                                 <>
                                     <div className="p-4 border border-[#343831] bg-[#101110]">
-                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Exterior Paint</p>
+                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Màu sơn ngoại thất</p>
                                         <div className="mt-2 flex items-center gap-3">
                                             <span
                                                 className="w-6 h-6 border border-[#343831] shrink-0"
@@ -426,11 +427,11 @@ export default function ConfiguratorIntroPage() {
                                         </div>
                                     </div>
                                     <div className="p-4 border border-[#343831] bg-[#101110]">
-                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Wheels</p>
+                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Mâm xe</p>
                                         <p className="mt-2 font-semibold text-sm">{config.rim.name}</p>
                                     </div>
                                     <div className="p-4 border border-[#343831] bg-[#101110]">
-                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Brake Calipers</p>
+                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Kẹp phanh</p>
                                         <div className="mt-2 flex items-center gap-3">
                                             <span
                                                 className="w-5 h-5 border border-[#343831] shrink-0"
@@ -445,7 +446,7 @@ export default function ConfiguratorIntroPage() {
                             {reviewTab === 'INTERIOR' && (
                                 <div className="p-4 border border-[#343831] bg-[#101110]">
                                     <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">
-                                        Cockpit Leather &amp; Trim
+                                        Da &amp; ốp khoang lái
                                     </p>
                                     <p className="mt-2 font-semibold text-sm">{config.interiorTrim.name}</p>
                                 </div>
@@ -454,13 +455,13 @@ export default function ConfiguratorIntroPage() {
                             {reviewTab === 'EQUIPMENT' && (
                                 <>
                                     <div className="p-4 border border-[#343831] bg-[#101110]">
-                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Tires</p>
+                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Lốp xe</p>
                                         <p className="mt-2 font-semibold text-sm">
-                                            {config.tire ? config.tire.name : 'Standard Factory Tires'}
+                                            {config.tire ? config.tire.name : 'Lốp tiêu chuẩn từ nhà máy'}
                                         </p>
                                     </div>
                                     <div className="p-4 border border-[#343831] bg-[#101110]">
-                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Powertrain</p>
+                                        <p className="text-[11px] uppercase tracking-widest text-[#9ea39b]">Hệ truyền động</p>
                                         <p className="mt-2 font-semibold text-sm">
                                             {carData?.dongCo ?? 'V12 HPEV'} · {powerDisplay}
                                         </p>
@@ -514,12 +515,12 @@ export default function ConfiguratorIntroPage() {
                         </h1>
                         <div className="mt-4 flex items-center gap-6 text-xs">
                             <div className="border-l border-[#343831] pl-3">
-                                <span className="block text-[10px] uppercase tracking-widest text-[#9ea39b]">POWER</span>
+                                <span className="block text-[10px] uppercase tracking-widest text-[#9ea39b]">CÔNG SUẤT</span>
                                 <span className="font-barlow text-lg font-bold text-[#f5f5f1]">{powerDisplay}</span>
                             </div>
                             <div className="border-l border-[#343831] pl-3">
                                 <span className="block text-[10px] uppercase tracking-widest text-[#9ea39b]">
-                                    MAX SPEED
+                                    TỐC ĐỘ TỐI ĐA
                                 </span>
                                 <span className="font-barlow text-lg font-bold text-[#f5f5f1]">{speedDisplay}</span>
                             </div>
@@ -554,7 +555,7 @@ export default function ConfiguratorIntroPage() {
                         setCodeError(null)
                         setIsCodeModalOpen(true)
                     }}
-                    title="Nhập mã cấu hình (Import Code)"
+                    title="Nhập mã cấu hình"
                     className="w-10 h-10 bg-[#f5f5f1] text-[#101110] hover:bg-[#eac500] transition-colors flex items-center justify-center cursor-pointer"
                 >
                     <KeyRound className="w-4 h-4" />
@@ -608,7 +609,7 @@ export default function ConfiguratorIntroPage() {
                     onClick={() => navigate(`/configurator/${carId}/edit`)}
                     className="px-7 py-4 bg-[#eac500] hover:bg-[#f7de9f] text-[#101110] font-barlow font-bold text-sm uppercase tracking-wider transition-colors cursor-pointer"
                 >
-                    START CONFIGURATION
+                    BẮT ĐẦU CẤU HÌNH
                 </button>
             </div>
 
@@ -633,7 +634,7 @@ export default function ConfiguratorIntroPage() {
                             <X className="w-4 h-4" />
                         </button>
 
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-[#9ea39b]">LOAD CONFIGURATION</p>
+                        <p className="text-[11px] uppercase tracking-[0.2em] text-[#9ea39b]">TẢI CẤU HÌNH</p>
                         <h2 className="mt-1 font-barlow text-2xl font-bold uppercase tracking-wide">
                             NHẬP MÃ CẤU HÌNH
                         </h2>

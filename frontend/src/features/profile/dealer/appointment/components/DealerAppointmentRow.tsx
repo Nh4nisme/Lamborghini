@@ -7,6 +7,16 @@ import { dealerDetailApi } from '../../appointmentDetail/api'
 import { formatTieuDe } from '../../../user/appointment/types'
 import { formatDealerSchedule, type DealerAppointmentDTO } from '../types'
 
+// Nhãn nút đã khóa theo trạng thái thật, tránh lịch bị từ chối/hủy vẫn ghi "Đã duyệt"
+const HANDLED_LABEL: Record<string, string> = {
+    DA_XAC_NHAN: 'Đã duyệt',
+    TU_CHOI: 'Đã từ chối',
+    HUY: 'Đã hủy',
+    DA_HUY: 'Đã hủy',
+    HOAN_THANH: 'Hoàn tất',
+    HOAN_TAT: 'Hoàn tất',
+}
+
 interface DealerAppointmentRowProps {
     appointment: DealerAppointmentDTO
     striped: boolean
@@ -68,7 +78,7 @@ export function DealerAppointmentRow({ appointment, striped }: DealerAppointment
                     </Button>
                 ) : (
                     <Button variant="light" size="sm" className="w-full" disabled>
-                        Đã duyệt
+                        {HANDLED_LABEL[appointment.trangThai] ?? 'Đã xử lý'}
                     </Button>
                 )}
                 <Button

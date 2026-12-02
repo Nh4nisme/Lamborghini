@@ -175,7 +175,7 @@ export const SoundStudySection: React.FC<SoundStudySectionProps> = ({ carData })
         
         {/* Tag */}
         <div className="text-[11px] sm:text-xs font-semibold tracking-[0.24em] text-lambo-primary uppercase mb-6">
-          04 / ENGINE SOUND
+          04 / ÂM THANH ĐỘNG CƠ
         </div>
 
         {/* Central Audio / Video Panel Container */}
@@ -214,7 +214,7 @@ export const SoundStudySection: React.FC<SoundStudySectionProps> = ({ carData })
                 <button
                   onClick={handlePlayPause}
                   className="w-20 h-20 rounded-full bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-all transform hover:scale-105 flex items-center justify-center cursor-pointer shadow-lg shadow-lambo-primary/30"
-                  aria-label="Play engine sound video"
+                  aria-label="Phát video âm thanh động cơ"
                 >
                   <Play className="w-10 h-10 text-black ml-1 fill-black" />
                 </button>
@@ -226,7 +226,7 @@ export const SoundStudySection: React.FC<SoundStudySectionProps> = ({ carData })
               <button
                 onClick={handlePlayPause}
                 className="p-2.5 bg-black/80 border border-lambo-primary/50 hover:bg-lambo-primary/20 transition-colors cursor-pointer"
-                aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
+                aria-label={isVideoPlaying ? 'Tạm dừng video' : 'Phát video'}
               >
                 {isVideoPlaying ? (
                   <Pause className="w-5 h-5 text-white" />
@@ -238,7 +238,7 @@ export const SoundStudySection: React.FC<SoundStudySectionProps> = ({ carData })
               <button
                 onClick={handleMuteToggle}
                 className="p-2.5 bg-black/80 border border-lambo-primary/50 hover:bg-lambo-primary/20 transition-colors cursor-pointer"
-                aria-label={isVideoMuted ? 'Unmute video' : 'Mute video'}
+                aria-label={isVideoMuted ? 'Bật tiếng video' : 'Tắt tiếng video'}
               >
                 {isVideoMuted ? (
                   <VolumeX className="w-5 h-5 text-white" />
@@ -265,7 +265,7 @@ export const SoundStudySection: React.FC<SoundStudySectionProps> = ({ carData })
 
           {/* Label on the right */}
           <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#8e826b] self-end sm:self-auto">
-            SOUND STUDY
+            NGHIÊN CỨU ÂM THANH
           </div>
         </div>
       </div>

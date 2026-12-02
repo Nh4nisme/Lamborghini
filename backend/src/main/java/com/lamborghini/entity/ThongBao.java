@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
+//Son: Entity này do s0nwchef tạo mới (commit 49c8caa) - UC037
 public class ThongBao {
 
     @Id

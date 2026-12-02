@@ -120,6 +120,7 @@ public class ConfiguratorService {
         return maChiaSe;
     }
 
+    //Son - UC004: lấy cấu hình theo mã chia sẻ
     public ChiTietChiaSeResponse getCauHinhTheoMaChiaSe(String maChiaSe) {
         String normalizedMaChiaSe = maChiaSe.trim().toUpperCase();
 
@@ -149,7 +150,7 @@ public class ConfiguratorService {
                 chiTiet.getXe().getMaXe(),
                 danhSachMaTuyChon
         );
-    }
+    } //Son
 
 
 }

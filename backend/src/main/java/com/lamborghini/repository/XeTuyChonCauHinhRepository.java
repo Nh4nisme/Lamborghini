@@ -9,16 +9,16 @@ import java.util.List;
 
 public interface XeTuyChonCauHinhRepository extends JpaRepository<XeTuyChonCauHinh, XeTuyChonCauHinhId> {
 
-    // UC028: xóa các liên kết xe - tùy chọn trước khi xóa xe (DB không cascade)
+    //Son - UC028
     void deleteByXe_MaXe(Integer maXe);
 
-    // UC029: các xe đang áp dụng một tùy chọn
+    //Son - UC029
     List<XeTuyChonCauHinh> findByTuyChonCauHinh_MaTuyChon(Integer maTuyChon);
 
-    // UC029: xóa tùy chọn thì xóa liên kết với xe trước
+    //Son - UC029
     void deleteByTuyChonCauHinh_MaTuyChon(Integer maTuyChon);
 
-    // UC029: toàn bộ cặp (maTuyChon, maXe), lấy một lần để ghép vào danh sách
+    //Son - UC029
     @Query("SELECT l.xeTuyChonCauHinhId.maTuyChon, l.xeTuyChonCauHinhId.maXe FROM XeTuyChonCauHinh l")
     List<Object[]> findAllCapTuyChonXe();
 }

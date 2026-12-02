@@ -69,7 +69,7 @@ export default function SaveConfigDrawer({
 
   const handleSaveAccount = async () => {
     if (!tenCauHinh.trim()) {
-      setError('Configuration name is required');
+      setError('Vui lòng nhập tên cấu hình');
       return;
     }
     setLoading(true);
@@ -79,7 +79,7 @@ export default function SaveConfigDrawer({
       const result = await onSaveAccount(tenCauHinh.trim());
       setSuccess(result);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to save configuration');
+      setError(err instanceof Error ? err.message : 'Lưu cấu hình thất bại');
     } finally {
       setLoading(false);
     }
@@ -87,7 +87,7 @@ export default function SaveConfigDrawer({
 
   const handleGuestSave = async () => {
     if (!email.trim() || !ho.trim() || !ten.trim()) {
-      setError('All fields are required');
+      setError('Vui lòng nhập đầy đủ thông tin');
       return;
     }
     setLoading(true);
@@ -101,7 +101,7 @@ export default function SaveConfigDrawer({
       });
       setSuccess(result);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to send email');
+      setError(err instanceof Error ? err.message : 'Gửi email thất bại');
     } finally {
       setLoading(false);
     }
@@ -129,7 +129,7 @@ export default function SaveConfigDrawer({
           <button
             onClick={onClose}
             className={`${mutedColor} hover:${textColor} transition-colors`}
-            aria-label="Close"
+            aria-label="Đóng"
           >
             <X size={20} />
           </button>
@@ -146,7 +146,7 @@ export default function SaveConfigDrawer({
                     <button
                       onClick={handleCopy}
                       className={`p-2 rounded ${inputBg} border ${inputBorder} ${mutedColor} hover:${textColor} transition-colors`}
-                      aria-label="Copy share code"
+                      aria-label="Sao chép mã chia sẻ"
                     >
                       {copied ? <Check size={16} /> : <Copy size={16} />}
                     </button>
@@ -157,19 +157,19 @@ export default function SaveConfigDrawer({
                 onClick={onClose}
                 className="w-full py-3 bg-[#eac500] text-[#101110] font-medium text-sm tracking-wide hover:bg-[#d4b200] transition-colors"
               >
-                CLOSE
+                ĐÓNG
               </button>
             </div>
           ) : isLoggedIn ? (
             <div className="space-y-4">
               <div>
-                <label className={`block text-xs ${mutedColor} mb-2`}>CONFIGURATION NAME</label>
+                <label className={`block text-xs ${mutedColor} mb-2`}>TÊN CẤU HÌNH</label>
                 <input
                   type="text"
                   value={tenCauHinh}
                   onChange={(e) => setTenCauHinh(e.target.value)}
                   className={`w-full px-3 py-2 ${inputBg} border ${inputBorder} ${textColor} text-sm focus:outline-none focus:border-[#eac500]`}
-                  placeholder="Enter configuration name"
+                  placeholder="Nhập tên cấu hình"
                 />
               </div>
               {error && <p className="text-xs text-red-500">{error}</p>}
@@ -178,21 +178,21 @@ export default function SaveConfigDrawer({
                 disabled={loading}
                 className="w-full py-3 bg-[#eac500] text-[#101110] font-medium text-sm tracking-wide hover:bg-[#d4b200] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'SAVING...' : 'SAVE CONFIGURATION'}
+                {loading ? 'ĐANG LƯU...' : 'LƯU CẤU HÌNH'}
               </button>
             </div>
           ) : (
             <div className="space-y-6">
               <div className={`p-4 rounded ${inputBg} border ${inputBorder}`}>
-                <h3 className={`text-sm font-medium ${textColor} mb-2`}>SAVE TO YOUR ACCOUNT</h3>
+                <h3 className={`text-sm font-medium ${textColor} mb-2`}>LƯU VÀO TÀI KHOẢN</h3>
                 <p className={`text-xs ${mutedColor} mb-4`}>
-                  Login to save this configuration to your profile and access it anytime.
+                  Đăng nhập để lưu cấu hình này vào tài khoản và xem lại bất cứ lúc nào.
                 </p>
                 <button
                   onClick={onRequestLogin}
                   className="w-full py-3 bg-[#eac500] text-[#101110] font-medium text-sm tracking-wide hover:bg-[#d4b200] transition-colors"
                 >
-                  LOGIN NOW
+                  ĐĂNG NHẬP NGAY
                 </button>
               </div>
 
@@ -201,7 +201,7 @@ export default function SaveConfigDrawer({
                   <div className={`w-full border-t ${borderColor}`} />
                 </div>
                 <div className="relative flex justify-center text-xs">
-                  <span className={`${bgColor} px-2 ${mutedColor}`}>OR SEND BY E-MAIL</span>
+                  <span className={`${bgColor} px-2 ${mutedColor}`}>HOẶC GỬI QUA EMAIL</span>
                 </div>
               </div>
 
@@ -213,27 +213,27 @@ export default function SaveConfigDrawer({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className={`w-full px-3 py-2 ${inputBg} border ${inputBorder} ${textColor} text-sm focus:outline-none focus:border-[#eac500]`}
-                    placeholder="your@email.com"
+                    placeholder="email@cuaban.com"
                   />
                 </div>
                 <div>
-                  <label className={`block text-xs ${mutedColor} mb-2`}>LAST NAME</label>
+                  <label className={`block text-xs ${mutedColor} mb-2`}>HỌ</label>
                   <input
                     type="text"
                     value={ho}
                     onChange={(e) => setHo(e.target.value)}
                     className={`w-full px-3 py-2 ${inputBg} border ${inputBorder} ${textColor} text-sm focus:outline-none focus:border-[#eac500]`}
-                    placeholder="Nguyen"
+                    placeholder="Nguyễn"
                   />
                 </div>
                 <div>
-                  <label className={`block text-xs ${mutedColor} mb-2`}>FIRST NAME</label>
+                  <label className={`block text-xs ${mutedColor} mb-2`}>TÊN</label>
                   <input
                     type="text"
                     value={ten}
                     onChange={(e) => setTen(e.target.value)}
                     className={`w-full px-3 py-2 ${inputBg} border ${inputBorder} ${textColor} text-sm focus:outline-none focus:border-[#eac500]`}
-                    placeholder="Van A"
+                    placeholder="Văn A"
                   />
                 </div>
                 {error && <p className="text-xs text-red-500">{error}</p>}
@@ -242,7 +242,7 @@ export default function SaveConfigDrawer({
                   disabled={loading}
                   className="w-full py-3 bg-[#eac500] text-[#101110] font-medium text-sm tracking-wide hover:bg-[#d4b200] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {loading ? 'SENDING...' : 'CONFIRM AND SEND'}
+                  {loading ? 'ĐANG GỬI...' : 'XÁC NHẬN VÀ GỬI'}
                 </button>
               </div>
             </div>

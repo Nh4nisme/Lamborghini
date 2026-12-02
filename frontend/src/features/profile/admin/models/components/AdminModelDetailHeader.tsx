@@ -21,7 +21,7 @@ export function AdminModelDetailHeader({ model, onEdit, onDelete }: AdminModelDe
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Danh mục xe
             </Link>
-            <Eyebrow className="mb-2">Admin / Private Area</Eyebrow>
+            <Eyebrow className="mb-2">Admin / Khu vực riêng</Eyebrow>
             <SectionHeading as="h1">{model.tenPhienBan}</SectionHeading>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">

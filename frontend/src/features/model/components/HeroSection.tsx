@@ -102,7 +102,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <button
           onClick={handleMuteToggle}
           className="absolute bottom-20 right-6 sm:right-10 z-20 p-3 bg-black/80 border border-lambo-primary/50 hover:bg-lambo-primary/20 transition-colors backdrop-blur-sm cursor-pointer"
-          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+          aria-label={isMuted ? 'Bật tiếng video' : 'Tắt tiếng video'}
         >
           {isMuted ? (
             <VolumeX className="w-5 h-5 text-white" />
@@ -142,7 +142,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={onOpenConfigurator}
               className="flex items-center gap-2 px-7 py-3 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-lambo-bold-black bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-all cursor-pointer shadow-lg shadow-lambo-primary/10 font-barlow"
             >
-              CONFIGURE
+              CẤU HÌNH
               <ArrowUpRight className="w-4 h-4" />
             </button>
 
@@ -151,7 +151,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={onOpenEnquiry}
               className="flex items-center gap-2 px-7 py-3 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-white border border-[#4d3f23] hover:border-lambo-primary bg-black/40 backdrop-blur-xs hover:bg-lambo-primary/10 transition-all cursor-pointer font-barlow"
             >
-              ENQUIRE
+              TƯ VẤN
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
@@ -169,7 +169,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             onClick={scrollToExplore}
             className="flex items-center gap-1.5 hover:text-[#e8c872] transition-colors cursor-pointer group"
           >
-            <span>SCROLL TO EXPLORE</span>
+            <span>CUỘN ĐỂ KHÁM PHÁ</span>
             <ChevronDown className="w-4 h-4 text-lambo-primary group-hover:translate-y-1 transition-transform" />
           </button>
         </div>

@@ -8,9 +8,11 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+//Son: Repository này do s0nwchef tạo mới (commit 90ee7c6) - UC037
 public interface QuanTriVienYeuCauDieuChuyenRepository extends JpaRepository<QuanTriVienYeuCauDieuChuyen, QuanTriVienYeuCauDieuChuyenId> {
 
     // UC036: các lần admin xử lý của một yêu cầu điều chuyển (kèm tên admin)
+    //Son - UC036
     @Query("SELECT q FROM QuanTriVienYeuCauDieuChuyen q " +
             "JOIN FETCH q.quanTriVien qt JOIN FETCH qt.taiKhoan " +
             "WHERE q.yeuCauDieuChuyen.maYeuCauDieuChuyen = :maYeuCau " +

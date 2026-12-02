@@ -13,7 +13,7 @@ export const FigmaCanvasOverlays: React.FC<FigmaCanvasOverlaysProps> = ({
   theme,
   exteriorColor,
   modelTitle = 'REVUELTO',
-  viewModeLabel = 'EXTERIOR VIEW',
+  viewModeLabel = 'GÓC NHÌN NGOẠI THẤT',
 }) => {
   const isLight = theme === 'light';
 
@@ -45,7 +45,7 @@ export const FigmaCanvasOverlays: React.FC<FigmaCanvasOverlaysProps> = ({
                 isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
               }`}
             >
-              Your vision. Every detail.
+              Tầm nhìn của bạn. Từng chi tiết.
             </p>
           </div>
 
@@ -64,7 +64,7 @@ export const FigmaCanvasOverlays: React.FC<FigmaCanvasOverlaysProps> = ({
                 isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
               }`}
             >
-              {exteriorColor.finish === 'matt' ? 'Matt finish' : 'Gloss / metallic'}
+              {exteriorColor.finish === 'matt' ? 'Sơn mờ' : 'Sơn bóng / ánh kim'}
             </span>
           </div>
         </div>

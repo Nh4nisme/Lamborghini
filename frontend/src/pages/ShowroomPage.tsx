@@ -111,25 +111,25 @@ export default function ShowroomPage() {
         {/* =========================================================================
             1. PAGE HERO TITLE
             DEALERSHIP
-            YOUR WORLD.
-            WITHIN REACH.
+            THẾ GIỚI CỦA BẠN.
+            TRONG TẦM TAY.
             ========================================================================= */}
         <div className="mb-14 pt-8">
           <div className="text-[11px] sm:text-xs font-bold tracking-[0.24em] text-lambo-primary uppercase mb-3">
-            DEALERSHIP
+            HỆ THỐNG SHOWROOM
           </div>
 
           <h1
             className="font-barlow text-5xl sm:text-7xl lg:text-8xl font-black uppercase text-white tracking-tight leading-[0.92] mb-5"
           >
-            YOUR WORLD.
+            THẾ GIỚI CỦA BẠN.
             <br />
-            WITHIN REACH.
+            TRONG TẦM TAY.
           </h1>
 
           <p className="text-sm sm:text-base text-[#999] max-w-2xl leading-relaxed">
-            Find a place to begin your next chapter. Explore showroom services, discuss your
-            configuration and plan a personal consultation.
+            Tìm nơi bắt đầu chương mới của bạn. Khám phá dịch vụ tại showroom, trao đổi về
+            cấu hình và đặt lịch tư vấn riêng.
           </p>
         </div>
 
@@ -138,7 +138,7 @@ export default function ShowroomPage() {
             ========================================================================= */}
         <section aria-label="Find a Showroom" className="mb-12">
           <div className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-lambo-primary uppercase mb-4">
-            FIND A SHOWROOM / ADAPTED LOCATOR PATTERN
+            TÌM SHOWROOM
           </div>
 
           <form onSubmit={handleSearchClick} className="space-y-5">
@@ -146,27 +146,27 @@ export default function ShowroomPage() {
               {/* Field 1: Location */}
               <div>
                 <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Location
+                  Địa điểm
                 </label>
                 <div className="relative">
                   <input
                     type="text"
                     value={searchLocation}
                     onChange={(e) => setSearchLocation(e.target.value)}
-                    placeholder="Enter a city or region"
+                    placeholder="Nhập thành phố hoặc khu vực"
                     className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 pr-10 text-sm focus:outline-none focus:border-lambo-primary transition-colors"
                   />
                   <Search className="w-4 h-4 text-[#777] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
                 <p className="text-[10px] sm:text-[11px] text-[#666] mt-1.5">
-                  Enter a city or region.
+                  Nhập thành phố hoặc khu vực.
                 </p>
               </div>
 
               {/* Field 2: Country */}
               <div>
                 <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  Country
+                  Quốc gia
                 </label>
                 <div className="relative">
                   <select
@@ -174,7 +174,7 @@ export default function ShowroomPage() {
                     onChange={(e) => setSelectedCountry(e.target.value)}
                     className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 pr-10 text-sm appearance-none focus:outline-none focus:border-lambo-primary transition-colors cursor-pointer"
                   >
-                    <option value="All">All Countries</option>
+                    <option value="All">Tất cả quốc gia</option>
                     {availableCountries.map((c) => (
                       <option key={c} value={c}>
                         {c}
@@ -184,14 +184,14 @@ export default function ShowroomPage() {
                   <ChevronDown className="w-4 h-4 text-[#777] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
                 <p className="text-[10px] sm:text-[11px] text-[#666] mt-1.5">
-                  Country selection.
+                  Chọn quốc gia.
                 </p>
               </div>
 
               {/* Field 3: City */}
               <div>
                 <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8e826b] font-semibold mb-1.5">
-                  City
+                  Thành phố
                 </label>
                 <div className="relative">
                   <select
@@ -209,7 +209,7 @@ export default function ShowroomPage() {
                     }}
                     className="w-full bg-lambo-dark-light border border-[#2b2518] text-white px-3.5 py-3 pr-10 text-sm appearance-none focus:outline-none focus:border-lambo-primary transition-colors cursor-pointer"
                   >
-                    <option value="All">All Cities</option>
+                    <option value="All">Tất cả thành phố</option>
                     {availableCities.map((city) => (
                       <option key={city} value={city}>
                         {city}
@@ -219,7 +219,7 @@ export default function ShowroomPage() {
                   <ChevronDown className="w-4 h-4 text-[#777] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
                 <p className="text-[10px] sm:text-[11px] text-[#666] mt-1.5">
-                  City selection.
+                  Chọn thành phố.
                 </p>
               </div>
             </div>
@@ -231,7 +231,7 @@ export default function ShowroomPage() {
                   type="submit"
                   className="font-barlow py-3 px-6 text-xs font-bold uppercase tracking-[0.18em] text-lambo-bold-black bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span>SEARCH SHOWROOMS</span>
+                  <span>TÌM SHOWROOM</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
 
@@ -240,14 +240,14 @@ export default function ShowroomPage() {
                   onClick={handleUseMyLocation}
                   className="font-barlow py-3 px-6 text-xs font-bold uppercase tracking-[0.18em] text-white border border-[#3d331f] hover:border-lambo-primary bg-black hover:bg-lambo-primary/10 transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span>USE MY LOCATION</span>
+                  <span>DÙNG VỊ TRÍ CỦA TÔI</span>
                   <ArrowUpRight className="w-4 h-4 text-lambo-primary" />
                 </button>
               </div>
             </div>
 
             <p className="text-[11px] text-[#6b6455] leading-relaxed pt-1">
-              Design adaptation: the live locator and its results were not independently verified.
+              Kết quả tìm kiếm dựa trên danh sách showroom đang hoạt động trong hệ thống.
             </p>
           </form>
         </section>
@@ -266,7 +266,7 @@ export default function ShowroomPage() {
                   : 'text-[#888] hover:text-white border-transparent'
               }`}
             >
-              MAP
+              BẢN ĐỒ
             </button>
             <button
               onClick={() => setActiveTab('list')}
@@ -276,7 +276,7 @@ export default function ShowroomPage() {
                   : 'text-[#888] hover:text-white border-transparent'
               }`}
             >
-              LIST
+              DANH SÁCH
             </button>
           </div>
 
@@ -284,8 +284,8 @@ export default function ShowroomPage() {
             className="font-barlow pb-3 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#8e826b]"
           >
             {activeTab === 'map'
-              ? `${displayShowrooms.length} ${displayShowrooms.length === 1 ? 'SHOWROOM' : 'SHOWROOMS'} FOUND`
-              : `${displayShowrooms.length} ${displayShowrooms.length === 1 ? 'LOCATION' : 'LOCATIONS'}`}
+              ? `TÌM THẤY ${displayShowrooms.length} SHOWROOM`
+              : `${displayShowrooms.length} ĐỊA ĐIỂM`}
           </div>
         </div>
 
@@ -406,7 +406,7 @@ export default function ShowroomPage() {
                     }}
                     className="py-2 px-4 text-xs font-bold uppercase tracking-wider text-lambo-bold-black bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-colors flex items-center gap-1 font-barlow"
                   >
-                    <span>SELECT &amp; APPOINTMENT</span>
+                    <span>CHỌN &amp; ĐẶT LỊCH</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -426,7 +426,7 @@ export default function ShowroomPage() {
             {/* Background Image & Gradient */}
             <img
               src="/about-brand/closing-campaign.jpg"
-              alt="Showroom Twilight Concept"
+              alt="Showroom Lamborghini lúc hoàng hôn"
               className="absolute inset-0 w-full h-full object-cover object-center z-0 brightness-75"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-transparent z-1" />
@@ -435,22 +435,22 @@ export default function ShowroomPage() {
             {/* Content Top */}
             <div className="relative z-10 max-w-xl">
               <div className="text-[11px] sm:text-xs font-bold tracking-[0.24em] text-lambo-primary uppercase mb-4">
-                AN EXPERIENCE, NOT JUST A VISIT
+                MỘT TRẢI NGHIỆM, KHÔNG CHỈ LÀ GHÉ THĂM
               </div>
 
               <h2
                 className="font-barlow text-4xl sm:text-6xl md:text-7xl font-black uppercase text-white tracking-tight leading-[0.95] mb-6"
               >
-                LET&apos;S BEGIN
+                HÃY BẮT ĐẦU
                 <br />
-                THE CONVERSATION.
+                CUỘC TRÒ CHUYỆN.
               </h2>
 
               <button
                 onClick={() => navigate('/contact#enquiry')}
                 className="py-3 px-6 text-xs font-bold uppercase tracking-[0.18em] text-lambo-bold-black bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed transition-colors flex items-center gap-2 cursor-pointer font-barlow"
               >
-                <span>MAKE AN ENQUIRY</span>
+                <span>GỬI YÊU CẦU TƯ VẤN</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
@@ -462,7 +462,7 @@ export default function ShowroomPage() {
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 className="flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
               >
-                <span>BACK TO TOP</span>
+                <span>LÊN ĐẦU TRANG</span>
                 <span>↑</span>
               </button>
             </div>
@@ -496,7 +496,7 @@ export default function ShowroomPage() {
               <button
                 onClick={() => setDetailsModalOpen(false)}
                 className="p-1.5 text-[#888] hover:text-white cursor-pointer"
-                aria-label="Close modal"
+                aria-label="Đóng"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -505,7 +505,7 @@ export default function ShowroomPage() {
             <div className="space-y-4 text-xs text-[#ccc] mb-6">
               <div>
                 <span className="text-[#8e826b] block text-[10px] uppercase font-bold tracking-wider mb-1">
-                  Address
+                  Địa chỉ
                 </span>
                 <span className="text-white font-medium flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-lambo-primary shrink-0" />
@@ -515,7 +515,7 @@ export default function ShowroomPage() {
 
               <div>
                 <span className="text-[#8e826b] block text-[10px] uppercase font-bold tracking-wider mb-1">
-                  Operating Hours
+                  Giờ hoạt động
                 </span>
                 <span className="text-white font-medium">{detailShowroom.hours}</span>
               </div>
@@ -523,7 +523,7 @@ export default function ShowroomPage() {
               {detailShowroom.phone && (
                 <div>
                   <span className="text-[#8e826b] block text-[10px] uppercase font-bold tracking-wider mb-1">
-                    Phone
+                    Điện thoại
                   </span>
                   <span className="text-white font-medium">{detailShowroom.phone}</span>
                 </div>
@@ -532,7 +532,7 @@ export default function ShowroomPage() {
               {detailShowroom.trangThai && (
                 <div>
                   <span className="text-[#8e826b] block text-[10px] uppercase font-bold tracking-wider mb-1">
-                    Status
+                    Trạng thái
                   </span>
                   <span className={`text-xs uppercase font-bold tracking-wider px-2 py-1 ${
                     detailShowroom.trangThai === 'HOAT_DONG' 
@@ -546,7 +546,7 @@ export default function ShowroomPage() {
 
               <div>
                 <span className="text-[#8e826b] block text-[10px] uppercase font-bold tracking-wider mb-1">
-                  Services
+                  Dịch vụ
                 </span>
                 <span className="text-[#bbb]">{detailShowroom.services}</span>
               </div>
@@ -564,14 +564,14 @@ export default function ShowroomPage() {
                 }}
                 className="flex-1 py-3 bg-lambo-primary text-black font-bold uppercase text-xs tracking-wider text-center cursor-pointer hover:bg-lambo-hover active:bg-lambo-pressed transition-colors font-barlow flex items-center justify-center gap-1.5"
               >
-                <span>REQUEST APPOINTMENT</span>
+                <span>ĐẶT LỊCH HẸN</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setDetailsModalOpen(false)}
                 className="py-3 px-5 border border-[#333] text-[#aaa] hover:text-white uppercase text-xs cursor-pointer"
               >
-                CLOSE
+                ĐÓNG
               </button>
             </div>
           </div>

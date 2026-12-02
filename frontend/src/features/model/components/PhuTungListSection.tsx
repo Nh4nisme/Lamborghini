@@ -22,13 +22,13 @@ export const PhuTungListSection: React.FC<PhuTungListSectionProps> = ({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="text-[11px] sm:text-xs font-semibold tracking-[0.24em] text-lambo-primary uppercase mb-3">
-          ADDITIONAL FEATURES
+          TÍNH NĂNG BỔ SUNG
         </div>
 
         <h2
           className="text-3xl sm:text-5xl md:text-6xl font-black uppercase text-white tracking-tight leading-tight mb-12 font-barlow"
         >
-          MORE ABOUT THIS MODEL
+          THÊM VỀ MẪU XE NÀY
         </h2>
 
         {/* Grid of remaining phụ tùng */}

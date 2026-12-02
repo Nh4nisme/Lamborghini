@@ -21,15 +21,15 @@ export const DetailGallerySection: React.FC<DetailGallerySectionProps> = ({ carD
     },
     {
       id: 'interior',
-      title: 'INTERIOR',
-      subtitle: 'Driver Focused Cockpit',
+      title: 'NỘI THẤT',
+      subtitle: 'Khoang lái hướng về người lái',
       image: `/Images/model-detail/${modelFolder}/interior.webp`,
       badge: '02 / 03'
     },
     {
       id: 'powertrain',
-      title: 'POWERTRAIN',
-      subtitle: 'Powertrain & Dynamics',
+      title: 'HỆ TRUYỀN ĐỘNG',
+      subtitle: 'Truyền động & vận hành',
       image: `/Images/model-detail/${modelFolder}/powertrain.mp4`,
       badge: '03 / 03'
     }
@@ -57,7 +57,7 @@ export const DetailGallerySection: React.FC<DetailGallerySectionProps> = ({ carD
 
         {/* Tag */}
         <div className="text-[11px] sm:text-xs font-semibold tracking-[0.24em] text-lambo-primary uppercase mb-4">
-          06 / IN DETAIL
+          06 / CHI TIẾT
         </div>
 
         {/* Gallery Container Box with subtle gold border */}
@@ -99,7 +99,7 @@ export const DetailGallerySection: React.FC<DetailGallerySectionProps> = ({ carD
             <button
               onClick={prevSlide}
               className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/60 hover:bg-lambo-primary text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer border border-[#3d3320] z-20"
-              aria-label="Previous gallery image"
+              aria-label="Ảnh trước"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -108,7 +108,7 @@ export const DetailGallerySection: React.FC<DetailGallerySectionProps> = ({ carD
             <button
               onClick={nextSlide}
               className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/60 hover:bg-lambo-primary text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer border border-[#3d3320] z-20"
-              aria-label="Next gallery image"
+              aria-label="Ảnh tiếp theo"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -156,7 +156,7 @@ export const DetailGallerySection: React.FC<DetailGallerySectionProps> = ({ carD
           {/* Additional details caption */}
           <div className="pt-4 border-t border-[#242017]">
             <p className="text-[11px] text-[#737373] tracking-wide">
-              Exterior concept / additional details: Exposed Engine, Rear, Side Air Intake, Headlight, Engine Bonnet, Rocker Cover, Carbon Rim, Front Splitter.
+              Ý tưởng ngoại thất / chi tiết bổ sung: động cơ lộ thiên, đuôi xe, hốc gió bên, đèn pha, nắp capô động cơ, ốp sườn, mâm carbon, cánh gió trước.
             </p>
           </div>
         </div>

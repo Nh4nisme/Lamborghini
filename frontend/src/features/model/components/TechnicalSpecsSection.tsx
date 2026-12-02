@@ -128,10 +128,10 @@ export const TechnicalSpecsSection: React.FC<TechnicalSpecsSectionProps> = ({ ca
               <h3
                 className="text-2xl sm:text-4xl font-black uppercase text-white tracking-wide mb-1 font-barlow"
               >
-                TECHNICAL SPECIFICATIONS
+                THÔNG SỐ KỸ THUẬT
               </h3>
               <p className="text-xs text-[#737373]">
-                Reusable data role / replace every cell with verified model information.
+                Thông số theo dữ liệu của từng phiên bản xe.
               </p>
             </div>
 
@@ -150,7 +150,7 @@ export const TechnicalSpecsSection: React.FC<TechnicalSpecsSectionProps> = ({ ca
                 onClick={onOpenEnquiry}
                 className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white border border-[#4d3f23] hover:border-lambo-primary bg-black/60 hover:bg-lambo-primary/10 transition-colors cursor-pointer font-barlow"
               >
-                <span>ENQUIRE ABOUT THIS MODEL</span>
+                <span>YÊU CẦU TƯ VẤN MẪU XE NÀY</span>
                 <ArrowUpRight className="w-4 h-4 text-lambo-primary" />
               </button>
             </div>
@@ -161,10 +161,10 @@ export const TechnicalSpecsSection: React.FC<TechnicalSpecsSectionProps> = ({ ca
             <table ref={tableRef} className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-[#292215] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#8e826b]">
-                  <th className="py-3 px-4 font-semibold">PARAMETER</th>
-                  <th className="py-3 px-4 font-semibold">VALUE</th>
-                  <th className="py-3 px-4 font-semibold">UNIT</th>
-                  <th className="py-3 px-4 font-semibold">CONTEXT</th>
+                  <th className="py-3 px-4 font-semibold">THÔNG SỐ</th>
+                  <th className="py-3 px-4 font-semibold">GIÁ TRỊ</th>
+                  <th className="py-3 px-4 font-semibold">ĐƠN VỊ</th>
+                  <th className="py-3 px-4 font-semibold">GHI CHÚ</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1c1810]">
@@ -193,7 +193,7 @@ export const TechnicalSpecsSection: React.FC<TechnicalSpecsSectionProps> = ({ ca
           {/* Footnote matching screenshot */}
           <div ref={footerRef} className="mt-8 pt-4 border-t border-[#242017]">
             <p className="text-[11px] text-[#666666] leading-relaxed">
-              Manufacturer figures shown for reference. Confirm local specifications. No battery, torque or electric range claims are made.
+              Số liệu của nhà sản xuất chỉ mang tính tham khảo, vui lòng xác nhận thông số tại thị trường Việt Nam. Không cam kết về pin, mô-men xoắn hay quãng đường chạy điện.
             </p>
           </div>
         </div>

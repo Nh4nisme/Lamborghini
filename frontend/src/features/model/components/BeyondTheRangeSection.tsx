@@ -12,22 +12,22 @@ const CARDS: BeyondCard[] = [
     {
         icon: '🎨',
         title: 'MASTERPIECES',
-        description: 'Every Lamborghini tells a story that shaped a history of going beyond.',
-        buttonText: 'Explore history',
+        description: 'Mỗi chiếc Lamborghini kể một câu chuyện góp phần làm nên lịch sử vượt giới hạn.',
+        buttonText: 'Khám phá lịch sử',
         link: '#history',
     },
     {
         icon: '✨',
         title: 'AD PERSONAM',
-        description: 'Tailor your next chapter truly yours.',
+        description: 'Viết nên chương tiếp theo mang đậm dấu ấn của riêng bạn.',
         buttonText: 'Personalization',
         link: '#personalization',
     },
     {
         icon: '🏢',
         title: 'COMPANY',
-        description: 'The people and principles that stand behind the extraordinary.',
-        buttonText: 'About the brand',
+        description: 'Những con người và giá trị đứng sau sự phi thường.',
+        buttonText: 'Về thương hiệu',
         link: '#about',
     },
 ]
@@ -40,8 +40,8 @@ interface BeyondTheRangeSectionProps {
 
 export default function BeyondTheRangeSection({
     cards = CARDS,
-    eyebrow = 'THE STORY CONTINUES',
-    title = 'BEYOND THE RANGE.',
+    eyebrow = 'CÂU CHUYỆN TIẾP NỐI',
+    title = 'VƯỢT KHỎI DẢI SẢN PHẨM.',
 }: BeyondTheRangeSectionProps) {
     return (
         <section className="py-24 px-4 sm:px-6 lg:px-10 bg-lambo-bold-black">

@@ -96,7 +96,7 @@ export const AerodynamicsSection: React.FC<AerodynamicsSectionProps> = ({ carDat
         <div ref={imageRef} className="relative border border-[#262016] overflow-hidden bg-[#0a0a0a] group">
           <img
             src={carData.aerodynamics.image}
-            alt="Lamborghini Aerodynamic Exploration"
+            alt="Khám phá khí động học Lamborghini"
             className="w-full h-auto object-cover filter brightness-95"
             loading="lazy"
           />
@@ -105,7 +105,7 @@ export const AerodynamicsSection: React.FC<AerodynamicsSectionProps> = ({ carDat
         {/* Caption below image */}
         <div className="mt-4 mb-6">
           <p className="text-[11px] text-[#737373] tracking-wide">
-            Original concept study / exterior – static aerodynamic exploration
+            Nghiên cứu ý tưởng gốc / ngoại thất – khám phá khí động học
           </p>
         </div>
 

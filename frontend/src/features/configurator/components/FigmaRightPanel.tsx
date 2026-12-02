@@ -114,16 +114,16 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs leading-4">
                 <span className={`font-semibold uppercase tracking-[0.96px] ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>
-                  01 / EXTERIOR
+                  01 / NGOẠI THẤT
                 </span>
                 <span className={isLight ? 'text-neutral-400' : 'text-[#9ea39b]'}>
-                  1 OF 4
+                  1 / 4
                 </span>
               </div>
               <h2
                 className="text-4xl lg:text-[48px] font-bold uppercase leading-[1.08] font-barlow"
               >
-                MAKE IT YOURS.
+                DẤU ẤN CỦA RIÊNG BẠN.
               </h2>
             </div>
 
@@ -133,10 +133,10 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                 <span
                   className="text-2xl lg:text-[28px] font-semibold uppercase leading-8 font-barlow"
                 >
-                  EXTERIOR PAINT
+                  MÀU SƠN NGOẠI THẤT
                 </span>
                 <span className={`text-xs ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>
-                  {String(filteredPaintColors.length).padStart(2, '0')} COLORS
+                  {String(filteredPaintColors.length).padStart(2, '0')} MÀU
                 </span>
               </div>
 
@@ -221,8 +221,8 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                 </div>
                 <div className={`text-sm leading-5 ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>
                   {config.exteriorColor.finish === 'matt'
-                    ? 'Matt paint / satin finish'
-                    : 'Metallic paint / gloss finish'}
+                    ? 'Sơn mờ / hoàn thiện satin'
+                    : 'Sơn ánh kim / hoàn thiện bóng'}
                 </div>
               </div>
             </div>
@@ -236,7 +236,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                   isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
                 }`}
               >
-                WHEELS
+                MÂM XE
               </label>
               <div className="relative">
                 <button
@@ -298,7 +298,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                   isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
                 }`}
               >
-                EXTERIOR TRIM
+                ỐP NGOẠI THẤT
               </label>
               <div className="relative">
                 <button
@@ -313,7 +313,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                       : 'bg-[#191b19] border-[#343831] text-[#f5f5f1] hover:border-[#6b7068]'
                   }`}
                 >
-                  <span className="truncate pr-2">{CARBON_LOWER_OPTIONS.find((c) => c.id === config.carbonLower)?.name || 'Nero / gloss black'}</span>
+                  <span className="truncate pr-2">{CARBON_LOWER_OPTIONS.find((c) => c.id === config.carbonLower)?.name || 'Nero / đen bóng'}</span>
                   <ChevronDown className={`w-5 h-5 shrink-0 text-[#9ea39b] transition-transform ${isTrimOpen ? 'rotate-180' : ''}`} />
                 </button>
 
@@ -352,10 +352,10 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className={`text-xs font-semibold uppercase tracking-[0.96px] leading-4 ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>
-                  BRAKE CALIPERS
+                  KẸP PHANH
                 </span>
                 <span className={`text-xs ${isLight ? 'text-neutral-400' : 'text-[#9ea39b]'}`}>
-                  {String(availableCalipers.length).padStart(2, '0')} OPTIONS
+                  {String(availableCalipers.length).padStart(2, '0')} TÙY CHỌN
                 </span>
               </div>
               <div className="grid grid-cols-8 gap-1.5">
@@ -407,13 +407,13 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className={`text-xs font-semibold uppercase tracking-[0.96px] leading-4 ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>
-                    TIRES
+                    LỐP XE
                   </span>
                   <span className={`text-xs ${isLight ? 'text-neutral-400' : 'text-[#9ea39b]'}`}>
-                    {String(availableTires.length).padStart(2, '0')} OPTIONS
+                    {String(availableTires.length).padStart(2, '0')} TÙY CHỌN
                   </span>
                 </div>
-                <div className="space-y-1" role="radiogroup" aria-label="Tires">
+                <div className="space-y-1" role="radiogroup" aria-label="Lốp xe">
                   {availableTires.map((tire) => {
                     const isSelected = config.tire?.id === tire.id
                     return (
@@ -458,7 +458,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
             <div className="flex items-start gap-3 pt-2">
               <div className="w-[3px] h-9 bg-[#eac500] shrink-0" />
               <p className={`text-sm leading-5 ${isLight ? 'text-neutral-600' : 'text-[#9ea39b]'}`}>
-                Continue to the interior to choose materials, colors and stitching.
+                Tiếp tục sang nội thất để chọn chất liệu, màu sắc và đường chỉ khâu.
               </p>
             </div>
           </div>
@@ -472,16 +472,16 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
             <div>
               <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em] mb-1">
                 <span className={isLight ? 'text-neutral-500 font-semibold' : 'text-neutral-400 font-semibold'}>
-                  02 / INTERIOR
+                  02 / NỘI THẤT
                 </span>
                 <span className={isLight ? 'text-neutral-400' : 'text-neutral-500'}>
-                  2 OF 4
+                  2 / 4
                 </span>
               </div>
               <h2
                 className="text-3xl font-black uppercase tracking-[0.08em] leading-tight font-barlow"
               >
-                CRAFTED FOR DRIVERS.
+                CHẾ TÁC CHO NGƯỜI CẦM LÁI.
               </h2>
             </div>
 
@@ -489,7 +489,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
               <span
                 className="text-sm font-extrabold uppercase tracking-[0.16em] block font-barlow"
               >
-                UPHOLSTERY & SEATS
+                BỌC NỘI THẤT & GHẾ
               </span>
               <div className="space-y-2">
                 {availableInteriorTrims.map((trim) => {
@@ -547,7 +547,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                     : 'border-neutral-700 text-neutral-200 hover:bg-white/5'
                 }`}
               >
-                <span>{config.doorsOpen ? 'CLOSE SCISSOR DOORS' : 'OPEN SCISSOR DOORS'}</span>
+                <span>{config.doorsOpen ? 'ĐÓNG CỬA CẮT KÉO' : 'MỞ CỬA CẮT KÉO'}</span>
               </button>
             </div>
           </div>
@@ -561,16 +561,16 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
             <div>
               <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em] mb-1">
                 <span className={isLight ? 'text-neutral-500 font-semibold' : 'text-neutral-400 font-semibold'}>
-                  03 / OPTIONS
+                  03 / TÙY CHỌN
                 </span>
                 <span className={isLight ? 'text-neutral-400' : 'text-neutral-500'}>
-                  3 OF 4
+                  3 / 4
                 </span>
               </div>
               <h2
                 className="text-3xl font-black uppercase tracking-[0.08em] leading-tight font-barlow"
               >
-                PERFORMANCE & TECH.
+                HIỆU NĂNG & CÔNG NGHỆ.
               </h2>
             </div>
 
@@ -578,7 +578,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
             <div className="grid grid-cols-2 gap-2.5">
               <div className={`p-3 border ${isLight ? 'bg-neutral-50 border-neutral-200' : 'bg-[#14151a] border-neutral-800'}`}>
                 <div className="text-xl font-black text-lambo-primary leading-none">1015 CV</div>
-                <div className="text-[10px] font-mono text-neutral-400 mt-1 uppercase">Combined Power</div>
+                <div className="text-[10px] font-mono text-neutral-400 mt-1 uppercase">Tổng công suất</div>
               </div>
               <div className={`p-3 border ${isLight ? 'bg-neutral-50 border-neutral-200' : 'bg-[#14151a] border-neutral-800'}`}>
                 <div className="text-xl font-black text-lambo-primary leading-none">2.5 s</div>
@@ -586,11 +586,11 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
               </div>
               <div className={`p-3 border ${isLight ? 'bg-neutral-50 border-neutral-200' : 'bg-[#14151a] border-neutral-800'}`}>
                 <div className="text-xl font-black text-lambo-primary leading-none">&gt;350 KM/H</div>
-                <div className="text-[10px] font-mono text-neutral-400 mt-1 uppercase">Top Speed</div>
+                <div className="text-[10px] font-mono text-neutral-400 mt-1 uppercase">Tốc độ tối đa</div>
               </div>
               <div className={`p-3 border ${isLight ? 'bg-neutral-50 border-neutral-200' : 'bg-[#14151a] border-neutral-800'}`}>
-                <div className="text-xl font-black text-lambo-primary leading-none">10,000 RPM</div>
-                <div className="text-[10px] font-mono text-neutral-400 mt-1 uppercase">Engine Redline</div>
+                <div className="text-xl font-black text-lambo-primary leading-none">10.000 VÒNG/PHÚT</div>
+                <div className="text-[10px] font-mono text-neutral-400 mt-1 uppercase">Vòng tua tối đa</div>
               </div>
             </div>
 
@@ -599,7 +599,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
               <span
                 className="text-sm font-extrabold uppercase tracking-[0.16em] block font-barlow"
               >
-                V12 ACOUSTIC SIMULATOR
+                MÔ PHỎNG ÂM THANH V12
               </span>
               <div className="flex gap-2">
                 <button
@@ -621,7 +621,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                   }`}
                 >
                   <Power className="w-3.5 h-3.5" />
-                  <span>{config.engineStarted ? 'STOP V12' : 'IGNITION V12'}</span>
+                  <span>{config.engineStarted ? 'TẮT MÁY V12' : 'KHỞI ĐỘNG V12'}</span>
                 </button>
 
                 {config.engineStarted && (
@@ -629,7 +629,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                     onClick={() => revV12Engine()}
                     className="px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider cursor-pointer font-barlow"
                   >
-                    REV 7800
+                    NẸT GA 7800
                   </button>
                 )}
               </div>
@@ -648,7 +648,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                 } font-barlow`}
               >
                 <Eye className="w-3.5 h-3.5 text-lambo-primary" />
-                <span>{config.lightsOn ? 'HEADLIGHTS ACTIVE (ON)' : 'HEADLIGHTS OFF'}</span>
+                <span>{config.lightsOn ? 'ĐÈN PHA ĐANG BẬT' : 'ĐÈN PHA ĐANG TẮT'}</span>
               </button>
             </div>
           </div>
@@ -662,49 +662,49 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
             <div>
               <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em] mb-1">
                 <span className={isLight ? 'text-neutral-500 font-semibold' : 'text-neutral-400 font-semibold'}>
-                  04 / SUMMARY
+                  04 / TỔNG KẾT
                 </span>
                 <span className={isLight ? 'text-neutral-400' : 'text-neutral-500'}>
-                  4 OF 4
+                  4 / 4
                 </span>
               </div>
               <h2
                 className="text-3xl font-black uppercase tracking-[0.08em] leading-tight font-barlow"
               >
-                YOUR SPECIFICATION.
+                CẤU HÌNH CỦA BẠN.
               </h2>
             </div>
 
             {/* Build Spec Rows */}
             <div className={`p-4 border space-y-2.5 text-xs ${isLight ? 'bg-neutral-50 border-neutral-200' : 'bg-[#14151a] border-neutral-800'}`}>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Exterior Paint</span>
+                <span className="text-neutral-400">Màu sơn ngoại thất</span>
                 <span className="font-bold">{config.exteriorColor.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Wheels</span>
+                <span className="text-neutral-400">Mâm xe</span>
                 <span className="font-bold">{config.rim.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Brake Calipers</span>
+                <span className="text-neutral-400">Kẹp phanh</span>
                 <span className="font-bold">{config.caliper.name}</span>
               </div>
               {config.tire && (
                 <div className="flex justify-between">
-                  <span className="text-neutral-400">Tires</span>
+                  <span className="text-neutral-400">Lốp xe</span>
                   <span className="font-bold">{config.tire.name}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-neutral-400">Exterior Trim</span>
-                <span className="font-bold">{CARBON_LOWER_OPTIONS.find((c) => c.id === config.carbonLower)?.name || 'Nero / gloss black'}</span>
+                <span className="text-neutral-400">Ốp ngoại thất</span>
+                <span className="font-bold">{CARBON_LOWER_OPTIONS.find((c) => c.id === config.carbonLower)?.name || 'Nero / đen bóng'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Interior</span>
+                <span className="text-neutral-400">Nội thất</span>
                 <span className="font-bold">{config.interiorTrim.name}</span>
               </div>
               <div className="pt-2 border-t border-white/10 flex justify-between text-sm">
-                <span className="font-bold">Total Estimated</span>
+                <span className="font-bold">Tổng giá dự kiến</span>
                 <span className="font-bold font-mono text-lambo-primary">
                   {formatCurrency(breakdown.totalPrice, config.currency, config.language, true)}
                 </span>
@@ -717,7 +717,7 @@ export const FigmaRightPanel: React.FC<FigmaRightPanelProps> = ({
                 className="text-sm font-extrabold uppercase tracking-[0.16em] flex items-center gap-1.5 font-barlow"
               >
                 <MapPin className="w-3.5 h-3.5 text-lambo-primary" />
-                <span>SELECT SHOWROOM ADVISOR</span>
+                <span>CHỌN SHOWROOM TƯ VẤN</span>
               </span>
               {showroomsLoading && (
                 <p className={`text-xs ${isLight ? 'text-neutral-500' : 'text-[#9ea39b]'}`}>Đang tải danh sách showroom...</p>

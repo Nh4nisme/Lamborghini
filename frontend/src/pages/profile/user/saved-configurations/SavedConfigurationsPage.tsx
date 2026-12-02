@@ -15,7 +15,7 @@ export default function SavedConfigurationsPage() {
         <div className="min-h-screen bg-lambo-bold-black pb-20 text-[#e5e5e5]">
             <div className="mx-auto max-w-5xl px-4 sm:px-6">
                 <header className="pt-10 pb-8">
-                    <Eyebrow className="mb-2">Customer / Private Area</Eyebrow>
+                    <Eyebrow className="mb-2">Khách hàng / Khu vực riêng</Eyebrow>
                     <SectionHeading as="h1">Cấu hình đã lưu</SectionHeading>
                     <p className="mt-3 text-base leading-6 text-lambo-hover">
                         Những lựa chọn mang dấu ấn riêng. Sẵn sàng cho bước tiếp theo.

@@ -103,7 +103,7 @@ export function mapTuyChonToPaintColors(items: TuyChon[]): PaintColor[] {
             paintGroup,
             priceUSD: toUSD(item.giaCongThem),
             priceVND: item.giaCongThem,
-            description: `${item.tenTuyChon} — Lamborghini factory paint option.`,
+            description: `${item.tenTuyChon} — màu sơn nguyên bản từ nhà máy Lamborghini.`,
             roughness: material.roughness,
             metalness: material.metalness,
             clearcoat: material.clearcoat,
@@ -138,7 +138,7 @@ function toTitleCase(value: string): string {
 function parseRimAttribute(thuocTinhPhu: string | null): { finish: string; size: string } {
     const [finishPart = '', sizePart = ''] = (thuocTinhPhu ?? '').split('·').map((part) => part.trim())
     return {
-        finish: finishPart ? toTitleCase(finishPart) : 'Gloss Black',
+        finish: finishPart ? toTitleCase(finishPart) : 'Đen bóng',
         size: sizePart || DEFAULT_RIM_SIZE,
     }
 }
@@ -217,7 +217,7 @@ export function mapTuyChonToInteriorTrims(items: TuyChon[]): InteriorTrim[] {
             stitchingHex,
             priceUSD: toUSD(item.giaCongThem),
             priceVND: item.giaCongThem,
-            description: `${item.tenTuyChon} — Lamborghini factory interior trim.`,
+            description: `${item.tenTuyChon} — nội thất nguyên bản từ nhà máy Lamborghini.`,
         }
     })
 }

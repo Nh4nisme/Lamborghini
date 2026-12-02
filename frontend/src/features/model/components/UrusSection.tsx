@@ -8,7 +8,7 @@ export function UrusSection() {
                     <div className="relative h-[400px] lg:h-[500px] overflow-hidden">
                         <img
                             src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800"
-                            alt="Urus Family"
+                            alt="Dòng Urus"
                             className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
@@ -16,17 +16,17 @@ export function UrusSection() {
 
                     <div className="animate-fadeInUp">
                         <p className="text-sm text-lambo-primary uppercase tracking-wider font-barlow font-semibold mb-4">
-                            EXPAND YOUR HORIZONS
+                            MỞ RỘNG CHÂN TRỜI
                         </p>
                         <h2 className="font-barlow font-bold text-4xl sm:text-5xl lg:text-6xl uppercase text-white mb-6 tracking-tight">
-                            EVERY ROAD.<br />
-                            YOUR WORLD.
+                            MỌI CON ĐƯỜNG.<br />
+                            THẾ GIỚI CỦA BẠN.
                         </h2>
                         <p className="text-gray-400 text-lg leading-relaxed mb-8">
-                            The presence of a super sports car, interpreted for a world of possibilities. Discover the Urus family and a distinctive approach to performance, versatility and everyday emotion.
+                            Khí chất của một siêu xe thể thao, dành cho mọi khả năng. Khám phá dòng Urus với cách tiếp cận riêng về hiệu năng, sự linh hoạt và cảm xúc mỗi ngày.
                         </p>
                         <button className="group border-2 border-lambo-primary hover:bg-lambo-primary text-lambo-primary hover:text-lambo-bold-black font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center gap-2">
-                            <span>Explore the family</span>
+                            <span>Khám phá dòng xe</span>
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </button>
                     </div>

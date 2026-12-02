@@ -56,6 +56,7 @@ public class Xe {
 
     // Xuất maDongXe ra JSON để frontend biết phiên bản thuộc dòng xe nào
     // (vd. quay từ /configurator/{maXe} về /models/{maDongXe}) mà không phải đoán theo maXe.
+    //Son: thêm getter getMaDongXe() với @JsonProperty (commit 989e1bf)
     @JsonProperty("maDongXe")
     public Integer getMaDongXe() {
         return dongXe != null ? dongXe.getMaDongXe() : null;

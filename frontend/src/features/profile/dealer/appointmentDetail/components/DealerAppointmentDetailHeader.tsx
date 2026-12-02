@@ -10,7 +10,7 @@ interface DealerAppointmentDetailHeaderProps {
 export function DealerAppointmentDetailHeader({ detail }: DealerAppointmentDetailHeaderProps) {
     return (
         <header className="pt-10 pb-8">
-            <Eyebrow className="mb-2">Dealer / Private Area</Eyebrow>
+            <Eyebrow className="mb-2">Dealer / Khu vực riêng</Eyebrow>
             <SectionHeading as="h1">Chi tiết lịch hẹn</SectionHeading>
             <p className="mt-3 text-base leading-6 text-lambo-hover">
                 Lamborghini · Không gian quản lý dành riêng cho DEALER.

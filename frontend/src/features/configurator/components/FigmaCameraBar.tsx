@@ -10,6 +10,8 @@ interface FigmaCameraBarProps {
 }
 
 const ANGLES: FigmaCameraAngle[] = ['FRONT', 'SIDE', 'REAR', 'DETAIL'];
+// Nhãn tiếng Việt; FigmaCameraAngle vẫn là khóa logic
+const ANGLE_LABELS: Record<FigmaCameraAngle, string> = { FRONT: 'TRƯỚC', SIDE: 'BÊN', REAR: 'SAU', DETAIL: 'CHI TIẾT' };
 
 export const FigmaCameraBar: React.FC<FigmaCameraBarProps> = ({
   activeAngle,
@@ -36,7 +38,7 @@ export const FigmaCameraBar: React.FC<FigmaCameraBarProps> = ({
       <button
         type="button"
         onClick={handlePrev}
-        aria-label="Previous view angle"
+        aria-label="Góc nhìn trước"
         className={`w-10 h-10 flex items-center justify-center border transition-colors cursor-pointer pointer-events-auto ${
           isLight
             ? 'bg-white/95 hover:bg-white text-neutral-700 hover:text-black border-neutral-300'
@@ -69,7 +71,7 @@ export const FigmaCameraBar: React.FC<FigmaCameraBarProps> = ({
                   : 'text-[#9ea39b] hover:text-[#f5f5f1] border-b border-[#343831]'
               }`}
             >
-              {angle}
+              {ANGLE_LABELS[angle]}
             </button>
           );
         })}
@@ -79,7 +81,7 @@ export const FigmaCameraBar: React.FC<FigmaCameraBarProps> = ({
       <button
         type="button"
         onClick={handleNext}
-        aria-label="Next view angle"
+        aria-label="Góc nhìn tiếp theo"
         className={`w-10 h-10 flex items-center justify-center border transition-colors cursor-pointer pointer-events-auto ${
           isLight
             ? 'bg-white/95 hover:bg-white text-neutral-700 hover:text-black border-neutral-300'

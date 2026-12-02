@@ -13,19 +13,19 @@ export const CockpitSection: React.FC<CockpitSectionProps> = ({ carData }) => {
 
   const drivingModes = {
     CITTA: {
-      desc: 'Zero-emission full electric drive designed for urban stealth and smooth maneuvering.',
+      desc: 'Chạy thuần điện, không phát thải, êm ái và linh hoạt trong đô thị.',
       color: '#4ade80',
     },
     STRADA: {
-      desc: 'Comfort-oriented touring mode delivering sublime ride compliance and dynamic e-torque stability.',
+      desc: 'Chế độ hành trình thiên về êm ái, vận hành mượt và ổn định nhờ mô-men điện.',
       color: '#60a5fa',
     },
     SPORT: {
-      desc: 'Enhanced throttle sensitivity, rear-biased torque split, and visceral acoustic valves open.',
+      desc: 'Chân ga nhạy hơn, mô-men dồn về cầu sau và van xả mở cho âm thanh phấn khích.',
       color: '#f97316',
     },
     CORSA: {
-      desc: 'Track-ready maximum output, flat-shift gear engagement, active aero downforce, and 10,000 RPM telemetry.',
+      desc: 'Công suất tối đa cho đường đua, sang số liền mạch, khí động học chủ động và vòng tua 10.000 vòng/phút.',
       color: '#ef4444',
     },
   };
@@ -48,7 +48,7 @@ export const CockpitSection: React.FC<CockpitSectionProps> = ({ carData }) => {
             {/* Tag */}
             <AnimatedSection animation="fadeUp" delay={0.1}>
               <div className="text-[11px] sm:text-xs font-semibold tracking-[0.24em] text-lambo-primary uppercase mb-4">
-                05 / INTERIOR & TECHNOLOGY
+                05 / NỘI THẤT & CÔNG NGHỆ
               </div>
             </AnimatedSection>
 
@@ -75,7 +75,7 @@ export const CockpitSection: React.FC<CockpitSectionProps> = ({ carData }) => {
                   onClick={() => setShowModeInfo(!showModeInfo)}
                   className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-lambo-primary hover:text-[#f3cd60] transition-colors cursor-pointer group font-barlow"
                 >
-                  <span>DISCOVER THE COCKPIT</span>
+                  <span>KHÁM PHÁ KHOANG LÁI</span>
                   <ArrowUpRight className="w-4 h-4 text-lambo-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </button>
               </div>
@@ -86,7 +86,7 @@ export const CockpitSection: React.FC<CockpitSectionProps> = ({ carData }) => {
               <AnimatedSection animation="fadeUp" delay={0.1}>
                 <div className="mt-6 p-4 border border-[#3d331f] bg-[#111111]">
                   <div className="text-[10px] uppercase font-semibold text-[#888] tracking-widest mb-3">
-                    Steering Wheel Anima Mode Selector:
+                    Núm chọn chế độ Anima trên vô-lăng:
                   </div>
                   <div className="grid grid-cols-4 gap-2 mb-3">
                     {(['CITTA', 'STRADA', 'SPORT', 'CORSA'] as const).map((mode) => (
@@ -117,7 +117,7 @@ export const CockpitSection: React.FC<CockpitSectionProps> = ({ carData }) => {
             <div className="relative border border-[#262016] overflow-hidden bg-[#0a0a0a] group">
               <img
                 src={carData.interior.image}
-                alt="Lamborghini Interior Cockpit"
+                alt="Khoang lái nội thất Lamborghini"
                 className="w-full h-auto object-cover filter brightness-95"
                 loading="lazy"
               />

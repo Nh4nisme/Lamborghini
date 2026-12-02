@@ -28,20 +28,20 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
   const getCtaLabel = (): string => {
     switch (currentStep) {
       case '01 EXTERIOR':
-        return 'CONTINUE TO INTERIOR';
+        return 'TIẾP TỤC: NỘI THẤT';
       case '02 INTERIOR':
-        return 'CONTINUE TO OPTIONS';
+        return 'TIẾP TỤC: TÙY CHỌN';
       case '03 OPTIONS':
-        return 'CONTINUE TO SUMMARY';
+        return 'TIẾP TỤC: TỔNG KẾT';
       case '04 SUMMARY':
-        return 'CONFIRM & REQUEST QUOTE';
+        return 'XÁC NHẬN & YÊU CẦU BÁO GIÁ';
       default:
-        return 'CONTINUE';
+        return 'TIẾP TỤC';
     }
   };
 
   const trimName =
-    CARBON_LOWER_OPTIONS.find((c) => c.id === config.carbonLower)?.name || 'Nero / gloss black';
+    CARBON_LOWER_OPTIONS.find((c) => c.id === config.carbonLower)?.name || 'Nero / đen bóng';
 
   return (
     <footer
@@ -61,7 +61,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
                 isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
               }`}
             >
-              YOUR CONFIGURATION
+              CẤU HÌNH CỦA BẠN
             </span>
             <span className="text-xl lg:text-[26px] font-semibold uppercase leading-8 font-barlow truncate">
               {modelTitle}
@@ -74,7 +74,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
                 isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
               }`}
             >
-              PAINT
+              MÀU SƠN
             </span>
             <span className="text-base font-normal leading-6 truncate max-w-[180px]">
               {config.exteriorColor.name}
@@ -87,7 +87,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
                 isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
               }`}
             >
-              WHEELS
+              MÂM XE
             </span>
             <span className="text-base font-normal leading-6 truncate max-w-[180px]">
               {config.rim.name}
@@ -100,7 +100,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
                 isLight ? 'text-neutral-500' : 'text-[#9ea39b]'
               }`}
             >
-              TRIM
+              ỐP NGOÀI
             </span>
             <span className="text-base font-normal leading-6 truncate max-w-[180px]">
               {trimName}
@@ -108,7 +108,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
           </div>
         </div>
 
-        {/* Actions: SAVE + Primary Yellow CTA */}
+        {/* Actions: LƯU + nút vàng chính */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
@@ -120,7 +120,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
             }`}
           >
             <Download className="w-4 h-4" />
-            <span>SAVE</span>
+            <span>LƯU</span>
           </button>
 
           <button
@@ -141,7 +141,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
         }`}
       >
         <span className="truncate">
-          Illustrative vehicle preview. Colors and equipment may vary by market.
+          Hình ảnh xe chỉ mang tính minh họa. Màu sắc và trang bị có thể khác theo thị trường.
         </span>
 
         <button
@@ -151,7 +151,7 @@ export const FigmaBottomBar: React.FC<FigmaBottomBarProps> = ({
             isLight ? 'text-neutral-600 hover:text-black' : 'text-[#9ea39b] hover:text-[#f5f5f1]'
           }`}
         >
-          <span>RESET CONFIGURATION</span>
+          <span>ĐẶT LẠI CẤU HÌNH</span>
           <RotateCcw className="w-3.5 h-3.5" />
         </button>
       </div>

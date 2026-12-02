@@ -74,7 +74,7 @@ public class ConfiguratorController {
     public MessageResponse luuBanCauHinhThongQuaEmail(@RequestBody LuuCauHinhEmailRequest req) {
         return configuratorService.luuBanCauHinhThongQuaEmail(req);
     }
-    // Nhập mã chia sẻ: Sơn thêm
+    //Son - UC004: lấy cấu hình theo mã chia sẻ
     @GetMapping("/share/{maChiaSe}")
     public ChiTietChiaSeResponse getCauHinhTheoMaChiaSe(@PathVariable("maChiaSe") String maChiaSe) {
         return configuratorService.getCauHinhTheoMaChiaSe(maChiaSe);

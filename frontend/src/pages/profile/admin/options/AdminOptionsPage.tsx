@@ -39,7 +39,7 @@ export default function AdminOptionsPage() {
                             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                             Danh mục xe
                         </Link>
-                        <Eyebrow className="mb-2">Admin / Private Area</Eyebrow>
+                        <Eyebrow className="mb-2">Admin / Khu vực riêng</Eyebrow>
                         <SectionHeading as="h1">Tùy chọn cấu hình</SectionHeading>
                         <p className="mt-3 text-base leading-6 text-lambo-hover">Màu sơn, mâm, nội thất, phanh, gói và lốp mà khách chọn khi cấu hình xe.</p>
                     </header>

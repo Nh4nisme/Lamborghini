@@ -72,10 +72,10 @@ function mapXeToCarSearchResult(xe: Xe): CarSearchResult {
         id: xe.maXe,
         slug: xe.tenPhienBan.toLowerCase().replace(/\s+/g, '-'),
         name: xe.tenPhienBan,
-        tag: xe.dongCo || 'N/A',
+        tag: xe.dongCo || 'Chưa có',
         description: xe.moTa || '',
         powerCV: xe.congSuat?.toString() || '0',
-        acceleration: xe.giaToc ? `${(xe.giaToc / 10).toFixed(1)} s` : 'N/A',
+        acceleration: xe.giaToc ? `${(xe.giaToc / 10).toFixed(1)} s` : 'Chưa có',
         topSpeed: xe.tocDoToiDa?.toString() || '0',
         priceVND: xe.giaKhoiDiem || 0,
         engineType,
@@ -95,7 +95,7 @@ const formatTy = (value: number) => `${(value / 1_000_000_000).toLocaleString('v
 
 const EXPLORE_CATEGORIES = [
     {
-        title: 'MODELS',
+        title: 'MẪU XE',
         links: [
             { label: 'Temerario', value: 'Temerario' },
             { label: 'Revuelto', value: 'Revuelto' },
@@ -105,21 +105,21 @@ const EXPLORE_CATEGORIES = [
         ],
     },
     {
-        title: 'OWNERSHIP',
+        title: 'SỞ HỮU',
         links: [
-            { label: 'Connectivity', value: 'Connectivity' },
-            { label: 'Customer app', value: 'Customer app' },
-            { label: 'Mobility program', value: 'Mobility program' },
-            { label: 'Service & Maintenance', value: 'Service' },
-            { label: 'Recall campaign', value: 'Recall' },
+            { label: 'Kết nối', value: 'Connectivity' },
+            { label: 'Ứng dụng khách hàng', value: 'Customer app' },
+            { label: 'Chương trình di chuyển', value: 'Mobility program' },
+            { label: 'Dịch vụ & bảo dưỡng', value: 'Service' },
+            { label: 'Chiến dịch triệu hồi', value: 'Recall' },
         ],
     },
     {
-        title: 'CUSTOM SOLUTIONS',
+        title: 'GIẢI PHÁP RIÊNG',
         links: [
-            { label: 'Customization (Ad Personam)', value: 'Customization' },
-            { label: 'Accessories', value: 'Accessories' },
-            { label: 'Financial services', value: 'Financial' },
+            { label: 'Cá nhân hóa (Ad Personam)', value: 'Customization' },
+            { label: 'Phụ kiện', value: 'Accessories' },
+            { label: 'Dịch vụ tài chính', value: 'Financial' },
         ],
     },
 ]
@@ -254,7 +254,7 @@ const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) =
                                 {car.powerCV}
                             </span>
                             <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-semibold mt-0.5">
-                                CV / MAX. POWER
+                                CV / CÔNG SUẤT TỐI ĐA
                             </span>
                         </div>
 
@@ -263,7 +263,7 @@ const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) =
                                 {car.acceleration}
                             </span>
                             <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-semibold mt-0.5">
-                                0-100 KM/H
+                                TĂNG TỐC 0-100 KM/H
                             </span>
                         </div>
 
@@ -272,13 +272,13 @@ const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) =
                                 {car.topSpeed}
                             </span>
                             <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-semibold mt-0.5">
-                                KM/H / TOP SPEED
+                                KM/H / TỐC ĐỘ TỐI ĐA
                             </span>
                         </div>
                     </div>
 
                     <p className="text-[10px] text-neutral-500 italic mb-4">
-                        Illustrative availability | consult your local retailer.
+                        Tình trạng xe mang tính minh họa | vui lòng liên hệ showroom.
                     </p>
 
                     {/* 4. Action Buttons */}
@@ -289,7 +289,7 @@ const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) =
                             className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xs border border-white/20 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white hover:border-lambo-primary hover:text-lambo-primary transition-colors cursor-pointer"
                         >
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>CONFIG 3D</span>
+                            <span>CẤU HÌNH 3D</span>
                         </button>
 
                         <button
@@ -297,7 +297,7 @@ const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) =
                             onClick={() => onRequestQuote(car)}
                             className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xs bg-lambo-primary hover:bg-lambo-hover text-black text-[11px] font-extrabold uppercase tracking-[0.14em] transition-all cursor-pointer shadow-lg active:scale-[0.98]"
                         >
-                            <span>REQUEST QUOTE</span>
+                            <span>YÊU CẦU BÁO GIÁ</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                     </div>
@@ -462,10 +462,10 @@ export default function SearchPage() {
                     <h1
                         className="text-4xl md:text-6xl lg:text-7xl font-black uppercase tracking-[0.05em] text-lambo-primary leading-[1.05] font-barlow"
                     >
-                        WHAT ARE YOU LOOKING FOR?
+                        BẠN ĐANG TÌM GÌ?
                     </h1>
                     <p className="mt-3 text-sm md:text-base text-neutral-400 font-light tracking-wide">
-                        Explore models, ownership and the world of Lamborghini.
+                        Khám phá các mẫu xe, dịch vụ sở hữu và thế giới Lamborghini.
                     </p>
                 </header>
 
@@ -475,7 +475,7 @@ export default function SearchPage() {
                         htmlFor="site-search-input"
                         className="block text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-400 mb-2 font-barlow"
                     >
-                        Search on the website
+                        Tìm kiếm trên website
                     </label>
 
                     <div className="flex flex-col sm:flex-row items-stretch gap-2 sm:gap-3">
@@ -485,7 +485,7 @@ export default function SearchPage() {
                                 type="text"
                                 value={keyword}
                                 onChange={(e) => setKeyword(e.target.value)}
-                                placeholder="Search by keyword"
+                                placeholder="Tìm theo từ khóa"
                                 className="w-full h-12 md:h-14 bg-lambo-dark-light border border-neutral-800 text-white placeholder-neutral-500 px-5 pr-12 text-sm font-medium tracking-wide focus:border-lambo-primary focus:outline-none transition-colors"
                             />
                             <div className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500">
@@ -500,13 +500,13 @@ export default function SearchPage() {
                             }}
                             className="h-12 md:h-14 px-8 md:px-10 bg-lambo-primary hover:bg-lambo-hover text-black text-xs md:text-sm font-extrabold uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer shrink-0 active:scale-[0.98] font-barlow"
                         >
-                            <span>SEARCH</span>
+                            <span>TÌM KIẾM</span>
                             <ArrowRight className="w-4 h-4" />
                         </button>
                     </div>
 
                     <p className="mt-2 text-[11px] text-neutral-500 tracking-wide">
-                        Enter a model, service or topic to begin.
+                        Nhập mẫu xe, dịch vụ hoặc chủ đề để bắt đầu.
                     </p>
                 </div>
 
@@ -526,11 +526,11 @@ export default function SearchPage() {
                             <div>
                                 <span className="block text-xs md:text-sm font-bold uppercase tracking-wider text-white">
                                     {selectedModelFilter === 'ALL'
-                                        ? 'Choose a model'
-                                        : `Model: ${selectedModelFilter}`}
+                                        ? 'Chọn mẫu xe'
+                                        : `Mẫu xe: ${selectedModelFilter}`}
                                 </span>
                                 <span className="block text-[11px] text-neutral-500 mt-1">
-                                    Select a model family to narrow your results.
+                                    Chọn dòng xe để thu hẹp kết quả.
                                 </span>
                             </div>
                             <ChevronDown
@@ -555,7 +555,7 @@ export default function SearchPage() {
                                             : 'text-neutral-300 hover:bg-white/5'
                                     }`}
                                 >
-                                    <span>All Models</span>
+                                    <span>Tất cả mẫu xe</span>
                                     {selectedModelFilter === 'ALL' && <Check className="w-3.5 h-3.5" />}
                                 </button>
                                 {seriesList.map((series) => (
@@ -593,7 +593,7 @@ export default function SearchPage() {
                         >
                             <div>
                                 <span className="block text-xs md:text-sm font-bold uppercase tracking-wider text-white">
-                                    PRICE RANGE
+                                    KHOẢNG GIÁ
                                 </span>
                                 <span className="block text-[11px] text-lambo-primary font-mono mt-1">
                                     {formatTy(priceRange[0])} – {formatTy(priceRange[1])} VNĐ
@@ -654,14 +654,14 @@ export default function SearchPage() {
                                         }}
                                         className="text-[10px] uppercase font-bold text-neutral-400 hover:text-white px-2 py-1"
                                     >
-                                        Reset Price
+                                        Đặt lại giá
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setIsPriceDropdownOpen(false)}
                                         className="text-[10px] uppercase font-bold bg-lambo-primary text-black px-3 py-1 rounded-xs"
                                     >
-                                        Apply
+                                        Áp dụng
                                     </button>
                                 </div>
                             </div>
@@ -681,12 +681,12 @@ export default function SearchPage() {
                         >
                             <div>
                                 <span className="block text-xs md:text-sm font-bold uppercase tracking-wider text-white">
-                                    MORE FILTERS
+                                    BỘ LỌC KHÁC
                                 </span>
                                 <span className="block text-[11px] text-neutral-500 mt-1">
                                     {selectedEngine === 'ALL'
-                                        ? 'Engine powertrain & aerodynamics'
-                                        : `Engine: ${selectedEngine}`}
+                                        ? 'Động cơ, hệ truyền động & khí động học'
+                                        : `Động cơ: ${selectedEngine === 'ALL' ? 'Tất cả' : selectedEngine}`}
                                 </span>
                             </div>
                             <SlidersHorizontal
@@ -700,7 +700,7 @@ export default function SearchPage() {
                         {isMoreFiltersOpen && (
                             <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#16171c] border border-neutral-700 shadow-2xl p-4 animate-fade-in space-y-3">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
-                                    POWERTRAIN TYPE
+                                    LOẠI ĐỘNG CƠ
                                 </span>
                                 <div className="grid grid-cols-2 gap-1.5">
                                     {['ALL', 'V12 PHEV', 'V8 PHEV', 'V10 NA'].map((eng) => (
@@ -717,7 +717,7 @@ export default function SearchPage() {
                                                     : 'text-neutral-300 hover:bg-white/5'
                                             }`}
                                         >
-                                            {eng}
+                                            {eng === 'ALL' ? 'TẤT CẢ' : eng}
                                         </button>
                                     ))}
                                 </div>
@@ -731,7 +731,7 @@ export default function SearchPage() {
                     <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/10 animate-fade-in">
                         <div className="flex items-center gap-2 text-xs text-neutral-400">
                             <span className="w-2 h-2 rounded-full bg-lambo-primary animate-pulse" />
-                            <span>Filters active ({filteredResults.length} models matched)</span>
+                            <span>Đang lọc ({filteredResults.length} mẫu xe phù hợp)</span>
                         </div>
 
                         <button
@@ -740,7 +740,7 @@ export default function SearchPage() {
                             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-neutral-400 hover:text-white border border-neutral-800 hover:border-neutral-600 rounded-xs transition-colors cursor-pointer"
                         >
                             <RotateCcw className="w-3.5 h-3.5" />
-                            <span>RESET ALL FILTERS</span>
+                            <span>ĐẶT LẠI TẤT CẢ BỘ LỌC</span>
                         </button>
                     </div>
                 )}
@@ -752,10 +752,10 @@ export default function SearchPage() {
                             <h2
                                 className="text-3xl md:text-4xl font-black uppercase tracking-[0.06em] text-white font-barlow"
                             >
-                                SEARCH RESULTS
+                                KẾT QUẢ TÌM KIẾM
                             </h2>
                             <p className="mt-2 text-xs md:text-sm text-neutral-400 max-w-2xl leading-relaxed">
-                                Results are illustrative and reflect the current search scope. Final availability, pricing and specifications should be confirmed with your local retailer.
+                                Kết quả mang tính minh họa theo phạm vi tìm kiếm hiện tại. Tình trạng xe, giá và thông số cuối cùng vui lòng xác nhận với showroom.
                             </p>
                         </div>
 
@@ -777,7 +777,7 @@ export default function SearchPage() {
                                     onClick={handleResetAll}
                                     className="px-6 py-2.5 bg-lambo-primary text-black font-extrabold uppercase text-xs tracking-wider cursor-pointer"
                                 >
-                                    RESET SEARCH
+                                    ĐẶT LẠI TÌM KIẾM
                                 </button>
                             </div>
                         ) : filteredResults.length > 0 ? (
@@ -805,7 +805,7 @@ export default function SearchPage() {
                                     onClick={handleResetAll}
                                     className="px-6 py-2.5 bg-lambo-primary text-black font-extrabold uppercase text-xs tracking-wider cursor-pointer"
                                 >
-                                    RESET SEARCH
+                                    ĐẶT LẠI TÌM KIẾM
                                 </button>
                             </div>
                         )}
@@ -817,12 +817,12 @@ export default function SearchPage() {
                             <span
                                 className="text-xs font-bold uppercase tracking-[0.24em] text-lambo-primary block mb-1 font-barlow"
                             >
-                                MAIN TOPICS
+                                CHỦ ĐỀ CHÍNH
                             </span>
                             <h2
                                 className="text-2xl md:text-3xl font-black uppercase tracking-[0.08em] text-white font-barlow"
                             >
-                                EXPLORE BY CATEGORY
+                                KHÁM PHÁ THEO DANH MỤC
                             </h2>
                         </div>
 
