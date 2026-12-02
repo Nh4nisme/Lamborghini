@@ -1,7 +1,7 @@
 package com.lamborghini.repository;
 
 import com.lamborghini.dto.admin.taiKhoan.response.CustomersResponseShowroom;
-import com.lamborghini.dto.admin.taiKhoan.response.DealerResponseAll;
+import com.lamborghini.dto.admin.taiKhoan.response.DealerListResponse;
 import com.lamborghini.entity.TaiKhoan;
 import com.lamborghini.enums.VaiTro;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -94,7 +94,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
             "\tLEFT JOIN lich_hen l ON l.ma_nv = nv.ma_nv\n" +
             "\tGROUP BY nv.ma_nv\n" +
             "\tORDER BY nv.ma_nv ASC\n", nativeQuery = true)
-    List<DealerResponseAll> getAllTaiKhoanDealer();
+    List<DealerListResponse> getAllTaiKhoanDealer();
 
     @Query(value = "\tSELECT \n" +
             "\tCONCAT('DL-', LPAD(nv.ma_nv, 3, '0')) AS maNV,\n" +
@@ -110,7 +110,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
             "\tWHERE qt.ma_tk = :maTK\n" +
             "\tGROUP BY nv.ma_nv\n" +
             "\tORDER BY nv.ma_nv ASC\n", nativeQuery = true)
-    List<DealerResponseAll> getAllDealerThuocCacShowroomDuocQuanLy(@Param("maTK") Integer maTKAdminQL);
+    List<DealerListResponse> getAllDealerThuocCacShowroomDuocQuanLy(@Param("maTK") Integer maTKAdminQL);
 
 
 

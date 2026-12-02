@@ -1,10 +1,16 @@
 package com.lamborghini.dto.admin.taiKhoan.response;
 
+import java.time.LocalDateTime;
+
 public record DealerResponseAll(
-        String maNV,
+        Integer maNV,
+        Integer maTaiKhoan,
         String hoTen,
+        String email,
+        String sdt,
+        Integer maShowroom,
         String tenShowroom,
-        Long lichHenPhuTrach,
-        String trangThai
+        String trangThai,
+        LocalDateTime ngayTao
 ) {
 }

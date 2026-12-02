@@ -14,16 +14,20 @@ import {
     AssignDealerDialog,
     useAdminAppointments,
 } from '../../../../features/profile/admin/appointments'
+import { useAuth } from '../../../../contexts/AuthContext'
 
 export default function AdminAppointmentsPage() {
+    const { user } = useAuth()
+    const navigate = useNavigate()
+    const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
+    
     const [query, setQuery] = useState('')
     const [tab, setTab] = useState<AppointmentTabKey>('all')
     const [showroom, setShowroom] = useState('all')
     const [page, setPage] = useState(0) // Spring pagination bắt đầu từ 0
-    const navigate = useNavigate()
     const [assigning, setAssigning] = useState<Appointment | null>(null)
 
-    // UC035: Fetch data từ API với phân trang
+    // UC035: Fetch data từ API với phân trang (tự động detect role)
     const { data: pageData, isLoading, isError, error } = useAdminAppointments(page, PAGE_SIZE)
 
     const appointments = useMemo(() => pageData?.content || [], [pageData])
@@ -62,11 +66,16 @@ export default function AdminAppointmentsPage() {
     )
 
     const handleSelect = (appointment: Appointment) => {
-        if (appointment.status === 'unassigned') {
-            setAssigning(appointment)
-        } else {
-            // Chuyển sang trang chi tiết
+        // SUPER_ADMIN: chỉ xem, không phân công
+        if (isSuperAdmin) {
             navigate(`/my-space/admin/appointments/${appointment.id}`)
+        } else {
+            // ADMIN_QUAN_LY_SHOWROOM: có thể phân công
+            if (appointment.status === 'unassigned') {
+                setAssigning(appointment)
+            } else {
+                navigate(`/my-space/admin/appointments/${appointment.id}`)
+            }
         }
     }
 
@@ -80,6 +89,15 @@ export default function AdminAppointmentsPage() {
             <div className="min-h-screen bg-lambo-bold-black px-4 py-8 md:px-8">
                 <div className="mx-auto flex max-w-[1200px] flex-col gap-12">
                     <AdminAppointmentsHeader />
+
+                    {/* Role indicator */}
+                    {isSuperAdmin && (
+                        <div className="rounded border border-lambo-primary/30 bg-lambo-primary/5 px-4 py-3">
+                            <p className="text-sm text-gray-300">
+                                <span className="text-lambo-primary font-semibold">Super Admin:</span> Bạn chỉ có thể xem chi tiết lịch hẹn, không thể phân công Dealer.
+                            </p>
+                        </div>
+                    )}
 
                     <AdminAppointmentsToolbar
                         query={query}
@@ -122,7 +140,11 @@ export default function AdminAppointmentsPage() {
                     {/* Table */}
                     {!isLoading && !isError && (
                         <>
-                            <AdminAppointmentsTable appointments={filtered} onSelect={handleSelect} />
+                            <AdminAppointmentsTable 
+                                appointments={filtered} 
+                                onSelect={handleSelect}
+                                viewOnly={isSuperAdmin}
+                            />
 
                             <AdminAppointmentsTableFooter
                                 page={page + 1} // UI hiển thị từ 1
@@ -135,7 +157,10 @@ export default function AdminAppointmentsPage() {
                         </>
                     )}
 
-                    <AssignDealerDialog appointment={assigning} onClose={() => setAssigning(null)} />
+                    {/* Assign Dialog - chỉ cho ADMIN_QUAN_LY_SHOWROOM */}
+                    {!isSuperAdmin && (
+                        <AssignDealerDialog appointment={assigning} onClose={() => setAssigning(null)} />
+                    )}
 
                     <footer className="mt-5 flex flex-wrap justify-between gap-3 text-xs">
                         <span className="font-semibold tracking-[0.08em] text-lambo-primary">AUTOMOBILI LAMBORGHINI</span>

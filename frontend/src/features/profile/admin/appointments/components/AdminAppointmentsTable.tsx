@@ -6,9 +6,10 @@ const COLUMNS = ['YÊU CẦU', 'KHÁCH HÀNG', 'DEALER', 'TRẠNG THÁI', 'THAO 
 interface Props {
     appointments: Appointment[]
     onSelect: (appointment: Appointment) => void
+    viewOnly?: boolean // true = chỉ xem, không thao tác (SUPER_ADMIN)
 }
 
-export function AdminAppointmentsTable({ appointments, onSelect }: Props) {
+export function AdminAppointmentsTable({ appointments, onSelect, viewOnly = false }: Props) {
     return (
         <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] table-fixed border-collapse text-left">
@@ -35,6 +36,7 @@ export function AdminAppointmentsTable({ appointments, onSelect }: Props) {
                             appointment={appointment}
                             striped={index % 2 === 1}
                             onSelect={onSelect}
+                            viewOnly={viewOnly}
                         />
                     ))}
                 </tbody>

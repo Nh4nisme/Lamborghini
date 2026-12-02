@@ -5,12 +5,16 @@ interface Props {
     appointment: Appointment
     striped: boolean
     onSelect: (appointment: Appointment) => void
+    viewOnly?: boolean // true = chỉ xem, button hiển thị "CHI TIẾT"
 }
 
 const buttonClass =
     'h-10 w-full bg-lambo-secondary text-sm font-bold uppercase tracking-wider text-lambo-bold-black transition-colors hover:bg-lambo-hover active:bg-lambo-pressed'
 
-export function AdminAppointmentsTableRow({ appointment, striped, onSelect }: Props) {
+export function AdminAppointmentsTableRow({ appointment, striped, onSelect, viewOnly = false }: Props) {
+    // SUPER_ADMIN: chỉ xem, không phân công
+    const buttonText = viewOnly ? 'CHI TIẾT' : (appointment.status === 'unassigned' ? 'PHÂN CÔNG' : 'CHI TIẾT')
+    
     return (
         <tr
             className={`h-20 border border-lambo-pressed text-sm text-lambo-secondary ${
@@ -28,7 +32,7 @@ export function AdminAppointmentsTableRow({ appointment, striped, onSelect }: Pr
             </td>
             <td className="px-4">
                 <button type="button" onClick={() => onSelect(appointment)} className={buttonClass}>
-                    {appointment.status === 'unassigned' ? 'PHÂN CÔNG' : 'CHI TIẾT'}
+                    {buttonText}
                 </button>
             </td>
         </tr>

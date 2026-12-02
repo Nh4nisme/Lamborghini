@@ -60,6 +60,7 @@ const roleConfigs: Record<UserRole, {
     defaultPath: '/my-space/admin/customers',
     menuItems: [
       { icon: Users, label: 'Tài khoản', path: '/my-space/admin/customers' },
+      { icon: CalendarDays, label: 'Yêu cầu & lịch hẹn', path: '/my-space/admin/appointments' },
       { icon: Building2, label: 'Hệ thống Showroom', path: '/my-space/admin/showrooms' },
     ]
   }

@@ -26,6 +26,17 @@ export interface ShowroomCustomerResponse {
 }
 
 /**
+ * Dealer list response từ backend
+ */
+export interface DealerListResponse {
+    maNV: string
+    hoTen: string
+    tenShowroom: string
+    lichHenPhuTrach: number
+    trangThai: string
+}
+
+/**
  * UC030: Page response từ Spring Data
  */
 export interface PageResponse<T> {

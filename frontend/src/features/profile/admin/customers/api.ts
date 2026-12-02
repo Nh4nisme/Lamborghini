@@ -1,5 +1,5 @@
 import { adminHttp } from '../adminHttp'
-import type { Customer, CustomerResponse, ShowroomCustomerResponse, PageResponse } from './types'
+import type { Customer, CustomerResponse, ShowroomCustomerResponse, DealerListResponse, PageResponse } from './types'
 
 // UC030: Helper để convert từ backend response sang UI model (SUPER_ADMIN)
 function mapCustomerResponse(res: CustomerResponse): Customer {
@@ -15,11 +15,25 @@ function mapCustomerResponse(res: CustomerResponse): Customer {
     }
 }
 
+// Helper để convert dealer list response sang UI model
+function mapDealerListResponse(res: DealerListResponse): Customer {
+    return {
+        id: res.maNV.replace('DL-', ''),
+        code: res.maNV,
+        name: res.hoTen,
+        email: '-',
+        phone: res.tenShowroom, // Hiển thị showroom ở cột phone
+        country: `${res.lichHenPhuTrach} lịch hẹn`,
+        status: res.trangThai === 'HOAT_DONG' ? 'active' : 'inactive',
+        createdAt: '-',
+    }
+}
+
 // Helper để convert từ showroom response sang UI model (ADMIN_QUAN_LY_SHOWROOM)
 function mapShowroomCustomerResponse(res: ShowroomCustomerResponse): Customer {
     return {
-        id: res.maKH,
-        code: `CUS-${res.maKH.padStart(3, '0')}`,
+        id: res.maKH.replace('CU-', ''),
+        code: res.maKH,
         name: res.hoTen,
         email: res.email,
         phone: res.tenDealer, // Hiển thị tên dealer thay vì phone
@@ -82,4 +96,26 @@ export const adminCustomersApi = {
             method: 'DELETE',
         })
     },
+
+    /**
+     * Lấy danh sách dealers có phân trang (SUPER_ADMIN)
+     * GET /api/admin/dealers
+     */
+    getAllDealers: (): Promise<Customer[]> => {
+        return adminHttp<DealerListResponse[]>(`/admin/dealers`).then(
+            (dealers) => dealers.map(mapDealerListResponse)
+        )
+    },
+
+    /**
+     * Lấy dealer thuộc showroom (ADMIN_QUAN_LY_SHOWROOM)
+     * GET /api/admin/dealers/qlshowroom
+     * Trả về List, không có pagination
+     */
+    getShowroomDealers: (): Promise<Customer[]> => {
+        return adminHttp<DealerListResponse[]>(`/admin/dealers/qlshowroom`).then(
+            (dealers) => dealers.map(mapDealerListResponse)
+        )
+    },
+
 }

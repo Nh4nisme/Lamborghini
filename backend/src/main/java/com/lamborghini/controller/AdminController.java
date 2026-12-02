@@ -17,6 +17,7 @@ import com.lamborghini.dto.admin.lichhen.response.DealerPhuTrachResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentDetailResponse;
 import com.lamborghini.dto.admin.lichhen.response.AdminAppointmentListResponse;
 import com.lamborghini.dto.admin.taiKhoan.response.DealerResponseAll;
+import com.lamborghini.dto.admin.taiKhoan.response.DealerListResponse;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.dto.admin.tuychon.request.TuyChonRequest;
 import com.lamborghini.dto.admin.tuychon.response.TuyChonAdminResponse;
@@ -86,7 +87,7 @@ public class AdminController {
     }
 
     // ------------ yêu cầu / lịch hẹn của admin -----------------------
-    // UC035: Xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang
+    // UC035: Xem danh sách toàn bộ yêu cầu/lịch hẹn có phân trang (SUPER_ADMIN)
     @GetMapping("/appointments")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public Page<AdminAppointmentListResponse> getAllAppointments(
@@ -96,10 +97,24 @@ public class AdminController {
         return adminService.getAllAppointments(page, size);
     }
 
+    // UC035: Xem danh sách lịch hẹn thuộc showroom mình quản lý (ADMIN_QUAN_LY_SHOWROOM)
+    @GetMapping("/appointments/qlshowroom")
+    @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
+    public Page<AdminAppointmentListResponse> getAllAppointmentsForShowroomAdmin(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getAllAppointmentsForShowroomAdmin(page, size, maTK);
+    }
+
     // UC036: xem chi tiết yêu cầu
     @GetMapping("/appointments/{id}")
-    public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id) {
-        return adminService.getChiTietYeuCau(id);
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
+    public AdminAppointmentDetailResponse getChiTietYeuCau(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getChiTietYeuCau(id, maTK);
     }
     // UC037: điều chuyển yêu cầu sang Dealer khác
     @PutMapping("/appointments/{id}/transfer")
@@ -139,9 +154,10 @@ public class AdminController {
     
     // UC030: Lấy customer theo ID
     @GetMapping("/customers/{maKH}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public CustomerResponseAll getCustomerById(@PathVariable Integer maKH) {
-        return adminService.getCustomerById(maKH);
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
+    public CustomerResponseAll getCustomerById(@PathVariable Integer maKH, @AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getCustomerById(maKH, maTK);
     }
     
     // UC030: Cập nhật thông tin customer
@@ -174,13 +190,22 @@ public class AdminController {
     // lấy tất cả tài khoản dealer trong hệ thống
     @GetMapping("/dealers")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public List<DealerResponseAll> getAllDealerTrongHeThong() {
+    public List<DealerListResponse> getAllDealerTrongHeThong() {
         return adminService.getAllDealerTrongHeThong();
     }
+    
+    // lấy dealer theo ID
+    @GetMapping("/dealers/{maNV}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
+    public DealerResponseAll getDealerById(@PathVariable Integer maNV, @AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getDealerById(maNV, maTK);
+    }
+    
     // lấy tất cả tài khoản dealer thuộc các showroom mà admin đang login quản lý
     @GetMapping("/dealers/qlshowroom")
     @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
-    public List<DealerResponseAll> getAllDealerThuocCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
+    public List<DealerListResponse> getAllDealerThuocCacShowroomDuocQuanLy(@AuthenticationPrincipal Jwt jwt) {
         return adminService.getAllDealerThuocCacShowroomDuocQuanLy(Integer.valueOf(jwt.getSubject()));
     }
 
@@ -195,19 +220,22 @@ public class AdminController {
 
     // lấy chi tiết showroom theo ID
     @GetMapping("/showrooms/{maShowroom}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public ShowroomDetailResponse getShowroomDetail(@PathVariable Integer maShowroom) {
-        return adminService.getShowroomDetail(maShowroom);
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
+    public ShowroomDetailResponse getShowroomDetail(@PathVariable Integer maShowroom, @AuthenticationPrincipal Jwt jwt) {
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.getShowroomDetail(maShowroom, maTK);
     }
 
     // cập nhật thông tin showroom
     @PutMapping("/showrooms/{maShowroom}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_QUAN_LY_SHOWROOM')")
     public ShowroomDetailResponse capNhatShowroom(
             @PathVariable Integer maShowroom,
-            @RequestBody @Valid CapNhatShowroomRequest request
+            @RequestBody @Valid CapNhatShowroomRequest request,
+            @AuthenticationPrincipal Jwt jwt
     ) {
-        return adminService.capNhatShowroom(maShowroom, request);
+        Integer maTK = Integer.valueOf(jwt.getSubject());
+        return adminService.capNhatShowroom(maShowroom, request, maTK);
     }
 
 

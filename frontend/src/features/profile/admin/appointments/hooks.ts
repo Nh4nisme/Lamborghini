@@ -1,14 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminAppointmentsApi } from './api'
+import { useAuth } from '../../../../contexts/AuthContext'
 
 /**
  * UC035: Hook lấy danh sách appointments có phân trang
+ * Tự động detect role:
+ * - SUPER_ADMIN: Gọi /api/admin/appointments
+ * - ADMIN_QUAN_LY_SHOWROOM: Gọi /api/admin/appointments/qlshowroom
  */
-export const useAdminAppointments = (page = 0, size = 10) =>
-    useQuery({
-        queryKey: ['admin', 'appointments', page, size],
-        queryFn: () => adminAppointmentsApi.getAllAppointments(page, size),
+export const useAdminAppointments = (page = 0, size = 10) => {
+    const { user } = useAuth()
+    const isSuperAdmin = user?.vaiTro === 'SUPER_ADMIN'
+    const isShowroomAdmin = user?.vaiTro === 'ADMIN_QUAN_LY_SHOWROOM'
+
+    return useQuery({
+        queryKey: ['admin', 'appointments', isSuperAdmin ? 'all' : 'showroom', page, size],
+        queryFn: async () => {
+            if (isSuperAdmin) {
+                return adminAppointmentsApi.getAllAppointments(page, size)
+            } else if (isShowroomAdmin) {
+                return adminAppointmentsApi.getShowroomAppointments(page, size)
+            }
+        },
+        enabled: !!user && (isSuperAdmin || isShowroomAdmin),
     })
+}
 
 /**
  * UC036: Hook lấy chi tiết appointment theo ID
