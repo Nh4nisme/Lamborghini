@@ -61,10 +61,10 @@ export default function AdminCustomersPage() {
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase()
         return items.filter((item) => {
-            // Filter theo query
+            // Filter theo query - guard null/undefined trước khi gọi toLowerCase()
             const matchesQuery =
                 !q ||
-                [item.name, item.email, item.code, item.phone].some((v) => v.toLowerCase().includes(q))
+                [item.name, item.email, item.code, item.phone].some((v) => (v ?? '').toLowerCase().includes(q))
             
             // Filter theo status
             const matchesStatus = status === 'all' || 

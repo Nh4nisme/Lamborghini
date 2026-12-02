@@ -6,12 +6,12 @@ function mapCustomerResponse(res: CustomerResponse): Customer {
     return {
         id: res.maKhachHang.toString(),
         code: `CUS-${res.maKhachHang.toString().padStart(3, '0')}`,
-        name: res.hoTen,
-        email: res.email,
+        name: res.hoTen || '-',
+        email: res.email || '-',
         phone: res.sdt || '-',
         country: res.maQuocGia || '-',
         status: res.trangThai === 'HOAT_DONG' ? 'active' : 'inactive',
-        createdAt: res.ngayTao,
+        createdAt: res.ngayTao || '-',
     }
 }
 
@@ -20,9 +20,9 @@ function mapDealerListResponse(res: DealerListResponse): Customer {
     return {
         id: res.maNV.replace('DL-', ''),
         code: res.maNV,
-        name: res.hoTen,
+        name: res.hoTen || '-',
         email: '-',
-        phone: res.tenShowroom, // Hiển thị showroom ở cột phone
+        phone: res.tenShowroom || '-', // Hiển thị showroom ở cột phone
         country: `${res.lichHenPhuTrach} lịch hẹn`,
         status: res.trangThai === 'HOAT_DONG' ? 'active' : 'inactive',
         createdAt: '-',
@@ -34,9 +34,9 @@ function mapShowroomCustomerResponse(res: ShowroomCustomerResponse): Customer {
     return {
         id: res.maKH.replace('CU-', ''),
         code: res.maKH,
-        name: res.hoTen,
-        email: res.email,
-        phone: res.tenDealer, // Hiển thị tên dealer thay vì phone
+        name: res.hoTen || '-',
+        email: res.email || '-',
+        phone: res.tenDealer || '-', // Hiển thị tên dealer thay vì phone, fallback khi null
         country: '-',
         status: res.trangThai === 'HOAT_DONG' ? 'active' : 'inactive',
         createdAt: '-',

@@ -55,12 +55,12 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
 
     // ------------------chức năng tài khoản của admin-------------------------------
     // lấy tất cả tài khoản có lịch hẹn liên quan đến showroom mà admin quản lý
-    @Query(value = "SELECT DISTINCT\n" +
+    @Query(value = "SELECT\n" +
             "    CONCAT('CU-', LPAD(kh.ma_kh, 3, '0')) AS maKH,\n" +
             "    tk_kh.ho_ten AS hoTen,\n" +
             "    tk_kh.trang_thai AS trangThai,\n" +
             "    tk_kh.email AS email,\n" +
-            "    tk_nv.ho_ten AS tenDealer\n" +
+            "    GROUP_CONCAT(DISTINCT tk_nv.ho_ten ORDER BY tk_nv.ho_ten SEPARATOR ', ') AS tenDealer\n" +
             "\n" +
             "FROM showroom s\n" +
             "\n" +
@@ -77,6 +77,8 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
             "LEFT JOIN tai_khoan tk_nv ON tk_nv.ma_tk = nv.ma_tk\n" +
             "\n" +
             "WHERE qt.ma_tk = :maTK\n" +
+            "\n" +
+            "GROUP BY kh.ma_kh, tk_kh.ho_ten, tk_kh.trang_thai, tk_kh.email\n" +
             "\n" +
             "ORDER BY kh.ma_kh ASC;", nativeQuery = true)
     List<CustomersResponseShowroom> getAllTaiKhoanCoLichHenTaiCacShowroomDuocQuanLy(@Param("maTK") Integer maTKAdminQL);
