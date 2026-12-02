@@ -1,13 +1,13 @@
 package com.lamborghini.controller;
 
+import com.lamborghini.dto.cauhinh.reponse.CauHinhResponse;
 import com.lamborghini.dto.cauhinh.reponse.ChiTietChiaSeResponse;
 import com.lamborghini.dto.cauhinh.reponse.LuuCauHinhResponse;
+import com.lamborghini.dto.cauhinh.reponse.TuyChonCauHinhResponse;
+import com.lamborghini.dto.cauhinh.reponse.XeCauHinhResponse;
 import com.lamborghini.dto.cauhinh.request.LuuCauHinhEmailRequest;
 import com.lamborghini.dto.cauhinh.request.LuuCauHinhRequest;
 import com.lamborghini.dto.global.MessageResponse;
-import com.lamborghini.entity.CauHinh;
-import com.lamborghini.entity.TuyChonCauHinh;
-import com.lamborghini.entity.Xe;
 import com.lamborghini.service.ConfiguratorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,7 +25,7 @@ public class ConfiguratorController {
 
     // dùng để lấy màu của xe theo loại màu được truền vào
     @GetMapping("/{maXe}/color")
-    public List<TuyChonCauHinh> getDanhSachMauCuaXeTheoLoaiMau(
+    public List<TuyChonCauHinhResponse> getDanhSachMauCuaXeTheoLoaiMau(
             @PathVariable("maXe") Integer maXe,
             @RequestParam("loaiMau") String loaiMau
     ) {
@@ -35,13 +35,13 @@ public class ConfiguratorController {
     //UC003: tìm xe theo mã xe cung cấp
 
     @GetMapping("/{maXe}")
-    public Xe getXeTheoId(@PathVariable("maXe") Integer maXe) {
+    public XeCauHinhResponse getXeTheoId(@PathVariable("maXe") Integer maXe) {
         return configuratorService.getXeTheoId(maXe);
     }
 
     //UC004: lấy danh sách tùy chọn của xe theo mã nhóm tùy chọn
     @GetMapping("/{maXe}/options")
-    public List<TuyChonCauHinh> getDanhSachTuyChonCuaXeTheoMaNhomTuyChongetDanhSachTuyChonCuaXeTheoMaNhomTuyChon(
+    public List<TuyChonCauHinhResponse> getDanhSachTuyChonCuaXeTheoMaNhomTuyChongetDanhSachTuyChonCuaXeTheoMaNhomTuyChon(
             @PathVariable("maXe") Integer maXe,
             @RequestParam("maNhomTuyChon") Integer maNhomTuyChon
     ) {
@@ -65,7 +65,7 @@ public class ConfiguratorController {
 
     //UC014: lấy danh sách cấu hình theo tài khoản đang đăng nhập
     @GetMapping("/my")
-    public List<CauHinh> getDanhSachCauHinhTheoMaTaiKhoan(@AuthenticationPrincipal Jwt jwt) {
+    public List<CauHinhResponse> getDanhSachCauHinhTheoMaTaiKhoan(@AuthenticationPrincipal Jwt jwt) {
         Integer maTK = Integer.valueOf(jwt.getSubject());
         return configuratorService.getDanhSachCauHinhTheoMaTaiKhoan(maTK);
     }

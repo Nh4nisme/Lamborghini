@@ -1,9 +1,11 @@
 package com.lamborghini.service;
 
+import com.lamborghini.dto.cauhinh.reponse.XeCauHinhResponse;
+import com.lamborghini.dto.global.DongXeResponse;
 import com.lamborghini.dto.global.HomeResponse;
+import com.lamborghini.dto.global.TinTucResponse;
 import com.lamborghini.entity.DongXe;
 import com.lamborghini.entity.TinTuc;
-import com.lamborghini.entity.Xe;
 import com.lamborghini.enums.TrangThaiDongXe;
 import com.lamborghini.enums.TrangThaiTinTuc;
 import com.lamborghini.repository.DongXeRepository;
@@ -34,21 +36,17 @@ public class HomeService {
     //UC001: getDongXeNoibat, getTinTucMoiNhat, getTrangChu
 
     @Transactional
-    public List<DongXe> getDongXeNoiBat(int limit) {
+    //Son: trả DTO thay cho entity DongXe
+    public List<DongXeResponse> getDongXeNoiBat(int limit) {
         List<DongXe> listDongXe = dongXeRepository.findByNoiBatTrueAndTrangThaiOrderByTenDongXeAsc(TrangThaiDongXe.HIEN_THI,  PageRequest.of(0, gioiHan(limit)));
-        if(listDongXe.isEmpty()) {
-            return List.of();
-        }
-        return listDongXe;
+        return listDongXe.stream().map(DongXeResponse::from).toList();
     }
 
     @Transactional
-    public List<TinTuc> getTinTucMoiNhat(int limit) {
+    //Son: trả DTO thay cho entity TinTuc
+    public List<TinTucResponse> getTinTucMoiNhat(int limit) {
         List<TinTuc> listTinTuc = tinTucRepository.findByTrangThaiOrderByNgayDangDesc(TrangThaiTinTuc.HIEN_THI, PageRequest.of(0, gioiHan(limit)));
-        if(listTinTuc.isEmpty()) {
-            return List.of();
-        }
-        return listTinTuc;
+        return listTinTuc.stream().map(TinTucResponse::from).toList();
     }
 
     public HomeResponse getTrangChu(int soDongXe, int soTinTuc) {
@@ -58,14 +56,16 @@ public class HomeService {
 
     @Transactional
     // UC007: tìm kiếm xe theo các tiêu chí có thể null gồm dòng xe, tên phiên bản và khoảng giá tiền
-    public List<Xe> searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(Integer maDongXe, String keyword, BigInteger minPrice, BigInteger maxPrice) {
+    //Son: trả DTO thay cho entity Xe
+    public List<XeCauHinhResponse> searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(Integer maDongXe, String keyword, BigInteger minPrice, BigInteger maxPrice) {
 
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Giá thấp nhất không được lớn hơn giá cao nhất");
         }
 
-        return xeRepository.searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(maDongXe, keyword, minPrice, maxPrice);
+        return xeRepository.searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(maDongXe, keyword, minPrice, maxPrice)
+                .stream().map(XeCauHinhResponse::from).toList();
 
     }
 

@@ -1,9 +1,9 @@
 package com.lamborghini.controller;
 
+import com.lamborghini.dto.cauhinh.reponse.XeCauHinhResponse;
+import com.lamborghini.dto.global.DongXeResponse;
 import com.lamborghini.dto.global.HomeResponse;
-import com.lamborghini.entity.DongXe;
-import com.lamborghini.entity.TinTuc;
-import com.lamborghini.entity.Xe;
+import com.lamborghini.dto.global.TinTucResponse;
 import com.lamborghini.service.HomeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -20,13 +20,13 @@ public class HomeController {
 
     // getDongXeNoiBat: lấy các dòng xe nổi bật theo limit, limit bao nhiêu thì bấy nhiêu dòng
     @GetMapping("/dongxe/{limit}")
-    public List<DongXe> getDongXeNoiBat(@PathVariable("limit") int limit) {
+    public List<DongXeResponse> getDongXeNoiBat(@PathVariable("limit") int limit) {
         return homeService.getDongXeNoiBat(limit);
     }
 
     // getTinTucMoiNhat: lấy các tin tức mới nhất từ cơ sở dữ liệu thông qua ngày đăng
     @GetMapping("/tintuc/{limit}")
-    public List<TinTuc> getTinTucMoiNhat(@PathVariable("limit") int limit) {
+    public List<TinTucResponse> getTinTucMoiNhat(@PathVariable("limit") int limit) {
         return homeService.getTinTucMoiNhat(limit);
     }
 
@@ -41,7 +41,7 @@ public class HomeController {
 
     // UC007: tìm kiếm xe theo các tiêu chí có thể null gồm dòng xe, tên phiên bản và khoảng giá tiền
     @GetMapping("/search")
-    public List<Xe> searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(
+    public List<XeCauHinhResponse> searchDanhSachXeTheoDongXeAndTenPhienAndKhoangGiaDuocSapXep(
             @RequestParam(name = "maDongXe") Integer maDongXe,
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "minPrice", required = false)BigInteger minPrice,

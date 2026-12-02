@@ -1,13 +1,11 @@
 package com.lamborghini.dto.global;
 
-import com.lamborghini.entity.DongXe;
-import com.lamborghini.entity.TinTuc;
-
 import java.util.List;
 
+//Son: bọc DTO thay cho entity DongXe / TinTuc
 public record HomeResponse(
-        List<DongXe> dongXe,
-        List<TinTuc> tinTuc
+        List<DongXeResponse> dongXe,
+        List<TinTucResponse> tinTuc
 ) {
 
 }

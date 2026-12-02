@@ -1,15 +1,13 @@
 package com.lamborghini.dto.cauhinh.reponse;
 
-
-
-import com.lamborghini.entity.PhuTungCoBan;
-import com.lamborghini.entity.Xe;
+import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 
 import java.util.List;
 
+//Son: bọc DTO thay cho entity Xe / PhuTungCoBan (giữ nguyên tên trường JSON cũ)
 public record ModelDetailResponse(
-        Xe xe,
-        List<PhuTungCoBan> danhSachPhuTung
+        XeCauHinhResponse xe,
+        List<PhuTungResponse> danhSachPhuTung
 ) {
 
 }
