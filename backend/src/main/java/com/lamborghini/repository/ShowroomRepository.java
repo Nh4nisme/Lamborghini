@@ -27,8 +27,6 @@ public interface ShowroomRepository extends JpaRepository<Showroom, Integer> {
             "FROM showroom s", nativeQuery = true)
     List<ShowroomResponse> getAllShowroom();
 
-    // kiểm tra xem admin đang login có được truy cập showroom này không
-
 
     // lấy tất cả dealer của một showroom
     @Query(value = "SELECT \n" +
@@ -44,6 +42,7 @@ public interface ShowroomRepository extends JpaRepository<Showroom, Integer> {
             "WHERE s.ma_showroom = :maShowroom\n" +
             "GROUP BY nv.ma_nv\n", nativeQuery = true)
     List<DealerResponseAll> getAllDealerTheoMaShowroom(@Param("maShowroom") Integer maShowroom);
+    // kiểm tra xem admin đang login có được truy cập showroom này không
     @Query(value = "SELECT EXISTS (\n" +
             "SELECT 1\n" +
             "FROM showroom s\n" +
@@ -52,5 +51,14 @@ public interface ShowroomRepository extends JpaRepository<Showroom, Integer> {
             "AND qt.ma_tk = :maTK\n" +
             ") ", nativeQuery = true)
     Integer kiemTraQuyenTruyCapShowroomCuaAdmin(@Param("maShowroom") Integer maShowroom, @Param("maTK") Integer maTK);
-
+    // lấy các showroom mà admin đang login quản lý
+    @Query(value = "SELECT \n" +
+            "CONCAT('SR-', LPAD(s.ma_showroom, 3, '0')) AS maShowroom,\n" +
+            "s.trang_thai AS trangThai,\n" +
+            "s.ten_showroom AS tenShowroom,\n" +
+            "s.dia_chi AS diaChi\n" +
+            "FROM showroom s\n" +
+            "LEFT JOIN quan_tri_vien qt ON qt.ma_qt = s.ma_qt\n" +
+            "WHERE qt.ma_tk = :maTK", nativeQuery = true)
+    List<ShowroomResponse> getShowroomDuocQuanLyBoiAdminDangLogin(Integer maTK);
 }
