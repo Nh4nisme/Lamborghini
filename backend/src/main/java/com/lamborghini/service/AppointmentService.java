@@ -13,7 +13,10 @@ import com.lamborghini.dto.dealer.lichhen.request.RejectAppointmentRequest;
 import com.lamborghini.entity.*;
 import com.lamborghini.enums.LoaiLichHen;
 import com.lamborghini.enums.TrangThaiLichHen;
+import com.lamborghini.exception.BadRequestException;
+import com.lamborghini.exception.ForbiddenException;
 import com.lamborghini.exception.NotFoundException;
+import com.lamborghini.exception.UnauthorizedException;
 import com.lamborghini.repository.*;
 import com.lamborghini.service.authentication.EmailService;
 import lombok.RequiredArgsConstructor;
@@ -180,10 +183,10 @@ public class AppointmentService {
         LichHen lh = timLichCuaKhach(id, maTK);
 
         if (!dangHieuLuc(lh)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ hủy được lịch hẹn đang chờ hoặc đã xác nhận");
+            throw new BadRequestException("Chỉ hủy được lịch hẹn đang chờ hoặc đã xác nhận");
         }
         if (!lh.getThoiGianHen().isAfter(LocalDateTime.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã qua, không thể hủy");
+            throw new BadRequestException("Lịch hẹn đã qua, không thể hủy");
         }
 
         lh.setTrangThaiLichHen(TrangThaiLichHen.HUY);
@@ -199,22 +202,22 @@ public class AppointmentService {
         LichHen lh = timLichCuaKhach(id, maTK);
 
         if (!dangHieuLuc(lh)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ đổi được lịch hẹn đang chờ hoặc đã xác nhận");
+            throw new BadRequestException("Chỉ đổi được lịch hẹn đang chờ hoặc đã xác nhận");
         }
         if (lh.getThoiGianHen().isBefore(LocalDateTime.now().plusHours(24))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ đổi được lịch trước giờ hẹn ít nhất 24 giờ");
+            throw new BadRequestException("Chỉ đổi được lịch trước giờ hẹn ít nhất 24 giờ");
         }
 
         LocalDateTime thoiGianMoi = request != null ? request.thoiGianHen() : null;
         if (thoiGianMoi == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ngày giờ hẹn mới");
+            throw new BadRequestException("Vui lòng chọn ngày giờ hẹn mới");
         }
         // Giống form đặt lịch: ngày hẹn mới phải từ ngày mai trở đi
         if (!thoiGianMoi.toLocalDate().isAfter(LocalDate.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ngày hẹn mới phải từ ngày mai trở đi");
+            throw new BadRequestException("Ngày hẹn mới phải từ ngày mai trở đi");
         }
         if (thoiGianMoi.equals(lh.getThoiGianHen())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thời gian mới trùng với lịch hiện tại");
+            throw new BadRequestException("Thời gian mới trùng với lịch hiện tại");
         }
 
         lh.setThoiGianHen(thoiGianMoi);
@@ -231,7 +234,7 @@ public class AppointmentService {
         LichHen lh = timLichCuaDealer(id, nv);
 
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã được xử lý");
+            throw new BadRequestException("Lịch hẹn đã được xử lý");
         }
 
         lh.setNhanVien(nv);
@@ -248,12 +251,12 @@ public class AppointmentService {
         LichHen lh = timLichCuaDealer(id, nv);
 
         if (lh.getTrangThaiLichHen() != TrangThaiLichHen.CHO_XAC_NHAN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lịch hẹn đã được xử lý");
+            throw new BadRequestException("Lịch hẹn đã được xử lý");
         }
 
         String lyDo = request != null && request.lyDoTuChoi() != null ? request.lyDoTuChoi().trim() : "";
         if (lyDo.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do từ chối");
+            throw new BadRequestException("Vui lòng nhập lý do từ chối");
         }
 
         lh.setNhanVien(nv);
@@ -271,14 +274,14 @@ public class AppointmentService {
         long soLich = lichHenRepository.demLichCuaKhachTrongPhamViDealer(
                 maTaiKhoanKhach, nv.getMaNV(), nv.getShowroom().getMaShowroom());
         if (soLich == 0) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn chỉ xem được hồ sơ khách hàng của mình");
+            throw new ForbiddenException("Bạn chỉ xem được hồ sơ khách hàng của mình");
         }
     }
 
     //UC020: danh sách khách hàng theo mã Dealer, chỉ cho chính Dealer đó xem
     public List<KhachHangLichHen> getDanhSachKhachHangCuaDealer(Integer maNV, Integer maTK) {
         if (!timDealer(maTK).getMaNV().equals(maNV)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn chỉ xem được khách hàng của chính mình");
+            throw new ForbiddenException("Bạn chỉ xem được khách hàng của chính mình");
         }
         return lichHenRepository.getDanhSachKhachHangCuaDealer(maNV);
     }
@@ -287,14 +290,14 @@ public class AppointmentService {
 
     private TaiKhoan timTaiKhoan(Integer maTK) {
         return taiKhoanRepository.findById(maTK)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy tài khoản đang đăng nhập"));
+                .orElseThrow(() -> new UnauthorizedException("Không tìm thấy tài khoản đang đăng nhập"));
     }
 
     // Dealer đang đăng nhập phải là nhân viên của một showroom
     private NhanVien timDealer(Integer maTK) {
         NhanVien nv = nhanVienRepository.findByTaiKhoan_MaTaiKhoan(maTK);
         if (nv == null) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản chưa được gán vào showroom nào");
+            throw new ForbiddenException("Tài khoản chưa được gán vào showroom nào");
         }
         return nv;
     }
@@ -307,7 +310,7 @@ public class AppointmentService {
     private LichHen timLichCuaKhach(Integer id, Integer maTK) {
         LichHen lh = timLich(id);
         if (!timTaiKhoan(maTK).getEmail().equalsIgnoreCase(lh.getEmailLienHe())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xem lịch hẹn này");
+            throw new ForbiddenException("Bạn không có quyền xem lịch hẹn này");
         }
         return lh;
     }
@@ -318,7 +321,7 @@ public class AppointmentService {
         boolean cuaMinh = lh.getNhanVien() != null && lh.getNhanVien().getMaNV().equals(nv.getMaNV());
         boolean chuaAiNhan = lh.getNhanVien() == null && lh.getShowroom().getMaShowroom().equals(nv.getShowroom().getMaShowroom());
         if (!cuaMinh && !chuaAiNhan) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lịch hẹn không thuộc phạm vi của bạn");
+            throw new ForbiddenException("Lịch hẹn không thuộc phạm vi của bạn");
         }
         return lh;
     }

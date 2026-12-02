@@ -5,7 +5,8 @@ package com.lamborghini.service.authentication;
 import com.lamborghini.dto.event.MaXacThucEmailEvent;
 import com.lamborghini.dto.global.MessageResponse;
 import com.lamborghini.dto.dangky.reponse.VerifyEmailResponse;
-import com.lamborghini.exception.FieldValidationExcrption;
+import com.lamborghini.exception.BadRequestException;
+import com.lamborghini.exception.ConflictException;
 import com.lamborghini.repository.TaiKhoanRepository;
 import com.lamborghini.repository.XacThucEmailRepository;
 import com.lamborghini.util.TokenUtil;
@@ -46,7 +47,7 @@ public class EmailVerificationService {
         String email = chuanHoaEmail(emailRaw);
 
         if(taiKhoanRepository.existsByEmailIgnoreCase(email)) {
-            throw new FieldValidationExcrption("email", "Email đã được sử dụng");
+            throw new ConflictException("email", "Email đã được sử dụng");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -83,7 +84,7 @@ public class EmailVerificationService {
 
     }
 
-    @Transactional(noRollbackFor = FieldValidationExcrption.class)
+    @Transactional(noRollbackFor = BadRequestException.class)
     public VerifyEmailResponse xacNhanMa(String emailRaw, String code) {
         String email = chuanHoaEmail(emailRaw);
 
@@ -91,24 +92,29 @@ public class EmailVerificationService {
 
         LocalDateTime now = LocalDateTime.now();
 
+        if (x == null) {
+            throw new BadRequestException("code", "Chưa có mã xác thực nào được gửi tới email này");
+        }
+
+
         if(x.getXacThucLuc() != null) {
-            throw new FieldValidationExcrption("code", "Mã này đã được sử dụng. Hãy gửi lại mã mới nếu cần");
+            throw new BadRequestException("code", "Mã này đã được sử dụng. Hãy gửi lại mã mới nếu cần");
         }
 
         if(x.getHetHan().isBefore(now)) {
-            throw new FieldValidationExcrption("code", "Mã đã hết hạn. Vui lòng gửi lại mã mới");
+            throw new BadRequestException("code", "Mã đã hết hạn. Vui lòng gửi lại mã mới");
         }
 
         if(xacThucEmailRepository.tieuMotLanThu(x.getMaXacThuc(), TOI_DA_LAN_THU) == 0) {
-            throw new FieldValidationExcrption("code", "Mã đã nhập sai quá nhiều lần. Vui lòng gửi lại mã mới");
+            throw new BadRequestException("code", "Mã đã nhập sai quá nhiều lần. Vui lòng gửi lại mã mới");
         }
         if(!passwordEncoder.matches(code.trim(), x.getMaOTPHash())) {
-            throw new FieldValidationExcrption("code", "Mã xác thực không đúng");
+            throw new BadRequestException("code", "Mã xác thực không đúng");
         }
 
         String token = TokenUtil.taoToken();
         if(xacThucEmailRepository.danhDauDaXacThuc(x.getMaXacThuc(), now, TokenUtil.hamBam(token)) == 0) {
-            throw new FieldValidationExcrption("code", "Mã này đã được sử dụng");
+            throw new BadRequestException("code", "Mã này đã được sử dụng");
         }
         return new VerifyEmailResponse(email, token, HIEU_LUC_CHUNG_NHAN_PHUT, "Xác thực email thành công");
     }
@@ -118,21 +124,22 @@ public class EmailVerificationService {
         final String chuaXacThuc = "Vui lòng xác thực email trước khi đăng ký";
 
         if(token == null || token.isBlank()) {
-            throw new FieldValidationExcrption("email", chuaXacThuc);
+            throw new BadRequestException("email", chuaXacThuc);
         }
 
         XacThucEmail x = xacThucEmailRepository.findByTokenHash(TokenUtil.hamBam(token.trim()));
-        if(!x.getEmail().equalsIgnoreCase(email)) {
-            throw new FieldValidationExcrption("email", chuaXacThuc);
+
+        if(x == null || !x.getEmail().equalsIgnoreCase(email)) {
+            throw new BadRequestException("email", chuaXacThuc);
         }
         LocalDateTime now = LocalDateTime.now();
 
         if (x.getXacThucLuc().plusMinutes(HIEU_LUC_CHUNG_NHAN_PHUT).isBefore(now)) {
-            throw new FieldValidationExcrption("email", "Xác thực email đã hết hạn. Vui lòng xác thực lại");
+            throw new BadRequestException("email", "Xác thực email đã hết hạn. Vui lòng xác thực lại");
         }
 
         if (xacThucEmailRepository.danhDauDaDung(x.getMaXacThuc(), now) == 0) {
-            throw new FieldValidationExcrption("email", "Chứng nhận đã được sử dụng. Vui lòng xác thực lại email");
+            throw new BadRequestException("email", "Chứng nhận đã được sử dụng. Vui lòng xác thực lại email");
         }
 
     }

@@ -6,11 +6,10 @@ import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 import com.lamborghini.dto.cauhinh.reponse.ModelDetailResponse;
 import com.lamborghini.dto.cauhinh.reponse.XeCauHinhResponse;
 import com.lamborghini.dto.global.DongXeResponse;
-import com.lamborghini.entity.DongXe;
 import com.lamborghini.entity.PhuTungCoBan;
 import com.lamborghini.entity.Xe;
 import com.lamborghini.enums.TrangThaiDongXe;
-import com.lamborghini.exception.FieldValidationExcrption;
+import com.lamborghini.exception.NotFoundException;
 import com.lamborghini.repository.DongXeRepository;
 import com.lamborghini.repository.PhuTungCoBanRepository;
 import com.lamborghini.repository.XeRepository;
@@ -45,7 +44,7 @@ public class ModelService {
         // Phiên bản đại diện = phiên bản có maXe nhỏ nhất của dòng (Revuelto 1, Temerario 2, Huracán 3, Urus 8)
         Xe xe = xeRepository.findFirstByDongXe_MaDongXeOrderByMaXeAsc(maDongXe);
         if (xe == null) {
-            throw new FieldValidationExcrption("maDongXe", "Không tìm thấy xe thuộc dòng xe này");
+            throw new NotFoundException("maDongXe", "Không tìm thấy xe thuộc dòng xe này");
         }
         // Phụ tùng gắn với maXe, không phải maDongXe (Urus: maDongXe 4 nhưng maXe 8)
         List<PhuTungCoBan> danhSachPhuTung = phuTungCoBanRepository.findByXe_MaXe(xe.getMaXe());
@@ -66,7 +65,7 @@ public class ModelService {
     public XeResponse capNhatXeMotPhan(Integer maXe, CapNhatXeRequest request) {
         Xe xe = xeRepository.findByMaXe(maXe);
         if(xe == null) {
-            throw new FieldValidationExcrption("maXe","Không tìm thấy xe trùng khớp");
+            throw new NotFoundException("maXe", "Không tìm thấy xe trùng khớp");
         }
 
         // Chỉ update các field không null
