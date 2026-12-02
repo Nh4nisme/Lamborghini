@@ -5,7 +5,7 @@ import com.lamborghini.dto.admin.showroom.response.ShowroomResponse;
 import com.lamborghini.dto.admin.showroom.response.ShowroomDetailResponse;
 import com.lamborghini.dto.admin.taiKhoan.request.CapNhatCustomerRequest;
 import com.lamborghini.dto.admin.taiKhoan.response.CustomerResponseAll;
-import com.lamborghini.dto.admin.danhMucXe.request.SearchDanhMucXeRequest;
+
 import com.lamborghini.dto.admin.danhMucXe.response.DanhMucXeResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.PhuTungResponse;
 import com.lamborghini.dto.admin.danhMucXe.response.XeChiTietResponse;
@@ -122,8 +122,8 @@ public class AdminService {
     }
 
     // admin tìm kiếm xe trong phần danh mục xe của admin
-    public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(SearchDanhMucXeRequest req) {
-        List<Xe> danhSachXe = xeRepository.searchXeCuaDanhMucXeAdmin(req.keyword());
+    public List<DanhMucXeResponse> searchXeCuaDanhMucXeAdmin(String keyword) {
+        List<Xe> danhSachXe = xeRepository.searchXeCuaDanhMucXeAdmin(keyword);
 
         return danhSachXe.stream()
                 .map(x -> new DanhMucXeResponse(
