@@ -1,6 +1,5 @@
 package com.lamborghini.controller;
 
-import com.lamborghini.dto.tintuc.response.TinTucResponse;
 import com.lamborghini.entity.TinTuc;
 import com.lamborghini.service.BrandService;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +15,7 @@ public class BrandController {
     private final BrandService brandService;
 
     @GetMapping("/{maTinTuc}")
-    public TinTucResponse getTinTucTheoId(@PathVariable("maTinTuc") Integer maTinTuc) {
+    public TinTuc getTinTucTheoId(@PathVariable("maTinTuc") Integer maTinTuc) {
         return brandService.getTinTucTheoId(maTinTuc);
     }
 }
