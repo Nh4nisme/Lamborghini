@@ -182,9 +182,6 @@ export function Navbar() {
             <Link to="/search" className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Tìm kiếm">
               <Search className="w-5 h-5" />
             </Link>
-            <button className="p-2 text-lambo-primary hover:text-lambo-hover transition-colors" aria-label="Ngôn ngữ">
-              <Globe className="w-5 h-5" />
-            </button>
 
             <NotificationBell />
 

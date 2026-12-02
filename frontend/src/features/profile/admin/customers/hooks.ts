@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminCustomersApi } from './api'
 import { useAuth } from '../../../../contexts/AuthContext'
+import type {Customer} from "./types.ts";
 
 /**
  * UC030: Hook lấy danh sách customers
