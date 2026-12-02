@@ -2,7 +2,7 @@ package com.lamborghini.config;
 
 import com.lamborghini.repository.TokenBiThuHoiRepository;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -1,8 +1,12 @@
 package com.lamborghini.controller;
 
-import com.lamborghini.dto.lichhen.request.AppointmentRequest;
+import com.lamborghini.dto.customer.lichhen.request.AppointmentRequest;
+import com.lamborghini.dto.customer.lichhen.response.AppointmentListDTO;
+import com.lamborghini.dto.customer.lichhen.response.AppointmentResponse;
+import com.lamborghini.dto.dealer.lichhen.response.DealerAppointmentListDTO;
+import com.lamborghini.dto.dealer.lichhen.response.KhachHangLichHen;
 import com.lamborghini.dto.lichhen.response.*;
-import com.lamborghini.dto.lichhen.request.RejectAppointmentRequest;
+import com.lamborghini.dto.dealer.lichhen.request.RejectAppointmentRequest;
 import com.lamborghini.service.AppointmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

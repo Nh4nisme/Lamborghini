@@ -1,6 +1,6 @@
 package com.lamborghini.controller;
 
-import com.lamborghini.dto.lichhen.response.DealerCustomerDTO;
+import com.lamborghini.dto.dealer.lichhen.response.DealerCustomerDTO;
 import com.lamborghini.service.AppointmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

@@ -1,6 +1,6 @@
 package com.lamborghini.repository;
 
-import com.lamborghini.dto.lichhen.response.KhachHangLichHen;
+import com.lamborghini.dto.dealer.lichhen.response.KhachHangLichHen;
 import com.lamborghini.entity.LichHen;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,9 +26,7 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
 
     @Query("SELECT lh FROM LichHen lh WHERE lh.emailLienHe = :email ORDER BY lh.thoiGianHen DESC")
     List<LichHen> findByEmailLienHe(@Param("email") String email);
-    
-    @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe WHERE lh.showroom.maShowroom = :maShowroom ORDER BY lh.thoiGianHen DESC")
-    List<LichHen> findByShowroom(@Param("maShowroom") Integer maShowroom);
+
     
     // Lịch hẹn Dealer được thấy: do chính Dealer phụ trách, hoặc chưa ai nhận và thuộc showroom của Dealer
     @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe LEFT JOIN lh.nhanVien nv " +
@@ -38,9 +36,7 @@ public interface LichHenRepository extends JpaRepository<LichHen, Integer> {
 
     @Query("SELECT lh FROM LichHen lh JOIN FETCH lh.showroom JOIN FETCH lh.xe WHERE lh.maLichHen = :id")
     LichHen findByIdWithDetails(@Param("id") Integer id);
-    
-    @Query("SELECT DISTINCT lh FROM LichHen lh LEFT JOIN FETCH lh.khachHang kh LEFT JOIN FETCH kh.taiKhoan LEFT JOIN FETCH lh.xe x LEFT JOIN FETCH x.dongXe WHERE lh.showroom.maShowroom = :maShowroom ORDER BY lh.thoiGianHen DESC")
-    List<LichHen> findCustomersByShowroom(@Param("maShowroom") Integer maShowroom);
+
 
     // UC035: Admin xem danh sách toàn bộ yêu cầu/lịch hẹn, có phân trang, sắp xếp theo ngày gửi
     @Query("SELECT lh FROM LichHen lh " +

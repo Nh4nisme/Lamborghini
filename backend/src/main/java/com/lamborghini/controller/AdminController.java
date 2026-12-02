@@ -47,8 +47,6 @@ public class AdminController {
 
     private final AdminService adminService;
     private final ModelService modelService;
-    private final TaiKhoanRepository taiKhoanRepository;
-    private final TaiKhoanService taiKhoanService;
 
     // ------------ chức năng danh mục xe của admin -----------------------
     // lấy toàn bộ xe trong hệ thống

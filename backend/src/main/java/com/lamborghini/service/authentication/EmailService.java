@@ -24,7 +24,7 @@ import java.time.format.DateTimeFormatter;
 @Slf4j
 
 public class EmailService {
-    private final LichHenRepository lichHenRepository;
+
 
     private final JavaMailSender mailSender;
     private static final DateTimeFormatter GIO = DateTimeFormatter.ofPattern("HH:mm 'ngày' dd/MM/yyyy");

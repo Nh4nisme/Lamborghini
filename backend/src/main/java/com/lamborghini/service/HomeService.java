@@ -27,7 +27,7 @@ public class HomeService {
     private final XeRepository xeRepository;
     private final DongXeRepository dongXeRepository;
     private final TinTucRepository tinTucRepository;
-    private final ShowroomRepository showroomRepository;
+
 
 
 

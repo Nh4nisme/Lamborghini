@@ -1,4 +1,4 @@
-package com.lamborghini.utils;
+package com.lamborghini.util;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -26,26 +26,5 @@ public class CountryUtils {
                 .orElse(null);
     }
 
-    public static String getCountryCodeFromLocale(String localeTag) {
-
-        if (localeTag == null || localeTag.isBlank()) {
-            return "VN"; // quốc gia mặc định
-        }
-
-        Locale locale = Locale.forLanguageTag(localeTag);
-
-        String countryCode = locale.getCountry();
-
-        if (countryCode.isBlank()) {
-            return "VN";
-        }
-
-        // kiểm tra mã quốc gia có hợp lệ theo ISO hay không
-        if (!Arrays.asList(Locale.getISOCountries()).contains(countryCode)) {
-            return "VN";
-        }
-
-        return countryCode;
-    }
 
 }

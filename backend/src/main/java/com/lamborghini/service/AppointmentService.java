@@ -1,8 +1,14 @@
 package com.lamborghini.service;
 
-import com.lamborghini.dto.lichhen.request.AppointmentRequest;
+import com.lamborghini.dto.customer.lichhen.request.AppointmentRequest;
+import com.lamborghini.dto.customer.lichhen.response.AppointmentListDTO;
+import com.lamborghini.dto.customer.lichhen.response.AppointmentResponse;
+import com.lamborghini.dto.customer.lichhen.response.CauHinhLichHen;
+import com.lamborghini.dto.dealer.lichhen.response.DealerAppointmentListDTO;
+import com.lamborghini.dto.dealer.lichhen.response.DealerCustomerDTO;
+import com.lamborghini.dto.dealer.lichhen.response.KhachHangLichHen;
 import com.lamborghini.dto.lichhen.response.*;
-import com.lamborghini.dto.lichhen.request.RejectAppointmentRequest;
+import com.lamborghini.dto.dealer.lichhen.request.RejectAppointmentRequest;
 import com.lamborghini.entity.*;
 import com.lamborghini.enums.LoaiLichHen;
 import com.lamborghini.enums.TrangThaiLichHen;

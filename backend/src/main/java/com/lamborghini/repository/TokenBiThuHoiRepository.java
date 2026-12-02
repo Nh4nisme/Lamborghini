@@ -15,9 +15,4 @@ public interface TokenBiThuHoiRepository extends JpaRepository<TokenBiThuHoi, In
     // dùng để kiểm tra xem JWT đã bị thu hồi chưa
     boolean existsByMaDinhDanhToken(String jti);
 
-    @Modifying
-    @Transactional
-    @Query(value = "DELETE FROM token_bi_thu_hoi t\n" +
-            "WHERE t.thoi_gian_het_han < :now", nativeQuery = true)
-    void xoaTokenHetHan(@Param("now")LocalDateTime now);
 }
