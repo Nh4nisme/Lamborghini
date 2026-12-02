@@ -34,4 +34,8 @@ public interface ChiTietCauHinhRepository extends JpaRepository<ChiTietCauHinh, 
     List<String> findOptionJsonInRange(
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end);
+
+    //Son - UC029: lấy cột ma_tuy_chon (mảng JSON) của mọi bản cấu hình, để đếm một lần cho cả danh sách thay vì 1 truy vấn/tùy chọn
+    @Query("SELECT c.maTuyChon FROM ChiTietCauHinh c")
+    List<String> findAllMaTuyChon();
 }

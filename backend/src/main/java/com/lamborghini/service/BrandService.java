@@ -18,6 +18,7 @@ public class BrandService {
         TinTuc tinTuc = tinTucRepository.findById(maTinTuc).orElseThrow(() -> new NotFoundException("Không tìm thấy tin tức có id là: " + maTinTuc));
 
         return new TinTucResponse(
+                tinTuc.getMaTinTuc(),
                 tinTuc.getTieuDe(),
                 tinTuc.getNoiDung(),
                 tinTuc.getHinhAnh(),

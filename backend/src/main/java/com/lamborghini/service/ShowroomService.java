@@ -29,6 +29,7 @@ public class ShowroomService {
 
         return listShowroom.stream()
                 .map(s -> new ShowroomResponseGuest(
+                        s.getMaShowroom(),
                         s.getTenShowroom(),
                         s.getDiaChi(),
                         s.getKhuVuc(),

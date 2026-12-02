@@ -273,6 +273,8 @@ class AdminServiceTuyChonTest {
     void getDanhSachTuyChon_tatCaNhom_ganDungDanhSachXeChoTungTuyChon() {
         List<Object[]> capTuyChonXe = List.of(new Object[]{3, 1}, new Object[]{3, 2}, new Object[]{4, 1});
         when(xeTuyChonCauHinhRepository.findAllCapTuyChonXe()).thenReturn(capTuyChonXe);
+        // 3 bản cấu hình: tùy chọn 3 nằm trong 2 bản, tùy chọn 4 trong 1 bản (đếm 1 lần cho cả danh sách)
+        when(chiTietCauHinhRepository.findAllMaTuyChon()).thenReturn(List.of("[3,4,10]", "[3,13]", "[]"));
         when(tuyChonCauHinhRepository.findAllForAdmin(null))
                 .thenReturn(List.of(tuyChon(3, "Arancio Borealis"), tuyChon(4, "Nero Noctis"), tuyChon(5, "Bianco")));
 
@@ -282,6 +284,11 @@ class AdminServiceTuyChonTest {
         assertEquals(List.of(1, 2), ketQua.get(0).danhSachMaXe());
         assertEquals(List.of(1), ketQua.get(1).danhSachMaXe());
         assertEquals(List.of(), ketQua.get(2).danhSachMaXe());
+        assertEquals(2L, ketQua.get(0).soCauHinhDangDung());
+        assertEquals(1L, ketQua.get(1).soCauHinhDangDung());
+        assertEquals(0L, ketQua.get(2).soCauHinhDangDung());
         verify(tuyChonCauHinhRepository).findAllForAdmin(null);
+        // không còn đếm từng tùy chọn bằng 1 truy vấn riêng
+        verify(chiTietCauHinhRepository, never()).demSoCauHinhDungTuyChon(anyInt());
     }
 }

@@ -8,7 +8,7 @@ export interface Showroom {
     gioMoCua: string
     gioDongCua: string
     soDienThoai: string
-    trangThai: string
+    trangThaiShowroom: string
 }
 
 interface LocationDefinition {
@@ -254,6 +254,6 @@ export function adaptShowroomToUI(apiShowroom: Showroom): ShowroomStudy {
         lng: loc.lng,
         mapCoords: loc.mapCoords,
         officialUrl: 'https://www.lamborghini.com/en-en/dealerships',
-        trangThai: apiShowroom.trangThai,
+        trangThai: apiShowroom.trangThaiShowroom,
     }
 }

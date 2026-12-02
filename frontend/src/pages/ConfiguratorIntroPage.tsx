@@ -76,18 +76,25 @@ export default function ConfiguratorIntroPage() {
     } = useSharedConfiguration(shareCodeFromUrl)
 
     const [config, setConfig] = useState<CarConfiguration>(() => createDefaultConfig(carName))
+    const [activeCarId, setActiveCarId] = useState(carId)
 
-    // Reset base config when carId changes
+    // Chỉ reset toàn bộ cấu hình khi chuyển sang carId khác
+    if (activeCarId !== carId) {
+        setActiveCarId(carId)
+        setConfig(createDefaultConfig(carName))
+    }
+
+    // Khi carName vừa tải xong cho cùng carId: chỉ cập nhật tên xe và model 3D, giữ nguyên các tùy chọn đã áp dụng
     useEffect(() => {
+        if (!carName) return
         const modelUrl = getModelForCar(carName)?.url ?? null
-        const nextModelName = carName ?? 'Lamborghini'
         setConfig((prev) => {
-            if ((prev.customModelUrl ?? null) === modelUrl && prev.model === nextModelName) {
+            if ((prev.customModelUrl ?? null) === modelUrl && prev.model === carName) {
                 return prev
             }
-            return { ...createDefaultConfig(carName), model: nextModelName }
+            return { ...prev, model: carName, customModelUrl: modelUrl }
         })
-    }, [carId, carName])
+    }, [carName])
 
     // If URL code resolves to a different carId, reload into that carId's URL
     useEffect(() => {
