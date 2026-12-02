@@ -91,10 +91,6 @@ public class SecurityConfig {
                                 HttpMethod.DELETE,
                                 "/api/ai-assistant/session/**"
                         ).permitAll()
-                        // UC026, UC028: xem/xóa 1 xe, cho phép cả ADMIN lẫn ADMIN_QUAN_LY_SAN_PHAM vào,
-                        // cấp quyền chi tiết (SUPER_ADMIN / QUAN_LY_SAN_PHAM) kiểm tra bằng @PreAuthorize ở controller
-//                        .requestMatchers(HttpMethod.GET, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("SUPER_ADMIN")
-//                        .requestMatchers(HttpMethod.DELETE, "/api/admin/cars/{maXe:\\d+}").hasAnyRole("SUPER_ADMIN")
                         // theo vai trò
                         // UC012: khách hàng chỉ thao tác lịch hẹn của chính mình (service kiểm tra theo token)
                         .requestMatchers("/api/appointments/**").hasRole("CUSTOMER")

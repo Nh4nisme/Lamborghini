@@ -19,15 +19,6 @@ public interface DongXeRepository extends JpaRepository<DongXe, Integer> {
     // tìm tất cả dòng xe có trạng thái hiển thị sắp xếp theo tên dòng xe
     List<DongXe> findAllByTrangThaiOrderByTenDongXeAsc(TrangThaiDongXe trangThai);
 
-    // search của admin, tìm các dòng xe theo keyword
-    @Query(value = "SELECT d.*\n" +
-            "FROM dong_xe d\n" +
-            "WHERE \n" +
-            "LOWER(d.ten_dong_xe) LIKE LOWER(CONCAT('%', :keyword, '%'))\n" +
-            "OR LOWER(d.danh_muc) LIKE LOWER(CONCAT('%', :keyword, '%'))\n" +
-            "OR LOWER(d.trang_thai) LIKE LOWER(CONCAT('%', :keyword, '%'))", nativeQuery = true)
-    List<DongXe> adminSearchDongXe(@Param("keyword") String keyword);
-
     // tìm tất cả dòng xe có trạng thái hiển thị phục vụ riêng cho chức năng AI Assistant
     List<DongXe> findByTrangThai(TrangThaiDongXe trangThai);
 

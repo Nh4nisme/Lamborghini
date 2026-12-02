@@ -1,4 +1,4 @@
-package com.lamborghini.dto.lichhen.request;
+package com.lamborghini.dto.customer.lichhen.request;
 
 import com.lamborghini.enums.LoaiLichHen;
 

@@ -2,7 +2,7 @@ package com.lamborghini.service;
 
 import com.lamborghini.dto.admin.danhMucXe.request.CapNhatXeRequest;
 import com.lamborghini.dto.admin.danhMucXe.response.XeResponse;
-import com.lamborghini.dto.configuration.ModelDetailResponse;
+import com.lamborghini.dto.cauhinh.reponse.ModelDetailResponse;
 import com.lamborghini.entity.DongXe;
 import com.lamborghini.entity.PhuTungCoBan;
 import com.lamborghini.entity.Xe;

@@ -1,7 +1,7 @@
 package com.lamborghini.controller;
 
 
-import com.lamborghini.dto.configuration.ModelDetailResponse;
+import com.lamborghini.dto.cauhinh.reponse.ModelDetailResponse;
 import com.lamborghini.entity.DongXe;
 import com.lamborghini.service.ModelService;
 import lombok.RequiredArgsConstructor;

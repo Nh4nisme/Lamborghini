@@ -1,4 +1,4 @@
-package com.lamborghini.dto.lichhen.response;
+package com.lamborghini.dto.customer.lichhen.response;
 
 import java.time.LocalDateTime;
 

@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.security.core.parameters.P;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -52,7 +51,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
 
     Optional<TaiKhoan> findByMaTaiKhoanAndVaiTro(Integer maTaiKhoan, VaiTro vaiTro);
 
-    Optional<TaiKhoan> findByEmail(String email);
+
 
     // ------------------chức năng tài khoản của admin-------------------------------
     // lấy tất cả tài khoản có lịch hẹn liên quan đến showroom mà admin quản lý

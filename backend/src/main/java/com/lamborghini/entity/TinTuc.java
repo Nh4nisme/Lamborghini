@@ -41,7 +41,6 @@ public class TinTuc {
     @Enumerated(EnumType.STRING)
     private TrangThaiTinTuc trangThai;
 
-    // con @ManyToOneQuanTri
 
 
 }

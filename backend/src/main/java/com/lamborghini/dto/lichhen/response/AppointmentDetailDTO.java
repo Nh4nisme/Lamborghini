@@ -1,5 +1,7 @@
 package com.lamborghini.dto.lichhen.response;
 
+import com.lamborghini.dto.customer.lichhen.response.CauHinhLichHen;
+
 import java.time.LocalDateTime;
 
 public record AppointmentDetailDTO(
