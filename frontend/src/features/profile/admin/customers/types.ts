@@ -22,7 +22,7 @@ export interface ShowroomCustomerResponse {
     hoTen: string
     trangThai: string
     email: string
-    tenDealer: string
+    tenDealer: string | null
 }
 
 /**
