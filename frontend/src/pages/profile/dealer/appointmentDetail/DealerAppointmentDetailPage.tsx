@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ScrollToTop } from '../../../../components/feedback'
 
@@ -11,7 +10,6 @@ import { DealerAppointmentResponsePanel } from '../../../../features/profile/dea
 export default function DealerAppointmentDetailPage() {
     const { id = '' } = useParams()
     const { data, isLoading, isError } = useDealerAppointmentDetail(id)
-    const [noteDraft, setNoteDraft] = useState<string | null>(null)
 
     return (
         <div data-node-id="2018:5473" className="min-h-screen bg-lambo-bold-black pb-20 text-[#e5e5e5]">
@@ -43,11 +41,7 @@ export default function DealerAppointmentDetailPage() {
                             <DealerAppointmentResponsePanel detail={data} />
                         </div>
 
-                        <DealerAppointmentNote
-                            customerMessage={data.loiNhanKhachHang}
-                            note={noteDraft ?? data.ghiChuNoiBo}
-                            onNoteChange={setNoteDraft}
-                        />
+                        <DealerAppointmentNote customerMessage={data.loiNhanKhachHang} />
                     </>
                 )}
             </div>

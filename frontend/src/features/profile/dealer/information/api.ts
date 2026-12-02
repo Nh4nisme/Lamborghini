@@ -37,14 +37,17 @@ export const dealerProfileApi = {
         } as DealerProfileDTO
     },
 
-    updateDealerProfile: (payload: DealerProfileDTO) =>
-        authHttp<TaiKhoanResponse>('/profile', {
+    // PUT /profile chỉ trả thông tin tài khoản; ghép lại với hồ sơ đang có để cache ['dealer-profile'] giữ đủ trường
+    updateDealerProfile: async (payload: DealerProfileDTO): Promise<DealerProfileDTO> => {
+        const response = await authHttp<TaiKhoanResponse>('/profile', {
             method: 'PUT',
             body: JSON.stringify({
                 hoTen: payload.hoTen,
                 sdt: payload.soDienThoai,
             }),
-        }),
+        })
+        return { ...payload, hoTen: response.hoTen, email: response.email, soDienThoai: response.sdt }
+    },
 
     changeDealerPassword: (payload: ChangePasswordPayload) =>
         authHttp('/auth/profile/password', {

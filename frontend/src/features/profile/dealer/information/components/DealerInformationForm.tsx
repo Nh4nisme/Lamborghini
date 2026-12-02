@@ -32,15 +32,15 @@ export function DealerInformationForm({ initialValues }: DealerInformationFormPr
                     <Input id="maDealer" value={form.maDealer} readOnly />
                 </Field>
 
-                <Field id="email" label="Email công việc" required>
+                {/* Backend chỉ lưu họ tên và số điện thoại; các ô còn lại chỉ để xem */}
+                <Field id="email" label="Email công việc" hint="Email dùng để đăng nhập nên không thay đổi được.">
                     <div className="relative">
                         <Input
                             id="email"
                             type="email"
                             value={form.email}
-                            onChange={(e) => setField('email', e.target.value)}
-                            className="pr-12"
-                            required
+                            readOnly
+                            className="pr-12 cursor-not-allowed opacity-70"
                         />
                         <Mail className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-lambo-primary" aria-hidden="true" />
                     </div>
@@ -57,7 +57,7 @@ export function DealerInformationForm({ initialValues }: DealerInformationFormPr
                 </Field>
 
                 <Field id="chucDanh" label="Chức danh">
-                    <Input id="chucDanh" value={form.chucDanh} onChange={(e) => setField('chucDanh', e.target.value)} />
+                    <Input id="chucDanh" value={form.chucDanh} readOnly className="cursor-not-allowed opacity-70" />
                 </Field>
 
                 <div>
@@ -72,11 +72,12 @@ export function DealerInformationForm({ initialValues }: DealerInformationFormPr
                 </div>
 
                 <div className="md:col-span-2">
-                    <Field id="gioiThieuNgan" label="Giới thiệu ngắn">
+                    <Field id="gioiThieuNgan" label="Giới thiệu ngắn" hint="Liên hệ Admin để cập nhật phần giới thiệu.">
                         <Input
                             id="gioiThieuNgan"
                             value={form.gioiThieuNgan}
-                            onChange={(e) => setField('gioiThieuNgan', e.target.value)}
+                            readOnly
+                            className="cursor-not-allowed opacity-70"
                         />
                     </Field>
                 </div>
@@ -90,6 +91,15 @@ export function DealerInformationForm({ initialValues }: DealerInformationFormPr
                     Hủy
                 </Button>
             </div>
+
+            {updateMutation.isError && (
+                <p className="text-sm text-red-400">
+                    {updateMutation.error instanceof Error && updateMutation.error.message
+                        ? updateMutation.error.message
+                        : 'Không thể lưu thay đổi. Vui lòng thử lại sau.'}
+                </p>
+            )}
+            {updateMutation.isSuccess && <p className="text-sm text-lambo-hover">Đã lưu thay đổi.</p>}
         </form>
     )
 }

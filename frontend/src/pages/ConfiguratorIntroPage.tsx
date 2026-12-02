@@ -481,7 +481,9 @@ export default function ConfiguratorIntroPage() {
                     totalPriceVND={totalPriceVND}
                     onSaveAccount={handleSaveAccount}
                     onGuestSaveAndSendEmail={handleGuestSaveAndSendEmail}
-                    onRequestLogin={() => window.dispatchEvent(new CustomEvent('open-login-modal'))}
+                    onRequestLogin={() =>
+                        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+                    }
                 />
             </div>
         )

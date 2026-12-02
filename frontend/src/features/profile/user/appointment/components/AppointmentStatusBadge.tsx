@@ -9,6 +9,7 @@ const STATUS_STYLES: Record<string, { label: string; className: string; Icon: Lu
     DA_HUY: { label: 'Đã hủy', className: 'border-neutral-500 text-neutral-400', Icon: CircleX },
     HUY: { label: 'Đã hủy', className: 'border-neutral-500 text-neutral-400', Icon: CircleX },
     TU_CHOI: { label: 'Từ chối', className: 'border-red-500 text-red-400', Icon: CircleX },
+    QUA_HAN: { label: 'Quá hạn', className: 'border-neutral-500 text-neutral-400', Icon: TriangleAlert },
 }
 
 interface AppointmentStatusBadgeProps {

@@ -18,8 +18,10 @@ export default function AppointmentPage() {
     const [activeTab, setActiveTab] = useState<AppointmentTab>('UPCOMING')
     const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null)
 
+    // Xếp tab theo giờ hẹn so với lúc nhận dữ liệu: lịch đã qua không còn nằm ở "Sắp tới"
     const appointments = useMemo<Appointment[]>(() => {
-        return (data ?? []).map(adaptAppointment)
+        const now = new Date()
+        return (data ?? []).map((dto) => adaptAppointment(dto, now))
     }, [data])
 
     const counts = useMemo(() => {
@@ -77,7 +79,7 @@ export default function AppointmentPage() {
 
                 {!isLoading && !isError && visibleAppointments.length > 0 && (
                     <>
-                        {nextAppointment && <NextAppointmentCard appointment={nextAppointment} />}
+                        {nextAppointment && <NextAppointmentCard key={nextAppointment.id} appointment={nextAppointment} />}
 
                         <h2 className="mb-5 mt-10 font-barlow text-[22px] font-semibold text-lambo-secondary">
                             {activeTabConfig?.heading}
@@ -101,6 +103,7 @@ export default function AppointmentPage() {
             </div>
 
             <AppointmentDetailModal
+                key={selectedAppointment?.id ?? 'none'}
                 appointment={selectedAppointment}
                 onClose={() => setSelectedAppointment(null)}
             />

@@ -32,15 +32,15 @@ export function ProfileForm({ initialValues }: ProfileFormProps) {
                     <Input id="ten" value={form.ten} onChange={(e) => setField('ten', e.target.value)} required />
                 </Field>
 
-                <Field id="email" label="Email" required>
+                {/* Email là tên đăng nhập, backend không cho đổi nên chỉ hiển thị */}
+                <Field id="email" label="Email" hint="Email dùng để đăng nhập nên không thay đổi được.">
                     <div className="relative">
                         <Input
                             id="email"
                             type="email"
                             value={form.email}
-                            onChange={(e) => setField('email', e.target.value)}
-                            className="pr-12"
-                            required
+                            readOnly
+                            className="pr-12 cursor-not-allowed opacity-70"
                         />
                         <Mail className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-lambo-primary" aria-hidden="true" />
                     </div>
@@ -77,7 +77,11 @@ export function ProfileForm({ initialValues }: ProfileFormProps) {
             </div>
 
             {updateMutation.isError && (
-                <p className="text-sm text-red-400">Không thể lưu thay đổi. Vui lòng thử lại sau.</p>
+                <p className="text-sm text-red-400">
+                    {updateMutation.error instanceof Error && updateMutation.error.message
+                        ? updateMutation.error.message
+                        : 'Không thể lưu thay đổi. Vui lòng thử lại sau.'}
+                </p>
             )}
             {updateMutation.isSuccess && (
                 <p className="text-sm text-lambo-hover">Đã lưu thay đổi.</p>

@@ -193,7 +193,7 @@ export const TechnicalSpecsSection: React.FC<TechnicalSpecsSectionProps> = ({ ca
           {/* Footnote matching screenshot */}
           <div ref={footerRef} className="mt-8 pt-4 border-t border-[#242017]">
             <p className="text-[11px] text-[#666666] leading-relaxed">
-              Manufacturer figures shown for reference. Confirm local specifications. No price, battery, torque or electric range claims are made.
+              Manufacturer figures shown for reference. Confirm local specifications. No battery, torque or electric range claims are made.
             </p>
           </div>
         </div>

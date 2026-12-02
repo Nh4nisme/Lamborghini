@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthHeading, AuthLayout } from '../components/auth/AuthLayout'
 import { Checkbox, EmailField, PasswordField, PrimaryButton } from '../components/auth/Fields'
 import { useAuth } from '../contexts/AuthContext'
@@ -23,9 +23,17 @@ function GoogleIcon() {
   )
 }
 
+// Trang gọi tới (vd. configurator) truyền ?redirect=/duong-dan để đăng nhập xong quay lại.
+// Chỉ nhận đường dẫn nội bộ: bắt đầu bằng "/" nhưng không phải "//" hay "/\" (tránh chuyển sang trang ngoài).
+function trangSauDangNhap(redirect: string | null) {
+  return redirect && /^\/(?![/\\])/.test(redirect) ? redirect : '/my-space'
+}
+
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const sauDangNhap = trangSauDangNhap(searchParams.get('redirect'))
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -63,7 +71,7 @@ export default function LoginPage() {
 
     try {
       await loginWithGoogle(response.credential)
-      navigate('/my-space')
+      navigate(sauDangNhap)
     } catch (err: any) {
       setError(err.message || 'Đăng nhập Google thất bại')
     } finally {
@@ -90,7 +98,7 @@ export default function LoginPage() {
 
     try {
       await login(email, matKhau)
-      navigate('/my-space')
+      navigate(sauDangNhap)
     } catch (err: any) {
       setError(err.message || 'Đăng nhập thất bại')
     } finally {

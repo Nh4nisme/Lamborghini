@@ -31,15 +31,16 @@ const ModelShowcasePage: React.FC = () => {
   const navigate = useNavigate();
   const [isConfiguratorOpen, setIsConfiguratorOpen] = useState(false);
 
+  // Scroll to top khi đổi model. Hook phải gọi trước mọi lệnh return sớm,
+  // nếu không /models/abc -> /models/1 sẽ đổi số hook giữa 2 lần render và làm trắng trang.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [id]);
+
   // Invalid ID
   if (!id || isNaN(modelId)) {
     return <Navigate to="/models/1" replace />;
   }
-
-  // Scroll to top khi đổi model
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [id]);
 
   // Loading state
   if (isLoading) {

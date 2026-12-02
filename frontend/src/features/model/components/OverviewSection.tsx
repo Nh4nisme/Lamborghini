@@ -9,6 +9,7 @@ interface OverviewSectionProps {
 
 export const OverviewSection: React.FC<OverviewSectionProps> = ({ carData }) => {
   const stats = carData.stats;
+  const hasPrice = (carData.referencePrice ?? 0) > 0;
   const statsRef = useStaggerAnimation<HTMLDivElement>('.stat-card', {
     start: 'top 85%',
     once: true,
@@ -35,10 +36,28 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ carData }) => 
 
         {/* Introduction text */}
         <AnimatedSection animation="fadeUp" delay={0.2}>
-          <p className="text-sm sm:text-base text-[#a3a3a3] max-w-4xl font-normal leading-relaxed mb-12">
+          <p
+            className={`text-sm sm:text-base text-[#a3a3a3] max-w-4xl font-normal leading-relaxed ${
+              hasPrice ? 'mb-6' : 'mb-12'
+            }`}
+          >
             {carData.introduction}
           </p>
         </AnimatedSection>
+
+        {/* UC003: giá tham khảo của phiên bản đại diện */}
+        {hasPrice && (
+          <AnimatedSection animation="fadeUp" delay={0.25}>
+            <p className="mb-12 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-semibold text-[#8a7f68]">
+                Giá tham khảo từ
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-lambo-primary tracking-wide font-barlow">
+                {carData.referencePrice!.toLocaleString('vi-VN')} ₫
+              </span>
+            </p>
+          </AnimatedSection>
+        )}
 
         {/* 4 Key Stat Cards in a Grid */}
         <div ref={statsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
