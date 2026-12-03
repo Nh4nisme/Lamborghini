@@ -5,12 +5,7 @@ import type { ChatMessage } from '../types'
 import { ChatMessageItem } from './ChatMessageItem'
 import { RelatedInfoCard } from './RelatedInfoCard'
 
-interface ChatWindowProps {
-    showAfter?: number // Số pixel scroll trước khi hiện button (default: 400)
-}
-
-export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
-    const [isVisible, setIsVisible] = useState(false)
+export function ChatWindow() {
     const [isOpen, setIsOpen] = useState(false)
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [inputValue, setInputValue] = useState('')
@@ -20,19 +15,6 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
 
     const chatMutation = useChatMutation()
     const clearSessionMutation = useClearSessionMutation()
-
-    useEffect(() => {
-        const toggleVisibility = () => {
-            if (window.scrollY > showAfter) {
-                setIsVisible(true)
-            } else {
-                setIsVisible(false)
-            }
-        }
-
-        window.addEventListener('scroll', toggleVisibility)
-        return () => window.removeEventListener('scroll', toggleVisibility)
-    }, [showAfter])
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -47,10 +29,6 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
             inputRef.current?.focus()
         }
     }, [isOpen])
-
-    if (!isVisible) {
-        return null
-    }
 
     const handleSend = async () => {
         if (!inputValue.trim() || chatMutation.isPending) return
@@ -117,7 +95,7 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
         return (
             <button
                 onClick={() => setIsOpen(true)}
-                className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed text-lambo-bold-black rounded-full shadow-lg transition-all duration-300 flex items-center justify-center group"
+                className="fixed top-1/3 right-6 z-50 w-14 h-14 bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed text-lambo-bold-black rounded-full shadow-lg transition-all duration-300 flex items-center justify-center group"
                 aria-label="Mở chat AI"
             >
                 <MessageCircle className="w-6 h-6" />
@@ -127,7 +105,7 @@ export function ChatWindow({ showAfter = 400 }: ChatWindowProps) {
     }
 
     return (
-        <div className="fixed bottom-6 right-6 z-50 w-[400px] h-[600px] bg-lambo-dark-light border border-lambo-primary/30 rounded-lg shadow-2xl flex flex-col">
+        <div className="fixed top-1/3 right-6 z-50 w-[calc(100vw-3rem)] sm:w-[400px] h-[600px] max-h-[62vh] bg-lambo-dark-light border border-lambo-primary/30 rounded-lg shadow-2xl flex flex-col">
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-lambo-primary/30 bg-lambo-dark">
                 <div className="flex items-center gap-3">
