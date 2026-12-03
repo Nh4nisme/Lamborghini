@@ -41,7 +41,6 @@ const roleConfigs: Record<UserRole, {
       { icon: LayoutGrid, label: 'Lịch hẹn phụ trách', path: '/my-space/dealer/appointment' },
       { icon: Users, label: 'Khách hàng của tôi', path: '/my-space/dealer/my-customer' },
       { icon: Key, label: 'Hồ sơ Dealer', path: '/my-space/dealer/information' },
-      { icon: FileText, label: 'Thông tin showroom', path: '' },
     ]
   },
   admin: {
