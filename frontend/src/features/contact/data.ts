@@ -1,56 +1,56 @@
 export const pathways = [
   {
-    title: 'Customer Care',
-    description: 'Questions about ownership or your experience? Start with a personal enquiry.',
-    action: 'Write to us',
+    title: 'Chăm sóc khách hàng',
+    description: 'Bạn có thắc mắc về quá trình sở hữu hoặc trải nghiệm? Hãy bắt đầu bằng một yêu cầu tư vấn riêng.',
+    action: 'Gửi yêu cầu',
     href: '#enquiry',
   },
   {
-    title: 'Your Showroom',
-    description: 'Discuss models, personalization and local services with a showroom.',
-    action: 'Find a showroom',
+    title: 'Showroom gần bạn',
+    description: 'Trao đổi trực tiếp với showroom về các dòng xe, cá nhân hóa và dịch vụ hậu mãi.',
+    action: 'Tìm showroom',
     to: '/showroom',
   },
   {
-    title: 'Privacy & Personal Data',
-    description: 'Access privacy information and the personal data request pathway.',
-    action: 'Privacy request',
+    title: 'Quyền riêng tư & Dữ liệu cá nhân',
+    description: 'Tìm hiểu thông tin bảo mật và kênh tiếp nhận yêu cầu liên quan đến dữ liệu cá nhân.',
+    action: 'Yêu cầu bảo mật',
     href: '#enquiry',
   },
 ]
 
 export const cultureResources = [
   {
-    title: 'Museum',
-    description: 'Discover the collection and plan a visit to the world of heritage.',
-    action: 'Explore the museum',
+    title: 'Bảo tàng Lamborghini',
+    description: 'Khám phá bộ sưu tập huyền thoại và lên kế hoạch tham quan thế giới di sản.',
+    action: 'Khám phá bảo tàng',
   },
   {
     title: 'Polo Storico',
-    description: 'Discover the heritage preservation and historic vehicle pathway.',
-    action: 'Discover Polo Storico',
+    description: 'Tìm hiểu bộ phận bảo tồn di sản và phục chế các dòng xe lịch sử.',
+    action: 'Khám phá Polo Storico',
   },
   {
     title: 'Unica',
-    description: 'Explore the registration pathway for the connected owner community.',
-    action: 'Unica registration',
+    description: 'Khám phá cổng kết nối dành riêng cho cộng đồng chủ sở hữu Lamborghini.',
+    action: 'Đăng ký Unica',
   },
 ]
 
 export const faqs = [
   {
-    question: 'How do I arrange a showroom consultation?',
+    question: 'Làm thế nào để đặt lịch tư vấn tại showroom?',
     answer:
-      'Use the dealership experience to choose a location and indicate your interests. In this study, all locator results are placeholders and no appointment is booked.',
+      'Bạn có thể chọn showroom và điền thông tin nhu cầu ở biểu mẫu phía trên hoặc sử dụng trang tìm kiếm showroom để đặt lịch hẹn trực tiếp.',
   },
   {
-    question: 'Where can I confirm local specifications?',
+    question: 'Tôi có thể xác nhận thông số kỹ thuật theo thị trường ở đâu?',
     answer:
-      'Local specifications and consumption information must be confirmed with official Lamborghini channels for your market.',
+      'Thông số kỹ thuật và mức tiêu thụ nhiên liệu theo từng thị trường được xác nhận chính thức qua hệ thống showroom và kênh phân phối ủy quyền của Lamborghini.',
   },
   {
-    question: 'How do I make a privacy request?',
+    question: 'Làm thế nào để gửi yêu cầu về quyền riêng tư dữ liệu?',
     answer:
-      'Privacy requests are routed through the Privacy & Personal Data pathway above. This study does not process them.',
+      'Bạn có thể gửi yêu cầu qua mục Quyền riêng tư & Dữ liệu cá nhân ở trên hoặc điền trực tiếp vào biểu mẫu liên hệ để được hỗ trợ.',
   },
 ]

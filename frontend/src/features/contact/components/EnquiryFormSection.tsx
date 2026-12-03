@@ -142,8 +142,8 @@ export function EnquiryFormSection() {
 
   return (
     <section id="enquiry" data-node-id="8:48201" className="mx-auto max-w-[1440px] scroll-mt-24 px-6 py-20 lg:px-[120px]">
-      <Eyebrow>Your enquiry / Đặt lịch hẹn</Eyebrow>
-      <SectionHeading className="mt-4">Tell us what&apos;s next.</SectionHeading>
+      <Eyebrow>Yêu cầu tư vấn / Đặt lịch hẹn</Eyebrow>
+      <SectionHeading className="mt-4">Chia sẻ nhu cầu của bạn.</SectionHeading>
       <p className="mt-6 text-lg leading-7 text-lambo-secondary">
         Đặt lịch tư vấn hoặc lái thử tại showroom. Chuyên viên của showroom sẽ xác nhận lịch hẹn qua email.
       </p>

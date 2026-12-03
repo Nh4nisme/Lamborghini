@@ -22,9 +22,9 @@ export function HeroSection({ eyebrow, subtitle, disclaimer, backgroundImage }: 
               {eyebrow}
             </div>
             <h1 className="text-5xl sm:text-7xl lg:text-[80px] lg:leading-[80px] font-bold uppercase text-lambo-secondary tracking-[-0.01em] leading-[0.95] font-barlow">
-              NINE MINDS.
+              CHÍN TÂM HUYẾT.
               <br />
-              ONE DIGITAL VISION.
+              MỘT TẦM NHÌN SỐ.
             </h1>
           </div>
 
@@ -58,9 +58,9 @@ export function HeroSection({ eyebrow, subtitle, disclaimer, backgroundImage }: 
             </div>
           </div>
           <div className="text-xs font-semibold leading-4 tracking-[0.08em] text-lambo-hover uppercase sm:text-right font-[Barlow,sans-serif]">
-            DESIGN × DEVELOPMENT
+            THIẾT KẾ × PHÁT TRIỂN
             <br />
-            BUILT WITH INTENT
+            KIẾN TẠO VỚI TÂM HUYẾT
           </div>
         </div>
       </div>

@@ -7,15 +7,14 @@ export function ContactIntroduction() {
       data-node-id="8:48184"
       className="mx-auto max-w-[1440px] px-6 py-24 lg:px-[120px]"
     >
-      <Eyebrow>Contact</Eyebrow>
+      <Eyebrow>Liên hệ</Eyebrow>
       <SectionHeading className="mt-4 text-[48px] leading-[52px] md:text-[80px] md:leading-[80px]">
-        Here to help
+        Luôn sẵn sàng
         <br />
-        you go beyond.
+        đồng hành cùng bạn.
       </SectionHeading>
       <p className="mt-8 max-w-[680px] text-lg leading-7 text-lambo-secondary">
-        From your first question to the next chapter of ownership, find the right place to begin. Contact
-        headquarters, explore customer care or make a personal enquiry.
+        Từ câu hỏi đầu tiên đến chương tiếp theo trong hành trình sở hữu, hãy chọn điểm khởi đầu phù hợp. Liên hệ trụ sở chính, khám phá dịch vụ chăm sóc khách hàng hoặc đặt lịch tư vấn riêng.
       </p>
     </section>
   )
