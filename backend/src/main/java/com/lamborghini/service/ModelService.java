@@ -13,8 +13,10 @@ import com.lamborghini.exception.NotFoundException;
 import com.lamborghini.repository.DongXeRepository;
 import com.lamborghini.repository.PhuTungCoBanRepository;
 import com.lamborghini.repository.XeRepository;
+import com.lamborghini.service.AIAssistant.VectorIndexEvent;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,6 +29,7 @@ public class ModelService {
     private final DongXeRepository dongXeRepository;
     private final XeRepository xeRepository;
     private final PhuTungCoBanRepository phuTungCoBanRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
 
 
@@ -114,6 +117,7 @@ public class ModelService {
         }
 
         Xe xeDuocCapNhat = xeRepository.save(xe);
+        eventPublisher.publishEvent(VectorIndexEvent.upsert(VectorIndexEvent.EntityType.XE, xeDuocCapNhat.getMaXe()));
 
         return new XeResponse(
                 xeDuocCapNhat.getMaXe(),

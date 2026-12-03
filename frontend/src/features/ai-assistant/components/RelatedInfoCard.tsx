@@ -6,6 +6,10 @@ interface RelatedInfoCardProps {
     info: ThongTinLienQuan
 }
 
+/**
+ * Thẻ hiển thị thông tin liên quan (dòng xe, phiên bản xe, tin tức, showroom)
+ * bên dưới câu trả lời của AI, cho phép người dùng nhấp để điều hướng trực tiếp tới trang chi tiết.
+ */
 export function RelatedInfoCard({ info }: RelatedInfoCardProps) {
     const getIcon = () => {
         switch (info.type) {

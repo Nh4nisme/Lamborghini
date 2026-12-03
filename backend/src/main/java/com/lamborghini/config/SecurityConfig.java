@@ -84,8 +84,7 @@ public class SecurityConfig {
                         .requestMatchers( // Công khai cho guest
                                 HttpMethod.POST,
                                 "/api/appointment",
-                                "/api/configuration/**",
-                                "/api/ai-assistant/chat"
+                                "/api/configuration/**"
                         ).permitAll()
                         .requestMatchers( // AI Assistant - DELETE session
                                 HttpMethod.DELETE,

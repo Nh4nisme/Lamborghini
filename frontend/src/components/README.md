@@ -30,12 +30,10 @@ import { AnimatedSection, InfoBanner, FeaturedModelsCarousel, NextChapterCTA } f
 Components cho feedback người dùng và utilities:
 - `LoadingScreen.tsx` - Màn hình loading với logo animation
 - `ScrollToTop.tsx` - Button scroll to top
-- `Chatbot.tsx` - Chatbot component
-- `Chatbot.README.md` - Hướng dẫn sử dụng Chatbot
 
 **Import:**
 ```typescript
-import { LoadingScreen, ScrollToTop, Chatbot } from '@/components/feedback'
+import { LoadingScreen, ScrollToTop } from '@/components/feedback'
 ```
 
 ## 📁 ui/
