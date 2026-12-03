@@ -73,7 +73,7 @@ export default function AppointmentPage() {
 
                 {!isLoading && !isError && visibleAppointments.length === 0 && (
                     <div className="border border-lambo-pressed bg-lambo-tertiary p-6 text-sm text-lambo-hover">
-                        Không có data
+                        {activeTabConfig?.emptyText}
                     </div>
                 )}
 
