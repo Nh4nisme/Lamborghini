@@ -1,19 +1,14 @@
 import { http } from '../../api/http'
-import type { ChatRequest, ChatResponse } from './types'
 
+/** Các hàm giao tiếp API Backend cho tính năng AI Assistant. */
 export const aiAssistantApi = {
-    chat: (request: ChatRequest) =>
-        http<ChatResponse>('/ai-assistant/chat', {
-            method: 'POST',
-            body: JSON.stringify(request),
-        }),
-
+    /** Xóa lịch sử hội thoại của phiên chat hiện tại trên server (ChatMemory). */
     clearSession: (sessionId: string) =>
         http<void>(`/ai-assistant/session/${sessionId}`, {
             method: 'DELETE',
         }),
 
-    // Streaming endpoint - trả về EventSource để nhận data streaming
+    /** Tạo URL cho kết nối Server-Sent Events (EventSource) để nhận phản hồi AI theo luồng. */
     getChatStreamUrl: (message: string, sessionId: string) => {
         const params = new URLSearchParams({ message, sessionId })
         return `/api/ai-assistant/chat/stream?${params}`

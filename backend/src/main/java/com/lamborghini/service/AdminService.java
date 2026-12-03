@@ -40,7 +40,9 @@ import com.lamborghini.entity.Xe;
 import com.lamborghini.enums.VaiTro;
 import com.lamborghini.repository.*;
 import lombok.RequiredArgsConstructor;
+import com.lamborghini.service.AIAssistant.VectorIndexEvent;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,6 +75,7 @@ public class AdminService {
     private final ThongBaoRepository thongBaoRepository;
     private final ThongBaoService thongBaoService;
     private final TuyChonCauHinhRepository tuyChonCauHinhRepository; // UC029: tùy chọn cấu hình
+    private final ApplicationEventPublisher eventPublisher;
 
 
     // =============== Chức năng Danh mục xe ===============
@@ -182,6 +185,7 @@ public class AdminService {
         // phu_tung_co_ban tự xóa theo (ON DELETE CASCADE), xe_tuy_chon_cau_hinh thì phải xóa tay
         xeTuyChonCauHinhRepository.deleteByXe_MaXe(maXe);
         xeRepository.delete(xe);
+        eventPublisher.publishEvent(VectorIndexEvent.delete(VectorIndexEvent.EntityType.XE, maXe));
         log.info("Đã xóa xe với ID: {}", maXe);
     }
 
@@ -455,6 +459,7 @@ public class AdminService {
         }
 
         showroom = showroomRepository.save(showroom);
+        eventPublisher.publishEvent(VectorIndexEvent.upsert(VectorIndexEvent.EntityType.SHOWROOM, showroom.getMaShowroom()));
 
         // Trả về chi tiết showroom sau khi cập nhật
         return getShowroomDetail(showroom.getMaShowroom(), maTaiKhoan);

@@ -5,6 +5,7 @@ interface ChatMessageItemProps {
     message: ChatMessage
 }
 
+/** Hiển thị một bong bóng tin nhắn (người dùng bên phải, trợ lý AI bên trái) kèm thời gian gửi. */
 export function ChatMessageItem({ message }: ChatMessageItemProps) {
     const isUser = message.role === 'user'
 
