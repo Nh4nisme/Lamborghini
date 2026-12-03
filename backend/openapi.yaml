@@ -1,0 +1,4114 @@
+openapi: 3.0.3
+info:
+  title: Lamborghini Vietnam Backend API
+  version: 1.0.0
+  description: |
+    Tài liệu OpenAPI 3.0 hoàn chỉnh cho hệ thống Backend Lamborghini Vietnam (Spring Boot).
+    Bao gồm các nhóm API: Xác thực, Trang chủ & Tìm kiếm, Dòng xe & Thương hiệu, Showroom,
+    Cấu hình xe (Configurator), Lịch hẹn (Khách hàng & Dealer), Hồ sơ & Tài khoản,
+    Thông báo, Trợ lý AI (RAG + Gemini) và Quản trị Admin & Thống kê.
+
+    **Hướng dẫn sử dụng Bearer Token trên Swagger UI:**
+    1. Gọi `POST /api/auth/login` để lấy `accessToken`.
+    2. Nhấn nút **Authorize** ở góc trên bên phải và dán `accessToken` (không cần gõ chữ `Bearer `, Swagger tự thêm).
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+
+tags:
+  - name: Auth
+    description: Đăng ký, xác thực email, đăng nhập, đăng xuất và đổi mật khẩu
+  - name: Home
+    description: Trang chủ, dòng xe nổi bật, tin tức mới nhất và tìm kiếm xe
+  - name: Model
+    description: Danh sách dòng xe và chi tiết mẫu xe
+  - name: Brand
+    description: Chi tiết tin tức / sự kiện / giải thưởng
+  - name: Showroom
+    description: Danh sách showroom công khai cho khách
+  - name: Configurator
+    description: Tùy chỉnh cấu hình xe, lưu cấu hình và chia sẻ cấu hình
+  - name: Appointments (Customer)
+    description: Đặt lịch hẹn (guest/customer) và quản lý lịch hẹn cá nhân
+  - name: Appointments (Dealer)
+    description: Xử lý lịch hẹn và xem danh sách khách hàng của Dealer
+  - name: Profile & Accounts
+    description: Hồ sơ cá nhân và API quản lý tài khoản (/api/taikhoan)
+  - name: Notifications
+    description: Thông báo trong hệ thống
+  - name: AI Assistant
+    description: Trợ lý ảo AI Lamborghini (chat, stream SSE, quản lý phiên, reindex Vector Store)
+  - name: Admin - Cars & Options
+    description: Quản lý danh mục xe và tùy chọn cấu hình (SUPER_ADMIN)
+  - name: Admin - Appointments
+    description: Quản lý, phân công và điều chuyển lịch hẹn
+  - name: Admin - Customers & Dealers
+    description: Quản lý tài khoản Customer và Dealer
+  - name: Admin - Showrooms
+    description: Quản lý Showroom và danh sách Dealer theo showroom
+  - name: Admin - Statistics
+    description: Thống kê báo cáo theo Quý/Năm và xuất PDF
+
+paths:
+  # ==================== AUTH ====================
+  /api/auth/email-verification/send:
+    post:
+      tags: [Auth]
+      summary: Gửi mã OTP xác thực email đăng ký
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendCodeRequest'
+      responses:
+        '200':
+          description: Đã gửi mã OTP tới email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Email đã được sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '429':
+          description: Gửi lại quá nhanh (<60s) hoặc vượt giới hạn 5 lần/giờ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/auth/email-verification/confirm:
+    post:
+      tags: [Auth]
+      summary: Xác nhận mã OTP email để nhận token đăng ký
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmCodeRequest'
+      responses:
+        '200':
+          description: Xác thực email thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyEmailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Đăng ký tài khoản khách hàng mới
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Đăng ký thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Email đã được sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập bằng email và mật khẩu
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Sai thông tin đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Tài khoản bị khóa bởi quản trị viên
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '423':
+          description: Tài khoản bị khóa tạm thời 60 giây do nhập sai mật khẩu quá 5 lần
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/auth/google:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập bằng Google ID Token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+      responses:
+        '200':
+          description: Đăng nhập Google thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Token Google không hợp lệ hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '423':
+          description: Tài khoản bị khóa tạm thời
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Lấy thông tin cơ bản của người dùng hiện tại từ JWT
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Thông tin tài khoản từ token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthMeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/profile/password:
+    put:
+      tags: [Auth]
+      summary: Đổi mật khẩu (dành cho tài khoản đang đăng nhập / Dealer)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Đổi mật khẩu thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePasswordResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '423':
+          description: Bị khóa tạm 60 giây do nhập sai mật khẩu hiện tại quá 5 lần
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Đăng xuất và thu hồi JWT hiện tại
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Đăng xuất thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ==================== HOME ====================
+  /api/home:
+    get:
+      tags: [Home]
+      summary: Lấy dữ liệu trang chủ (dòng xe nổi bật + tin tức mới nhất)
+      security: []
+      parameters:
+        - name: soDongXe
+          in: query
+          schema:
+            type: integer
+            default: 3
+        - name: soTinTuc
+          in: query
+          schema:
+            type: integer
+            default: 3
+      responses:
+        '200':
+          description: Dữ liệu trang chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeResponse'
+
+  /api/home/dongxe/{limit}:
+    get:
+      tags: [Home]
+      summary: Lấy danh sách dòng xe nổi bật theo giới hạn (tối đa 12)
+      security: []
+      parameters:
+        - name: limit
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách dòng xe nổi bật
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DongXeResponse'
+
+  /api/home/tintuc/{limit}:
+    get:
+      tags: [Home]
+      summary: Lấy danh sách tin tức mới nhất theo giới hạn (tối đa 12)
+      security: []
+      parameters:
+        - name: limit
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách tin tức mới nhất
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TinTucHomeResponse'
+
+  /api/home/search:
+    get:
+      tags: [Home]
+      summary: Tìm kiếm xe theo dòng xe, từ khóa phiên bản và khoảng giá (UC007)
+      security: []
+      parameters:
+        - name: maDongXe
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: maxPrice
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Danh sách xe khớp điều kiện
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/XeCauHinhResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ==================== MODEL ====================
+  /api/model/getAllDongXe:
+    get:
+      tags: [Model]
+      summary: Lấy tất cả dòng xe đang hiển thị
+      security: []
+      responses:
+        '200':
+          description: Danh sách dòng xe
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DongXeResponse'
+
+  /api/model/{maDongXe}/modeldetail:
+    get:
+      tags: [Model]
+      summary: Lấy chi tiết mẫu xe đại diện và phụ tùng cơ bản theo mã dòng xe
+      security: []
+      parameters:
+        - name: maDongXe
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết mẫu xe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== BRAND ====================
+  /api/brand/{maTinTuc}:
+    get:
+      tags: [Brand]
+      summary: Lấy chi tiết tin tức / sự kiện / giải thưởng theo ID (UC006)
+      security: []
+      parameters:
+        - name: maTinTuc
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết tin tức
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TinTucBrandResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== SHOWROOM ====================
+  /api/showroom:
+    get:
+      tags: [Showroom]
+      summary: Lấy toàn bộ showroom đang hoạt động (UC005)
+      security: []
+      responses:
+        '200':
+          description: Danh sách showroom
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShowroomResponseGuest'
+
+  # ==================== CONFIGURATOR ====================
+  /api/configuration/{maXe}:
+    get:
+      tags: [Configurator]
+      summary: Lấy thông tin xe để cấu hình theo mã xe (UC003)
+      security: []
+      parameters:
+        - name: maXe
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thông tin xe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/XeCauHinhResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/configuration/{maXe}/color:
+    get:
+      tags: [Configurator]
+      summary: Lấy danh sách màu sơn của xe theo loại màu
+      security: []
+      parameters:
+        - name: maXe
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: loaiMau
+          in: query
+          required: true
+          schema:
+            type: string
+          example: Metallic
+      responses:
+        '200':
+          description: Danh sách màu sơn
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TuyChonCauHinhResponse'
+
+  /api/configuration/{maXe}/options:
+    get:
+      tags: [Configurator]
+      summary: Lấy danh sách tùy chọn của xe theo mã nhóm tùy chọn (UC004)
+      security: []
+      parameters:
+        - name: maXe
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: maNhomTuyChon
+          in: query
+          required: true
+          description: "1: Màu sơn, 2: Mâm xe, 3: Nội thất, 4: Phanh, 5: Gói tùy chọn, 6: Lốp xe"
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách tùy chọn
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TuyChonCauHinhResponse'
+
+  /api/configuration/save:
+    post:
+      tags: [Configurator]
+      summary: Lưu bản cấu hình xe (UC014)
+      description: Cho phép guest hoặc người dùng đã đăng nhập (JWT tùy chọn).
+      security:
+        - {}
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LuuCauHinhRequest'
+      responses:
+        '200':
+          description: Lưu cấu hình thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LuuCauHinhResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Tên cấu hình đã tồn tại trong tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/configuration/my:
+    get:
+      tags: [Configurator]
+      summary: Lấy danh sách cấu hình đã lưu của tài khoản đang đăng nhập (UC014)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách cấu hình đã lưu
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CauHinhResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/configuration/send-share-email:
+    post:
+      tags: [Configurator]
+      summary: Gửi mã chia sẻ cấu hình qua email cho guest (UC014)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LuuCauHinhEmailRequest'
+      responses:
+        '200':
+          description: Đã gửi email chứa mã chia sẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/configuration/share/{maChiaSe}:
+    get:
+      tags: [Configurator]
+      summary: Xem chi tiết cấu hình theo mã chia sẻ (UC004)
+      security: []
+      parameters:
+        - name: maChiaSe
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Chi tiết cấu hình được chia sẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChiTietChiaSeResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== APPOINTMENTS (CUSTOMER) ====================
+  /api/appointment:
+    post:
+      tags: [Appointments (Customer)]
+      summary: Đặt lịch lái thử / tư vấn (UC008)
+      description: Hỗ trợ cả guest (không cần JWT) và khách hàng đã đăng nhập (kèm JWT).
+      security:
+        - {}
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentRequest'
+      responses:
+        '200':
+          description: Đặt lịch thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/appointments/my:
+    get:
+      tags: [Appointments (Customer)]
+      summary: Lấy danh sách lịch hẹn của khách hàng đang đăng nhập (UC012)
+      description: Yêu cầu vai trò `CUSTOMER`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách lịch hẹn của khách
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppointmentListDTO'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/appointments/{id}:
+    get:
+      tags: [Appointments (Customer)]
+      summary: Xem chi tiết lịch hẹn của chính khách hàng (UC012)
+      description: Yêu cầu vai trò `CUSTOMER`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết lịch hẹn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentDetailDTO'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Appointments (Customer)]
+      summary: Đổi thời gian lịch hẹn của chính khách hàng (UC012)
+      description: Yêu cầu vai trò `CUSTOMER`. Chỉ đổi được trước giờ hẹn ít nhất 24 giờ.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescheduleAppointmentRequest'
+      responses:
+        '200':
+          description: Đổi lịch thành công (trạng thái quay về CHO_XAC_NHAN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentDetailDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/appointments/{id}/cancel:
+    put:
+      tags: [Appointments (Customer)]
+      summary: Hủy lịch hẹn của chính khách hàng (UC012)
+      description: Yêu cầu vai trò `CUSTOMER`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Hủy lịch thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentDetailDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== APPOINTMENTS (DEALER) ====================
+  /api/dealer/appointments:
+    get:
+      tags: [Appointments (Dealer)]
+      summary: Lấy danh sách lịch hẹn của Dealer hoặc chưa phân công tại showroom (UC017)
+      description: Yêu cầu vai trò `DEALER`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách lịch hẹn
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DealerAppointmentListDTO'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/dealer/appointments/{id}:
+    get:
+      tags: [Appointments (Dealer)]
+      summary: Xem chi tiết lịch hẹn trong phạm vi của Dealer (UC018)
+      description: Yêu cầu vai trò `DEALER`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết lịch hẹn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentDetailDTO'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/appointment/dealer/{id}/confirm:
+    put:
+      tags: [Appointments (Dealer)]
+      summary: Dealer xác nhận lịch hẹn (UC019)
+      description: Yêu cầu vai trò `DEALER`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Xác nhận lịch hẹn thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentDetailDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/appointment/dealer/{id}/reject:
+    put:
+      tags: [Appointments (Dealer)]
+      summary: Dealer từ chối lịch hẹn kèm lý do (UC019)
+      description: Yêu cầu vai trò `DEALER`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectAppointmentRequest'
+      responses:
+        '200':
+          description: Từ chối lịch hẹn thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentDetailDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/appointment/dealer/{id}/customers:
+    get:
+      tags: [Appointments (Dealer)]
+      summary: Lấy danh sách khách hàng theo mã nhân viên Dealer (UC020)
+      description: Yêu cầu vai trò `DEALER`. Tham số `id` là `maNV` của chính Dealer đang đăng nhập.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Mã nhân viên (maNV) của Dealer
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách khách hàng của Dealer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KhachHangLichHen'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/customer/dealer:
+    get:
+      tags: [Appointments (Dealer)]
+      summary: Lấy danh sách khách hàng (gồm khách vãng lai, khử trùng theo email) của Dealer đang đăng nhập (UC020)
+      description: Yêu cầu vai trò `DEALER`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách khách hàng của Dealer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DealerCustomerDTO'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ==================== PROFILE & ACCOUNTS ====================
+  /api/profile:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy hồ sơ của người dùng đang đăng nhập (UC013/UC021)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Thông tin tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Profile & Accounts]
+      summary: Cập nhật hồ sơ cá nhân của chính mình (CUSTOMER / DEALER) (UC013/UC021)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Cập nhật hồ sơ thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/dealer/profile:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy hồ sơ Dealer đang đăng nhập kèm thông tin showroom (UC021)
+      description: Yêu cầu vai trò `DEALER`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Hồ sơ Dealer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DealerProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/taikhoan:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy danh sách toàn bộ tài khoản
+      description: Yêu cầu vai trò `ADMIN`, `SUPER_ADMIN`, `ADMIN_QUAN_LY_SHOWROOM` hoặc `ADMIN_QUAN_LY_SAN_PHAM`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách tài khoản
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaiKhoanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/taikhoan/{maTaiKhoan}:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy tài khoản theo mã
+      description: Yêu cầu vai trò `ADMIN`, `SUPER_ADMIN`, `ADMIN_QUAN_LY_SHOWROOM` hoặc `ADMIN_QUAN_LY_SAN_PHAM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maTaiKhoan
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/taikhoan/users:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy danh sách tài khoản CUSTOMER
+      description: Yêu cầu vai trò `ADMIN`, `SUPER_ADMIN`, `ADMIN_QUAN_LY_SHOWROOM` hoặc `ADMIN_QUAN_LY_SAN_PHAM`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách tài khoản CUSTOMER
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaiKhoanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/taikhoan/users/{maTaiKhoan}:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy thông tin tài khoản CUSTOMER theo mã
+      description: Yêu cầu vai trò `DEALER` (chỉ xem khách trong phạm vi lịch hẹn của mình) hoặc Admin.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maTaiKhoan
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thông tin tài khoản khách hàng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/taikhoan/users/{id}:
+    put:
+      tags: [Profile & Accounts]
+      summary: Cập nhật thông tin tài khoản CUSTOMER theo ID
+      description: Yêu cầu vai trò Admin.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Cập nhật thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/taikhoan/dealers:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy danh sách tài khoản DEALER
+      description: Yêu cầu vai trò Admin.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách Dealer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaiKhoanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/taikhoan/dealers/{maTaiKhoan}:
+    get:
+      tags: [Profile & Accounts]
+      summary: Lấy tài khoản DEALER theo mã
+      description: Yêu cầu vai trò Admin.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maTaiKhoan
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thông tin Dealer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/taikhoan/dealers/{id}:
+    put:
+      tags: [Profile & Accounts]
+      summary: Cập nhật thông tin tài khoản DEALER theo ID
+      description: Yêu cầu vai trò Admin.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Cập nhật thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== NOTIFICATIONS ====================
+  /api/notifications:
+    get:
+      tags: [Notifications]
+      summary: Lấy danh sách thông báo và số lượng chưa đọc của người dùng đang đăng nhập
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách thông báo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThongBaoSummaryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/notifications/unread-count:
+    get:
+      tags: [Notifications]
+      summary: Lấy số lượng thông báo chưa đọc
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Số lượng chưa đọc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/notifications/{id}/read:
+    put:
+      tags: [Notifications]
+      summary: Đánh dấu một thông báo là đã đọc
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Đã đánh dấu đọc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThongBaoResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/notifications/read-all:
+    put:
+      tags: [Notifications]
+      summary: Đánh dấu tất cả thông báo là đã đọc
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Đã đánh dấu đọc tất cả
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ==================== AI ASSISTANT ====================
+  /api/ai-assistant/chat:
+    post:
+      tags: [AI Assistant]
+      summary: Chat với trợ lý AI Lamborghini (RAG + Gemini)
+      description: Giới hạn 10 request / phút theo IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Phản hồi từ AI kèm danh sách thông tin liên quan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          description: Vượt quá giới hạn 10 request/phút
+
+  /api/ai-assistant/chat/stream:
+    get:
+      tags: [AI Assistant]
+      summary: Chat stream Server-Sent Events (SSE) với trợ lý AI
+      description: Giới hạn 10 request / phút theo IP.
+      security: []
+      parameters:
+        - name: message
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 500
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Luồng text/event-stream các token phản hồi
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          description: Vượt quá giới hạn 10 request/phút
+
+  /api/ai-assistant/reindex:
+    post:
+      tags: [AI Assistant]
+      summary: Lập chỉ mục lại toàn bộ Vector Store từ database
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Số lượng document đã index
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReindexResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/ai-assistant/session/{sessionId}:
+    delete:
+      tags: [AI Assistant]
+      summary: Xóa lịch sử hội thoại của một phiên chat AI
+      security: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Đã xóa phiên chat thành công
+
+  # ==================== ADMIN: CARS & OPTIONS ====================
+  /api/admin/cars:
+    get:
+      tags: [Admin - Cars & Options]
+      summary: Lấy danh sách toàn bộ xe trong hệ thống
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách xe
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DanhMucXeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/cars/hienThi:
+    get:
+      tags: [Admin - Cars & Options]
+      summary: Lấy danh sách xe trạng thái HIEN_THI
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách xe hiển thị
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DanhMucXeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/cars/banNhap:
+    get:
+      tags: [Admin - Cars & Options]
+      summary: Lấy danh sách xe trạng thái BAN_NHAP
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách xe bản nháp
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DanhMucXeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/cars/searchDanhMucXe:
+    get:
+      tags: [Admin - Cars & Options]
+      summary: Tìm kiếm xe trong danh mục xe Admin
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: keyword
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Danh sách xe tìm thấy
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DanhMucXeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/cars/{maXe}:
+    get:
+      tags: [Admin - Cars & Options]
+      summary: Xem chi tiết một xe kèm phụ tùng cơ bản (UC026)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maXe
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết xe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/XeChiTietResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [Admin - Cars & Options]
+      summary: Cập nhật một phần thông tin xe
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maXe
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapNhatXeRequest'
+      responses:
+        '200':
+          description: Thông tin xe sau cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/XeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Admin - Cars & Options]
+      summary: Xóa xe (chỉ xóa khi chưa có lịch hẹn/bản cấu hình nào) (UC028)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maXe
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Xóa xe thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Xe đang được sử dụng trong lịch hẹn hoặc bản cấu hình
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/admin/options:
+    get:
+      tags: [Admin - Cars & Options]
+      summary: Lấy danh sách tùy chọn cấu hình (UC029)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nhom
+          in: query
+          required: false
+          description: "Lọc theo mã nhóm (1..6)"
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách tùy chọn cấu hình
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TuyChonAdminResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: [Admin - Cars & Options]
+      summary: Thêm tùy chọn cấu hình mới (UC029)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TuyChonRequest'
+      responses:
+        '200':
+          description: Tạo tùy chọn thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TuyChonAdminResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Tùy chọn đã tồn tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/admin/options/{maTuyChon}:
+    put:
+      tags: [Admin - Cars & Options]
+      summary: Cập nhật tùy chọn cấu hình (UC029)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maTuyChon
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TuyChonRequest'
+      responses:
+        '200':
+          description: Cập nhật tùy chọn thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TuyChonAdminResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Trùng tên tùy chọn trong cùng nhóm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+    delete:
+      tags: [Admin - Cars & Options]
+      summary: Xóa hoặc ẩn tùy chọn cấu hình (UC029)
+      description: Yêu cầu vai trò `SUPER_ADMIN`. Nếu tùy chọn đang nằm trong bản cấu hình sẽ chuyển sang trạng thái AN (`daXoa=false`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maTuyChon
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Kết quả xóa/ẩn tùy chọn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/XoaTuyChonResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== ADMIN: APPOINTMENTS ====================
+  /api/admin/appointments:
+    get:
+      tags: [Admin - Appointments]
+      summary: Lấy danh sách toàn bộ yêu cầu/lịch hẹn có phân trang (UC035)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Trang danh sách lịch hẹn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAdminAppointmentListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/appointments/qlshowroom:
+    get:
+      tags: [Admin - Appointments]
+      summary: Lấy danh sách lịch hẹn thuộc các showroom mà Admin đang quản lý (UC035)
+      description: Yêu cầu vai trò `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Trang danh sách lịch hẹn thuộc showroom quản lý
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAdminAppointmentListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/appointments/{id}:
+    get:
+      tags: [Admin - Appointments]
+      summary: Xem chi tiết yêu cầu/lịch hẹn và lịch sử điều chuyển (UC036)
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết lịch hẹn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAppointmentDetailResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/admin/appointments/{id}/transfer:
+    put:
+      tags: [Admin - Appointments]
+      summary: Điều chuyển lịch hẹn sang Dealer khác (UC037)
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DieuChuyenRequest'
+      responses:
+        '200':
+          description: Điều chuyển thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAppointmentDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/admin/appointments/{id}/dealers:
+    get:
+      tags: [Admin - Appointments]
+      summary: Lấy danh sách Dealer cùng showroom với lịch hẹn để phân công/điều chuyển
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách Dealer khả dụng
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DealerPhuTrachResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/admin/appointments/{id}/assign:
+    put:
+      tags: [Admin - Appointments]
+      summary: Phân công Dealer cho lịch hẹn chưa có người phụ trách
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhanCongRequest'
+      responses:
+        '200':
+          description: Phân công thành công (trạng thái chuyển sang DA_XAC_NHAN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAppointmentDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== ADMIN: CUSTOMERS & DEALERS ====================
+  /api/admin/customers:
+    get:
+      tags: [Admin - Customers & Dealers]
+      summary: Lấy danh sách tài khoản Customer có phân trang (UC030)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Trang danh sách Customer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageCustomerResponseAll'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/customers/qlshowroom:
+    get:
+      tags: [Admin - Customers & Dealers]
+      summary: Lấy danh sách khách hàng có lịch hẹn tại showroom do Admin quản lý
+      description: Yêu cầu vai trò `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách khách hàng
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomersResponseShowroom'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/customers/{maKH}:
+    get:
+      tags: [Admin - Customers & Dealers]
+      summary: Lấy thông tin Customer theo mã khách hàng (UC030)
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maKH
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thông tin khách hàng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponseAll'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Admin - Customers & Dealers]
+      summary: Cập nhật thông tin Customer (UC030)
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maKH
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapNhatCustomerRequest'
+      responses:
+        '200':
+          description: Thông tin khách hàng sau cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponseAll'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Admin - Customers & Dealers]
+      summary: Xóa tài khoản Customer (UC030)
+      description: Yêu cầu vai trò `SUPER_ADMIN`. Chỉ xóa được nếu khách chưa có lịch hẹn.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maKH
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Xóa tài khoản thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteCustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Khách hàng đang có lịch hẹn trong hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /api/admin/dealers:
+    get:
+      tags: [Admin - Customers & Dealers]
+      summary: Lấy tất cả Dealer trong hệ thống
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách Dealer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DealerListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/dealers/qlshowroom:
+    get:
+      tags: [Admin - Customers & Dealers]
+      summary: Lấy danh sách Dealer thuộc các showroom do Admin đang quản lý
+      description: Yêu cầu vai trò `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách Dealer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DealerListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/dealers/{maNV}:
+    get:
+      tags: [Admin - Customers & Dealers]
+      summary: Lấy thông tin chi tiết Dealer theo mã nhân viên
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maNV
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết Dealer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DealerResponseAll'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== ADMIN: SHOWROOMS ====================
+  /api/admin/showrooms:
+    get:
+      tags: [Admin - Showrooms]
+      summary: Lấy danh sách tất cả showroom trong hệ thống
+      description: Yêu cầu vai trò `SUPER_ADMIN`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách showroom
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShowroomResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/showrooms/qlshowroom:
+    get:
+      tags: [Admin - Showrooms]
+      summary: Lấy danh sách showroom được quản lý bởi Admin đang đăng nhập
+      description: Yêu cầu vai trò `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách showroom quản lý
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShowroomResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/showrooms/{maShowroom}:
+    get:
+      tags: [Admin - Showrooms]
+      summary: Lấy chi tiết showroom theo mã
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maShowroom
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chi tiết showroom
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShowroomDetailResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Admin - Showrooms]
+      summary: Cập nhật thông tin showroom
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maShowroom
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapNhatShowroomRequest'
+      responses:
+        '200':
+          description: Chi tiết showroom sau cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShowroomDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/admin/showrooms/{maShowroom}/dealers:
+    get:
+      tags: [Admin - Showrooms]
+      summary: Lấy danh sách Dealer trực thuộc tại một showroom
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: maShowroom
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách Dealer của showroom
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DealerResponseAll'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ==================== ADMIN: STATISTICS ====================
+  /api/admin/statistics/overview:
+    get:
+      tags: [Admin - Statistics]
+      summary: Thống kê Tab 1 - Tổng quan hoạt động theo Quý/Năm
+      description: Yêu cầu vai trò `SUPER_ADMIN`, `ADMIN`, hoặc `ADMIN_QUAN_LY_SHOWROOM` (chỉ dữ liệu showroom quản lý).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: quarter
+          in: query
+          required: false
+          description: Quý (1-4), mặc định quý hiện tại
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+        - name: year
+          in: query
+          required: false
+          description: Năm (2000-2100), mặc định năm hiện tại
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+      responses:
+        '200':
+          description: Dữ liệu thống kê tổng quan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverviewStatisticsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/statistics/appointments:
+    get:
+      tags: [Admin - Statistics]
+      summary: Thống kê Tab 2 - Lịch hẹn & điều chuyển theo Quý/Năm
+      description: Yêu cầu vai trò `SUPER_ADMIN`, `ADMIN`, hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: quarter
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+      responses:
+        '200':
+          description: Dữ liệu thống kê lịch hẹn và điều chuyển
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentStatisticsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/statistics/configurations:
+    get:
+      tags: [Admin - Statistics]
+      summary: Thống kê Tab 3 - Cấu hình xe theo Quý/Năm
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: quarter
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+      responses:
+        '200':
+          description: Dữ liệu thống kê cấu hình xe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationStatisticsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/statistics/catalog:
+    get:
+      tags: [Admin - Statistics]
+      summary: Thống kê Tab 4 - Danh mục xe, tùy chọn, phụ tùng và showroom/dealer
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dữ liệu thống kê danh mục
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogStatisticsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/statistics/accounts:
+    get:
+      tags: [Admin - Statistics]
+      summary: Thống kê Tab 5 - Tài khoản theo vai trò và trạng thái
+      description: Yêu cầu vai trò `SUPER_ADMIN` hoặc `ADMIN`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: quarter
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+      responses:
+        '200':
+          description: Dữ liệu thống kê tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatisticsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/statistics/export-pdf:
+    get:
+      tags: [Admin - Statistics]
+      summary: Xuất báo cáo thống kê PDF theo Quý/Năm
+      description: Yêu cầu vai trò `SUPER_ADMIN`, `ADMIN`, hoặc `ADMIN_QUAN_LY_SHOWROOM`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: quarter
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+        - name: tab
+          in: query
+          required: false
+          description: Tên tab đang xem (overview, appointments, configurations, catalog, accounts)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File PDF báo cáo thống kê
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              example: attachment; filename="bao-cao-thong-ke-Q2-2026.pdf"
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Dữ liệu đầu vào hoặc nghiệp vụ không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    Unauthorized:
+      description: Chưa đăng nhập hoặc JWT không hợp lệ / đã hết hạn / đã bị thu hồi
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    Forbidden:
+      description: Không đủ quyền truy cập
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    NotFound:
+      description: Không tìm thấy tài nguyên
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+
+  schemas:
+    # ---------- Common & Enums ----------
+    ApiErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: Dữ liệu không hợp lệ
+        field:
+          type: string
+          nullable: true
+        retryAfterSeconds:
+          type: integer
+          format: int64
+          nullable: true
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+    VaiTro:
+      type: string
+      enum: [CUSTOMER, DEALER, ADMIN, ADMIN_QUAN_LY_SAN_PHAM, SUPER_ADMIN, ADMIN_QUAN_LY_SHOWROOM]
+
+    TrangThaiTaiKhoan:
+      type: string
+      enum: [HOAT_DONG, BI_KHOA]
+
+    TrangThaiDongXe:
+      type: string
+      enum: [HIEN_THI, AN]
+
+    TrangThaiXe:
+      type: string
+      enum: [HIEN_THI, BAN_NHAP]
+
+    TrangThaiTuyChonCauHinh:
+      type: string
+      enum: [HIEN_THI, AN]
+
+    TrangThaiTinTuc:
+      type: string
+      enum: [HIEN_THI, AN]
+
+    LoaiTinTuc:
+      type: string
+      enum: [TIN_TUC, SU_KIEN, GIAI_THUONG]
+
+    LoaiLichHen:
+      type: string
+      enum: [LAI_THU, TU_VAN, TU_VAN_TRAI_NGHIEM]
+
+    # ---------- Auth DTOs ----------
+    SendCodeRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 150
+
+    ConfirmCodeRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 150
+        code:
+          type: string
+          pattern: '^\d{6}$'
+          example: '123456'
+
+    VerifyEmailResponse:
+      type: object
+      properties:
+        email:
+          type: string
+        verifycationToken:
+          type: string
+        hieuLucPhut:
+          type: integer
+        thongBao:
+          type: string
+
+    RegisterRequest:
+      type: object
+      required: [ho, ten, email, sdt, quocGia, matKhau, xacNhanMatKhau, emailVerificationToken]
+      properties:
+        ho:
+          type: string
+          maxLength: 70
+        ten:
+          type: string
+          maxLength: 70
+        email:
+          type: string
+          format: email
+          maxLength: 150
+        sdt:
+          type: string
+          pattern: '^[0-9+\-\s]{8,15}$'
+          example: '0911372189'
+        quocGia:
+          type: string
+          example: Vietnam
+        matKhau:
+          type: string
+          minLength: 12
+          maxLength: 100
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$'
+        xacNhanMatKhau:
+          type: string
+        emailVerificationToken:
+          type: string
+
+    RegisterResponse:
+      type: object
+      properties:
+        maTK:
+          type: integer
+        hoTen:
+          type: string
+        email:
+          type: string
+        thongBao:
+          type: string
+
+    LoginRequest:
+      type: object
+      required: [email, matKhau]
+      properties:
+        email:
+          type: string
+          format: email
+        matKhau:
+          type: string
+
+    GoogleLoginRequest:
+      type: object
+      required: [idToken]
+      properties:
+        idToken:
+          type: string
+
+    UserInfo:
+      type: object
+      properties:
+        maTK:
+          type: integer
+        hoTen:
+          type: string
+        email:
+          type: string
+        vaiTro:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+        hetHanSauGiay:
+          type: integer
+          format: int64
+        nguoiDung:
+          $ref: '#/components/schemas/UserInfo'
+        redirectTo:
+          type: string
+          example: /
+
+    AuthMeResponse:
+      type: object
+      properties:
+        maTK:
+          type: string
+        email:
+          type: string
+        vaiTro:
+          type: string
+
+    ChangePasswordRequest:
+      type: object
+      required: [matKhauHienTai, matKhauMoi, xacNhanMatKhauMoi]
+      properties:
+        matKhauHienTai:
+          type: string
+        matKhauMoi:
+          type: string
+          minLength: 6
+          maxLength: 100
+        xacNhanMatKhauMoi:
+          type: string
+
+    ChangePasswordResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+    # ---------- Home / Model / Brand / Showroom ----------
+    DongXeResponse:
+      type: object
+      properties:
+        maDongXe:
+          type: integer
+        tenDongXe:
+          type: string
+        danhMuc:
+          type: string
+        moTa:
+          type: string
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiDongXe'
+        noiBat:
+          type: boolean
+        hinhAnh:
+          type: string
+
+    TinTucHomeResponse:
+      type: object
+      properties:
+        maTinTuc:
+          type: integer
+        tieuDe:
+          type: string
+        noiDung:
+          type: string
+        hinhAnh:
+          type: string
+        loai:
+          $ref: '#/components/schemas/LoaiTinTuc'
+        ngayDang:
+          type: string
+          format: date-time
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiTinTuc'
+
+    TinTucBrandResponse:
+      type: object
+      properties:
+        maTinTuc:
+          type: integer
+        tieuDe:
+          type: string
+        noiDung:
+          type: string
+        hinhAnh:
+          type: string
+        loaiTinTuc:
+          type: string
+        ngayDang:
+          type: string
+          format: date-time
+        trangThaiTinTuc:
+          type: string
+
+    HomeResponse:
+      type: object
+      properties:
+        dongXe:
+          type: array
+          items:
+            $ref: '#/components/schemas/DongXeResponse'
+        tinTuc:
+          type: array
+          items:
+            $ref: '#/components/schemas/TinTucHomeResponse'
+
+    PhuTungResponse:
+      type: object
+      properties:
+        maPhuTung:
+          type: integer
+        tenPhuTung:
+          type: string
+        moTa:
+          type: string
+
+    XeCauHinhResponse:
+      type: object
+      properties:
+        maXe:
+          type: integer
+        tenPhienBan:
+          type: string
+        giaKhoiDiem:
+          type: integer
+          format: int64
+        dongCo:
+          type: string
+        congSuat:
+          type: integer
+        tocDoToiDa:
+          type: integer
+        hinhAnh:
+          type: string
+        moTa:
+          type: string
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiXe'
+        maDongXe:
+          type: integer
+        giaToc:
+          type: integer
+        tocDoDongCo:
+          type: integer
+        phanKhoi:
+          type: integer
+
+    ModelDetailResponse:
+      type: object
+      properties:
+        xe:
+          $ref: '#/components/schemas/XeCauHinhResponse'
+        danhSachPhuTung:
+          type: array
+          items:
+            $ref: '#/components/schemas/PhuTungResponse'
+
+    ShowroomResponseGuest:
+      type: object
+      properties:
+        maShowroom:
+          type: integer
+        tenShowroom:
+          type: string
+        diaChi:
+          type: string
+        khuVuc:
+          type: string
+        gioMoCua:
+          type: string
+          example: '08:00:00'
+        gioDongCua:
+          type: string
+          example: '18:00:00'
+        soDienThoai:
+          type: string
+        trangThaiShowroom:
+          type: string
+
+    # ---------- Configurator DTOs ----------
+    TuyChonCauHinhResponse:
+      type: object
+      properties:
+        maTuyChon:
+          type: integer
+        nhomTuyChon:
+          type: integer
+        tenTuyChon:
+          type: string
+        thuocTinhPhu:
+          type: string
+        hinhAnh:
+          type: string
+        giaCongThem:
+          type: integer
+          format: int64
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiTuyChonCauHinh'
+        tenNhomTuyChon:
+          type: string
+
+    LuuCauHinhRequest:
+      type: object
+      required: [maXe, tenCauHinh, tongGia, danhSachMaTuyChon]
+      properties:
+        maXe:
+          type: integer
+        tenCauHinh:
+          type: string
+          maxLength: 150
+        tongGia:
+          type: integer
+          format: int64
+          minimum: 0
+        danhSachMaTuyChon:
+          type: array
+          items:
+            type: integer
+
+    LuuCauHinhResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        maChiaSe:
+          type: string
+
+    CauHinhResponse:
+      type: object
+      properties:
+        maCauHinh:
+          type: integer
+        tenCauHinh:
+          type: string
+        moTaNgan:
+          type: string
+        tongGia:
+          type: integer
+          format: int64
+        ngayTao:
+          type: string
+          format: date-time
+        maChiaSe:
+          type: string
+
+    LuuCauHinhEmailRequest:
+      type: object
+      required: [email, ho, ten, maChiaSe]
+      properties:
+        email:
+          type: string
+          format: email
+        ho:
+          type: string
+          maxLength: 70
+        ten:
+          type: string
+          maxLength: 70
+        maChiaSe:
+          type: string
+          maxLength: 40
+
+    ChiTietChiaSeResponse:
+      type: object
+      properties:
+        maCauHinh:
+          type: integer
+        tenCauHinh:
+          type: string
+        tongGia:
+          type: integer
+          format: int64
+        maChiaSe:
+          type: string
+        maXe:
+          type: integer
+        danhSachMaTuyChon:
+          type: array
+          items:
+            type: integer
+
+    # ---------- Appointments DTOs ----------
+    AppointmentRequest:
+      type: object
+      required: [loaiLichHen, hoTenLienHe, sdtLienHe, emailLienHe, maShowroom, maXe, thoiGianHen]
+      properties:
+        loaiLichHen:
+          $ref: '#/components/schemas/LoaiLichHen'
+        hoTenLienHe:
+          type: string
+          maxLength: 150
+        sdtLienHe:
+          type: string
+          pattern: '^[0-9+\-\s]{8,15}$'
+        emailLienHe:
+          type: string
+          format: email
+          maxLength: 150
+        maShowroom:
+          type: integer
+        maXe:
+          type: integer
+        thoiGianHen:
+          type: string
+          format: date-time
+        ghiChu:
+          type: string
+          maxLength: 500
+          nullable: true
+        maCauHinh:
+          type: integer
+          nullable: true
+
+    AppointmentResponse:
+      type: object
+      properties:
+        maLichHen:
+          type: integer
+        maYeuCau:
+          type: string
+          example: LH-0001
+        trangThai:
+          type: string
+        thongBao:
+          type: string
+
+    CauHinhLichHen:
+      type: object
+      nullable: true
+      properties:
+        maCauHinh:
+          type: integer
+        tenCauHinh:
+          type: string
+        maChiaSe:
+          type: string
+        tongGia:
+          type: integer
+          format: int64
+
+    AppointmentListDTO:
+      type: object
+      properties:
+        maLichHen:
+          type: integer
+        maYeuCau:
+          type: string
+        tieuDe:
+          type: string
+        ngayHen:
+          type: string
+          format: date-time
+        gioBatDau:
+          type: string
+        gioKetThuc:
+          type: string
+        trangThai:
+          type: string
+        tenShowroom:
+          type: string
+        tenDealer:
+          type: string
+          nullable: true
+        loaiLichHen:
+          type: string
+        moTaNgan:
+          type: string
+        tenXe:
+          type: string
+
+    AppointmentDetailDTO:
+      type: object
+      properties:
+        maLichHen:
+          type: integer
+        maYeuCau:
+          type: string
+        trangThai:
+          type: string
+        ngayTiepNhan:
+          type: string
+          format: date-time
+        tenKhachHang:
+          type: string
+        soDienThoai:
+          type: string
+        email:
+          type: string
+        tieuDe:
+          type: string
+        ngayHen:
+          type: string
+          format: date-time
+        khungGio:
+          type: string
+        showroom:
+          type: string
+        cauHinh:
+          type: string
+        loiNhanKhachHang:
+          type: string
+          nullable: true
+        ghiChuNoiBo:
+          type: string
+          nullable: true
+        tenDealer:
+          type: string
+          nullable: true
+        maDealer:
+          type: integer
+          nullable: true
+        loaiLichHen:
+          type: string
+        moTaNgan:
+          type: string
+        tenXe:
+          type: string
+        lyDoTuChoi:
+          type: string
+          nullable: true
+        cauHinhDinhKem:
+          $ref: '#/components/schemas/CauHinhLichHen'
+
+    RescheduleAppointmentRequest:
+      type: object
+      required: [thoiGianHen]
+      properties:
+        thoiGianHen:
+          type: string
+          format: date-time
+
+    DealerAppointmentListDTO:
+      type: object
+      properties:
+        maLichHen:
+          type: integer
+        maYeuCau:
+          type: string
+        tenKhachHang:
+          type: string
+        tieuDe:
+          type: string
+        ngayHen:
+          type: string
+          format: date-time
+        gioBatDau:
+          type: string
+        trangThai:
+          type: string
+
+    RejectAppointmentRequest:
+      type: object
+      required: [lyDoTuChoi]
+      properties:
+        lyDoTuChoi:
+          type: string
+          maxLength: 500
+
+    KhachHangLichHen:
+      type: object
+      properties:
+        hoTenLienHe:
+          type: string
+        emailLienHe:
+          type: string
+        sdtLienHe:
+          type: string
+        tenXe:
+          type: string
+        thoiGianHen:
+          type: string
+          format: date-time
+
+    DealerCustomerDTO:
+      type: object
+      properties:
+        maKhachHang:
+          type: integer
+          nullable: true
+        maHoSo:
+          type: string
+        hoTen:
+          type: string
+        email:
+          type: string
+        soDienThoai:
+          type: string
+        dongXeQuanTam:
+          type: string
+        lanGanNhat:
+          type: string
+          format: date-time
+
+    # ---------- Profile / Account DTOs ----------
+    TaiKhoanResponse:
+      type: object
+      properties:
+        maTaiKhoan:
+          type: integer
+        hoTen:
+          type: string
+        email:
+          type: string
+        sdt:
+          type: string
+        vaiTro:
+          $ref: '#/components/schemas/VaiTro'
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiTaiKhoan'
+        ngayTao:
+          type: string
+          format: date-time
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        hoTen:
+          type: string
+          maxLength: 100
+          nullable: true
+        sdt:
+          type: string
+          pattern: '^$|^[0-9+\-\s]{8,15}$'
+          nullable: true
+
+    DealerProfileResponse:
+      type: object
+      properties:
+        maTaiKhoan:
+          type: integer
+        maNV:
+          type: integer
+        hoTen:
+          type: string
+        email:
+          type: string
+        sdt:
+          type: string
+        tenShowroom:
+          type: string
+        moTaNgan:
+          type: string
+
+    # ---------- Notifications DTOs ----------
+    ThongBaoResponse:
+      type: object
+      properties:
+        maThongBao:
+          type: integer
+        loai:
+          type: string
+        noiDung:
+          type: string
+        daDoc:
+          type: boolean
+        ngayTao:
+          type: string
+          format: date-time
+        maLichHen:
+          type: integer
+          nullable: true
+        maYeuCau:
+          type: string
+          nullable: true
+
+    ThongBaoSummaryResponse:
+      type: object
+      properties:
+        danhSach:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThongBaoResponse'
+        chuaDoc:
+          type: integer
+          format: int64
+
+    UnreadCountResponse:
+      type: object
+      properties:
+        unreadCount:
+          type: integer
+          format: int64
+
+    # ---------- AI DTOs ----------
+    ChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          maxLength: 500
+        sessionId:
+          type: string
+          nullable: true
+
+    ThongTinLienQuan:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [dongxe, xe, tintuc, showroom]
+        id:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+
+    ChatResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        sessionId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        danhSachThongTin:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThongTinLienQuan'
+
+    ReindexResponse:
+      type: object
+      properties:
+        indexed:
+          type: integer
+
+    # ---------- Admin DTOs ----------
+    DanhMucXeResponse:
+      type: object
+      properties:
+        mauXe:
+          type: string
+        maXe:
+          type: string
+          example: MD-001
+        dongCo:
+          type: string
+        tocDoToiDa:
+          type: integer
+        trangThai:
+          type: string
+
+    XeChiTietResponse:
+      type: object
+      properties:
+        maXe:
+          type: integer
+        maHienThi:
+          type: string
+        tenPhienBan:
+          type: string
+        giaKhoiDiem:
+          type: integer
+          format: int64
+        dongCo:
+          type: string
+        congSuat:
+          type: integer
+        tocDoToiDa:
+          type: integer
+        giaToc:
+          type: integer
+        tocDoDongCo:
+          type: integer
+        phanKhoi:
+          type: integer
+        hinhAnh:
+          type: string
+        moTa:
+          type: string
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiXe'
+        maDongXe:
+          type: integer
+          nullable: true
+        tenDongXe:
+          type: string
+          nullable: true
+        danhSachPhuTung:
+          type: array
+          items:
+            $ref: '#/components/schemas/PhuTungResponse'
+
+    CapNhatXeRequest:
+      type: object
+      properties:
+        tenPhienBan:
+          type: string
+          maxLength: 150
+        giaKhoiDiem:
+          type: integer
+          format: int64
+          minimum: 0
+        dongCo:
+          type: string
+          maxLength: 150
+        congSuat:
+          type: integer
+          minimum: 1
+        tocDoToiDa:
+          type: integer
+          minimum: 1
+        hinhAnh:
+          type: string
+          maxLength: 255
+        moTa:
+          type: string
+          maxLength: 1000
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiXe'
+        maDongXe:
+          type: integer
+          minimum: 1
+        giaToc:
+          type: integer
+          minimum: 0
+        tocDoDongCo:
+          type: integer
+          minimum: 0
+        phanKhoi:
+          type: integer
+          minimum: 0
+
+    XeResponse:
+      type: object
+      properties:
+        maXe:
+          type: integer
+        tenPhienBan:
+          type: string
+        giaKhoiDiem:
+          type: integer
+          format: int64
+        dongCo:
+          type: string
+        congSuat:
+          type: integer
+        tocDoToiDa:
+          type: integer
+        hinhAnh:
+          type: string
+        moTa:
+          type: string
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiXe'
+        maDongXe:
+          type: integer
+        tenDongXe:
+          type: string
+        giaToc:
+          type: integer
+        tocDoDongCo:
+          type: integer
+        phanKhoi:
+          type: integer
+
+    TuyChonRequest:
+      type: object
+      required: [nhomTuyChon, tenTuyChon, hinhAnh, giaCongThem]
+      properties:
+        nhomTuyChon:
+          type: integer
+        tenTuyChon:
+          type: string
+          maxLength: 150
+        thuocTinhPhu:
+          type: string
+          maxLength: 150
+          nullable: true
+        hinhAnh:
+          type: string
+          maxLength: 255
+        giaCongThem:
+          type: integer
+          format: int64
+          minimum: 0
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiTuyChonCauHinh'
+        danhSachMaXe:
+          type: array
+          items:
+            type: integer
+
+    TuyChonAdminResponse:
+      type: object
+      properties:
+        maTuyChon:
+          type: integer
+        nhomTuyChon:
+          type: integer
+        tenNhomTuyChon:
+          type: string
+        tenTuyChon:
+          type: string
+        thuocTinhPhu:
+          type: string
+          nullable: true
+        hinhAnh:
+          type: string
+        giaCongThem:
+          type: integer
+          format: int64
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiTuyChonCauHinh'
+        danhSachMaXe:
+          type: array
+          items:
+            type: integer
+        soCauHinhDangDung:
+          type: integer
+          format: int64
+
+    XoaTuyChonResponse:
+      type: object
+      properties:
+        daXoa:
+          type: boolean
+        message:
+          type: string
+
+    AdminAppointmentListResponse:
+      type: object
+      properties:
+        maLichHen:
+          type: integer
+        maYeuCau:
+          type: string
+        loaiLichHen:
+          type: string
+        trangThai:
+          type: string
+        ngayTao:
+          type: string
+          format: date-time
+        thoiGianHen:
+          type: string
+          format: date-time
+        hoTenLienHe:
+          type: string
+        emailLienHe:
+          type: string
+        tenXe:
+          type: string
+        tenShowroom:
+          type: string
+        tenDealer:
+          type: string
+        moTaNgan:
+          type: string
+
+    DealerPhuTrachResponse:
+      type: object
+      properties:
+        maNV:
+          type: integer
+        maTaiKhoan:
+          type: integer
+        hoTen:
+          type: string
+        email:
+          type: string
+        sdt:
+          type: string
+
+    LichSuDieuChuyenResponse:
+      type: object
+      properties:
+        maYeuCauDieuChuyen:
+          type: integer
+        noiDungDieuChuyen:
+          type: string
+        trangThai:
+          type: string
+        dealerCu:
+          type: string
+        dealerMoi:
+          type: string
+          nullable: true
+        adminXuLy:
+          type: string
+          nullable: true
+        lyDoAdmin:
+          type: string
+          nullable: true
+        ngayDieuChuyen:
+          type: string
+          format: date
+          nullable: true
+
+    AdminAppointmentDetailResponse:
+      type: object
+      properties:
+        maLichHen:
+          type: integer
+        maYeuCau:
+          type: string
+        loaiLichHen:
+          type: string
+        trangThai:
+          type: string
+        ngayTao:
+          type: string
+          format: date-time
+        thoiGianHen:
+          type: string
+          format: date-time
+        hoTenLienHe:
+          type: string
+        sdtLienHe:
+          type: string
+        emailLienHe:
+          type: string
+        maXe:
+          type: integer
+        tenXe:
+          type: string
+        maShowroom:
+          type: integer
+        tenShowroom:
+          type: string
+        ghiChu:
+          type: string
+          nullable: true
+        lyDoTuChoi:
+          type: string
+          nullable: true
+        dealerHienTai:
+          $ref: '#/components/schemas/DealerPhuTrachResponse'
+        lichSuDieuChuyen:
+          type: array
+          items:
+            $ref: '#/components/schemas/LichSuDieuChuyenResponse'
+        moTaNgan:
+          type: string
+        cauHinh:
+          $ref: '#/components/schemas/CauHinhLichHen'
+
+    DieuChuyenRequest:
+      type: object
+      required: [maNvMoi, lyDo]
+      properties:
+        maNvMoi:
+          type: integer
+        lyDo:
+          type: string
+          maxLength: 500
+
+    PhanCongRequest:
+      type: object
+      required: [maNv]
+      properties:
+        maNv:
+          type: integer
+
+    CustomerResponseAll:
+      type: object
+      properties:
+        maKhachHang:
+          type: integer
+        maTaiKhoan:
+          type: integer
+        hoTen:
+          type: string
+        email:
+          type: string
+        sdt:
+          type: string
+        maQuocGia:
+          type: string
+        trangThai:
+          $ref: '#/components/schemas/TrangThaiTaiKhoan'
+        ngayTao:
+          type: string
+          format: date-time
+
+    CapNhatCustomerRequest:
+      type: object
+      required: [hoTen, email, sdt, maQuocGia]
+      properties:
+        hoTen:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 150
+        sdt:
+          type: string
+          pattern: '^[0-9+\-\s]{8,15}$'
+        maQuocGia:
+          type: string
+          minLength: 2
+          maxLength: 2
+
+    DeleteCustomerResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        maKH:
+          type: string
+
+    CustomersResponseShowroom:
+      type: object
+      properties:
+        maKH:
+          type: string
+        hoTen:
+          type: string
+        trangThai:
+          type: string
+        email:
+          type: string
+        tenDealer:
+          type: string
+
+    DealerListResponse:
+      type: object
+      properties:
+        maNV:
+          type: string
+        hoTen:
+          type: string
+        tenShowroom:
+          type: string
+        lichHenPhuTrach:
+          type: integer
+          format: int64
+        trangThai:
+          type: string
+
+    DealerResponseAll:
+      type: object
+      properties:
+        maNV:
+          type: integer
+        maTaiKhoan:
+          type: integer
+        hoTen:
+          type: string
+        email:
+          type: string
+        sdt:
+          type: string
+        maShowroom:
+          type: integer
+        tenShowroom:
+          type: string
+        trangThai:
+          type: string
+        ngayTao:
+          type: string
+          format: date-time
+
+    ShowroomResponse:
+      type: object
+      properties:
+        maShowroom:
+          type: string
+          example: SR-001
+        trangThai:
+          type: string
+        tenShowroom:
+          type: string
+        diaChi:
+          type: string
+
+    ShowroomDetailResponse:
+      type: object
+      properties:
+        maShowroom:
+          type: string
+        tenShowroom:
+          type: string
+        diaChi:
+          type: string
+        khuVuc:
+          type: string
+        soDienThoai:
+          type: string
+        gioMoCua:
+          type: string
+          nullable: true
+          example: '08:00'
+        gioDongCua:
+          type: string
+          nullable: true
+          example: '18:00'
+        trangThai:
+          type: string
+        soDealers:
+          type: integer
+        soYeuCau:
+          type: integer
+
+    CapNhatShowroomRequest:
+      type: object
+      required: [tenShowroom, diaChi, soDienThoai]
+      properties:
+        tenShowroom:
+          type: string
+          maxLength: 150
+        diaChi:
+          type: string
+          maxLength: 255
+        khuVuc:
+          type: string
+          maxLength: 100
+          nullable: true
+        soDienThoai:
+          type: string
+          pattern: '^[0-9+\-\s]{8,15}$'
+        gioMoCua:
+          type: string
+          pattern: '^$|^([01]\d|2[0-3]):[0-5]\d$'
+          nullable: true
+        gioDongCua:
+          type: string
+          pattern: '^$|^([01]\d|2[0-3]):[0-5]\d$'
+          nullable: true
+        trangThai:
+          type: string
+          enum: [HOAT_DONG, NGUNG_HOAT_DONG]
+          nullable: true
+
+    # ---------- Pagination Wrappers ----------
+    PageAdminAppointmentListResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminAppointmentListResponse'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
+          type: boolean
+
+    PageCustomerResponseAll:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerResponseAll'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
+          type: boolean
+
+    # ---------- Statistics DTOs ----------
+    AppointmentStatusSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+          format: int64
+        choXacNhan:
+          type: integer
+          format: int64
+        daXacNhan:
+          type: integer
+          format: int64
+        tuChoi:
+          type: integer
+          format: int64
+        huy:
+          type: integer
+          format: int64
+
+    QuarterTrendItem:
+      type: object
+      properties:
+        quarter:
+          type: integer
+        label:
+          type: string
+        appointments:
+          type: integer
+          format: int64
+        configurations:
+          type: integer
+          format: int64
+
+    OverviewStatisticsResponse:
+      type: object
+      properties:
+        quarter:
+          type: integer
+        year:
+          type: integer
+        showroomScoped:
+          type: boolean
+        totalCustomers:
+          type: integer
+          format: int64
+        newCustomersInQuarter:
+          type: integer
+          format: int64
+        totalAppointmentsInQuarter:
+          type: integer
+          format: int64
+        pendingAppointmentsCount:
+          type: integer
+          format: int64
+        upcomingConfirmedCount:
+          type: integer
+          format: int64
+        totalConfigurations:
+          type: integer
+          format: int64
+          nullable: true
+        newConfigurationsInQuarter:
+          type: integer
+          format: int64
+          nullable: true
+        activeCars:
+          type: integer
+          format: int64
+          nullable: true
+        activeSeries:
+          type: integer
+          format: int64
+          nullable: true
+        totalCars:
+          type: integer
+          format: int64
+          nullable: true
+        activeShowrooms:
+          type: integer
+          format: int64
+        totalDealers:
+          type: integer
+          format: int64
+        pendingTransfersCount:
+          type: integer
+          format: int64
+        quarterlyTrend:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuarterTrendItem'
+        statusSummary:
+          $ref: '#/components/schemas/AppointmentStatusSummary'
+
+    PendingQueueItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        detail:
+          type: string
+        type:
+          type: string
+
+    TransferSummary:
+      type: object
+      properties:
+        pending:
+          type: integer
+          format: int64
+        approved:
+          type: integer
+          format: int64
+        rejected:
+          type: integer
+          format: int64
+
+    ShowroomStatItem:
+      type: object
+      properties:
+        maShowroom:
+          type: integer
+        tenShowroom:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    DealerStatItem:
+      type: object
+      properties:
+        maNv:
+          type: integer
+        hoTen:
+          type: string
+        tenShowroom:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    AppointmentStatisticsResponse:
+      type: object
+      properties:
+        quarter:
+          type: integer
+        year:
+          type: integer
+        pendingAppointmentsCount:
+          type: integer
+          format: int64
+        pendingTransfersCount:
+          type: integer
+          format: int64
+        queue:
+          type: array
+          items:
+            $ref: '#/components/schemas/PendingQueueItem'
+        transferSummary:
+          $ref: '#/components/schemas/TransferSummary'
+        statusSummary:
+          $ref: '#/components/schemas/AppointmentStatusSummary'
+        byShowroom:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShowroomStatItem'
+        byDealer:
+          type: array
+          items:
+            $ref: '#/components/schemas/DealerStatItem'
+        totalDealers:
+          type: integer
+          format: int64
+        confirmedAppointmentsCount:
+          type: integer
+          format: int64
+        otherDealersAppointmentsCount:
+          type: integer
+          format: int64
+
+    TopModelConfigItem:
+      type: object
+      properties:
+        maXe:
+          type: integer
+        tenPhienBan:
+          type: string
+        configCount:
+          type: integer
+          format: int64
+        appointmentCount:
+          type: integer
+          format: int64
+
+    PopularOptionItem:
+      type: object
+      properties:
+        groupName:
+          type: string
+        optionName:
+          type: string
+        count:
+          type: integer
+          format: int64
+        percentage:
+          type: number
+          format: double
+
+    ConfigurationStatisticsResponse:
+      type: object
+      properties:
+        quarter:
+          type: integer
+        year:
+          type: integer
+        totalConfigurationsInQuarter:
+          type: integer
+          format: int64
+        topModels:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopModelConfigItem'
+        popularOptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PopularOptionItem'
+        averageValue:
+          type: integer
+          format: int64
+        totalValue:
+          type: integer
+          format: int64
+        sharedCount:
+          type: integer
+          format: int64
+        sharedPercentage:
+          type: number
+          format: double
+        attachedToAppointmentCount:
+          type: integer
+          format: int64
+        attachedPercentage:
+          type: number
+          format: double
+
+    SeriesCarCountItem:
+      type: object
+      properties:
+        tenDongXe:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    CatalogStatisticsResponse:
+      type: object
+      properties:
+        totalCars:
+          type: integer
+          format: int64
+        activeCars:
+          type: integer
+          format: int64
+        draftCars:
+          type: integer
+          format: int64
+        activeSeries:
+          type: integer
+          format: int64
+        carsBySeries:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeriesCarCountItem'
+        availableOptions:
+          type: integer
+          format: int64
+        hiddenOptions:
+          type: integer
+          format: int64
+        availableParts:
+          type: integer
+          format: int64
+        activeShowrooms:
+          type: integer
+          format: int64
+        totalDealers:
+          type: integer
+          format: int64
+
+    AccountStatisticsResponse:
+      type: object
+      properties:
+        quarter:
+          type: integer
+        year:
+          type: integer
+        totalAccounts:
+          type: integer
+          format: int64
+        customerCount:
+          type: integer
+          format: int64
+        dealerCount:
+          type: integer
+          format: int64
+        adminCount:
+          type: integer
+          format: int64
+        activeAccounts:
+          type: integer
+          format: int64
+        lockedAccounts:
+          type: integer
+          format: int64
+        totalCustomers:
+          type: integer
+          format: int64
+        newCustomersInQuarter:
+          type: integer
+          format: int64
