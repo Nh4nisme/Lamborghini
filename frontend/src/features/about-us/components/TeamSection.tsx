@@ -1,14 +1,89 @@
 import { SectionHeader } from './SectionHeader'
-import { TeamMemberCard } from './TeamMemberCard'
+import { TeamMemberCard, type TeamMember } from './TeamMemberCard'
 import { InfoBanner } from '../../../components/sections'
 
-const coreContributors = [
-  { number: '01', caption: 'Định hướng sáng tạo' },
-  { number: '02', caption: 'Thiết kế trải nghiệm', detail: 'Định hình trải nghiệm,\nluồng tương tác và bố cục.' },
-  { number: '03', caption: 'Thiết kế thị giác', detail: 'Hoàn thiện giao diện\nvà hệ thống nhận diện.' },
+const coreContributors: TeamMember[] = [
+  {
+    number: '01',
+    name: 'Nguyễn Hửu Nhân',
+    initials: 'HN',
+    image: '/Images/about-us/nguyen-huu-nhan.jpg',
+    nickname: 'Chủ công tuyến đầu',
+    bio: 'Chốt hạ mọi pha lên bóng từ Swingman Hữu Tiến — bộ đôi ăn ý trên mọi mặt trận.',
+    caption: 'Định hướng & Kiến trúc dự án',
+    detail: 'Điều phối chính,\ngiữ nhịp toàn bộ trải nghiệm web.',
+  },
+  {
+    number: '02',
+    name: 'Nguyễn Hữu Tiến',
+    initials: 'HT',
+    image: '/Images/about-us/nguyen-huu-tien.jpg',
+    nickname: 'Swingman của Hửu Nhân',
+    bio: 'Chuyền bóng là ghi điểm — cặp bài trùng gánh kèo cùng Hửu Nhân trên mọi mặt trận.',
+    caption: 'Swingman của Hửu Nhân',
+    detail: 'Bắt nhịp linh hoạt,\ncân từ giao diện đến luồng xử lý.',
+  },
+  {
+    number: '03',
+    name: 'Nguyễn Hoàng Sơn',
+    initials: 'HS',
+    nickname: 'Hậu phương vững chắc',
+    bio: 'Hoàn thiện các chi tiết phía sau để trải nghiệm website luôn mượt mà.',
+    caption: 'Thành viên nòng cốt',
+    detail: 'Âm thầm phía sau,\nhoàn thiện từng chi tiết cuối cùng.',
+  },
 ]
 
-const shoutoutMembers = ['04', '05', '06', '07', '08', '09']
+const shoutoutMembers: TeamMember[] = [
+  {
+    number: '04',
+    name: 'Quách Ngọc Long',
+    initials: 'NL',
+    image: '/Images/about-us/quach-ngoc-long.jpg',
+    nickname: 'Nửa kia Duo Dynamic',
+    bio: 'Song kiếm hợp bích cùng Đại bàng chủ Tiến Đạt trên mọi đường đua.',
+  },
+  {
+    number: '05',
+    name: 'Nguyễn Bá Việt',
+    initials: 'BV',
+    image: '/Images/about-us/nguyen-ba-viet.jpg',
+    nickname: 'Đội trưởng cánh Bá Việt',
+    bio: 'Người nắm nhịp chiến thuật cùng Swingman Quốc Trung.',
+  },
+  {
+    number: '06',
+    name: 'Cao Quốc Trung',
+    initials: 'QT',
+    image: '/Images/about-us/cao-quoc-trung.jpg',
+    nickname: 'Swingman của Bá Việt',
+    bio: 'Cánh tay phải đắc lực của Bá Việt, luôn sẵn sàng tiếp ứng mọi lúc.',
+  },
+  {
+    number: '07',
+    name: 'Hoàng Trí Minh Tâm',
+    initials: 'MT',
+    image: '/Images/about-us/hoang-tri-minh-tam.jpg',
+    nickname: 'Nhân tố bí ẩn',
+    bio: 'Giữ lửa năng lượng và tinh thần đồng đội bền bỉ qua từng chặng.',
+  },
+  {
+    number: '08',
+    name: 'Hồ Vạn Thương',
+    initials: 'VT',
+    image: '/Images/about-us/ho-van-thuong.jpg',
+    nickname: 'Sói cô độc',
+    bio: 'Thỉnh thoảng mới lộ diện, nhưng luôn âm thầm đồng hành cùng 8Threads.',
+  },
+  {
+    number: '09',
+    name: 'Nguyễn Tiến Đạt',
+    initials: 'TĐ',
+    image: '/Images/about-us/nguyen-tien-dat.jpg',
+    nickname: 'Đại bàng chủ',
+    bio: 'Duo dynamic với Ngọc Long — tung cánh bay cao trên mọi mặt trận.',
+  },
+]
 
 export function TeamSection() {
   return (
@@ -33,9 +108,7 @@ export function TeamSection() {
           {coreContributors.map((member) => (
             <TeamMemberCard
               key={member.number}
-              number={member.number}
-              caption={member.caption}
-              detail={member.detail}
+              member={member}
               variant="core"
             />
           ))}
@@ -53,11 +126,10 @@ export function TeamSection() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-          {shoutoutMembers.map((number) => (
+          {shoutoutMembers.map((member) => (
             <TeamMemberCard
-              key={number}
-              number={number}
-              caption=""
+              key={member.number}
+              member={member}
               variant="shoutout"
             />
           ))}
@@ -65,7 +137,7 @@ export function TeamSection() {
       </div>
 
       <InfoBanner
-        primaryText="Chân dung minh họa và vai trò mẫu. Nhãn thành viên là thông tin tạm thời cho đội ngũ hoàn chỉnh."
+        primaryText="Đội ngũ 8Threads — 9 cá tính, một dự án tâm huyết. Rê chuột vào từng chân dung để khám phá biệt danh."
         secondaryText="TINH HOA CÁ NHÂN. KHÁT VỌNG CHUNG."
       />
     </section>

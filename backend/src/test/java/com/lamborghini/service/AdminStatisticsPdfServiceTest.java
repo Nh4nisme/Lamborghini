@@ -14,6 +14,8 @@ import com.lamborghini.dto.admin.statistics.ConfigurationStatisticsResponse.Popu
 import com.lamborghini.dto.admin.statistics.ConfigurationStatisticsResponse.TopModelConfigItem;
 import com.lamborghini.dto.admin.statistics.OverviewStatisticsResponse;
 import com.lamborghini.dto.admin.statistics.OverviewStatisticsResponse.QuarterTrendItem;
+import com.lamborghini.entity.TaiKhoan;
+import com.lamborghini.repository.TaiKhoanRepository;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import org.junit.jupiter.api.Test;
@@ -24,6 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,6 +39,9 @@ class AdminStatisticsPdfServiceTest {
 
     @Mock
     private AdminStatisticsService statisticsService;
+
+    @Mock
+    private TaiKhoanRepository taiKhoanRepository;
 
     @InjectMocks
     private AdminStatisticsPdfService pdfService;
@@ -79,11 +85,16 @@ class AdminStatisticsPdfServiceTest {
                 2, 2026, 135, 120, 9, 6, 130, 5, 120, 18
         );
 
+        TaiKhoan exporter = new TaiKhoan();
+        exporter.setMaTaiKhoan(1);
+        exporter.setHoTen("Nguyễn Quản Trị");
+
         when(statisticsService.getOverview(2, 2026, 1, "SUPER_ADMIN")).thenReturn(overview);
         when(statisticsService.getAppointments(2, 2026, 1, "SUPER_ADMIN")).thenReturn(appts);
         when(statisticsService.getConfigurations(2, 2026)).thenReturn(configs);
         when(statisticsService.getCatalog()).thenReturn(catalog);
         when(statisticsService.getAccounts(2, 2026)).thenReturn(accounts);
+        when(taiKhoanRepository.findById(1)).thenReturn(Optional.of(exporter));
 
         byte[] pdfBytes = pdfService.generateStatisticsReport(2, 2026, "overview", 1, "SUPER_ADMIN");
 
@@ -98,9 +109,15 @@ class AdminStatisticsPdfServiceTest {
                 allText.append(extractor.getTextFromPage(p)).append("\n");
             }
             String text = allText.toString();
+            assertTrue(text.contains("Số hiệu: BC-TK-Q2/2026"));
             assertTrue(text.contains("BÁO CÁO THỐNG KÊ HOẠT ĐỘNG"));
             assertTrue(text.contains("Quý 2 / Năm 2026"));
-            assertTrue(text.contains("TỔNG QUAN KPIs"));
+            assertTrue(text.contains("Nguyễn Quản Trị"));
+            assertTrue(text.contains("I. TỔNG QUAN KPIs & CHỈ SỐ HIỆU SUẤT"));
+            assertTrue(text.contains("Bảng 1:"));
+            assertTrue(text.contains("Bảng 2:"));
+            assertTrue(text.contains("NGƯỜI LẬP BÁO CÁO"));
+            assertTrue(text.contains("XÁC NHẬN CỦA QUẢN LÝ / BAN GIÁM ĐỐC"));
             assertTrue(text.contains("Nguyễn Văn Ánh"));
             assertTrue(text.contains("Vàng Giallo Auge"));
         }
@@ -128,6 +145,7 @@ class AdminStatisticsPdfServiceTest {
 
         when(statisticsService.getOverview(1, 2026, 9, "ADMIN_QUAN_LY_SHOWROOM")).thenReturn(overview);
         when(statisticsService.getAppointments(1, 2026, 9, "ADMIN_QUAN_LY_SHOWROOM")).thenReturn(appts);
+        when(taiKhoanRepository.findById(9)).thenReturn(Optional.empty());
 
         byte[] pdfBytes = pdfService.generateStatisticsReport(1, 2026, "appointments", 9, "ADMIN_QUAN_LY_SHOWROOM");
 
