@@ -148,13 +148,7 @@ export function Navbar() {
                       >
                         Nhóm phát triển
                       </Link>
-                      <a
-                          href="#history"
-                          onClick={() => setAboutDropdownOpen(false)}
-                          className="block px-4 py-3 text-sm text-white hover:bg-lambo-primary/10 hover:text-lambo-primary transition-colors uppercase tracking-wide"
-                      >
-                        Lịch sử
-                      </a>
+
                       <Link
                           to="/contact"
                           onClick={() => setAboutDropdownOpen(false)}

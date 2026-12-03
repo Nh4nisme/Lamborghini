@@ -1,5 +1,6 @@
 import { ArrowRight, Calendar } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { TinTuc } from '../types'
 
 interface NewsGridProps {
@@ -81,7 +82,7 @@ export function NewsGrid({ items }: NewsGridProps) {
         {/* Section Header */}
         <div className={`mb-16 ${isVisible ? 'animate-fadeInUp' : 'opacity-0'}`}>
           <h2 className="font-barlow font-bold text-4xl sm:text-5xl lg:text-6xl uppercase text-white mb-4 tracking-tight">
-            THE WORLD BEYOND.
+            THẾ GIỚI LAMBORGHINI.
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl">
             Cập nhật những tin tức mới nhất về thế giới Lamborghini, từ ra mắt sản phẩm đến sự kiện độc quyền.
@@ -101,11 +102,11 @@ export function NewsGrid({ items }: NewsGridProps) {
               {/* Image */}
               <div className="relative h-64 overflow-hidden bg-[#1a1a1a]">
                 <img
-                  src={tin.hinhAnh || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600'}
+                  src={tin.hinhAnh || '/Images/model-detail/urus/exterior.webp'}
                   alt={tin.tieuDe}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   onError={(e) => {
-                    e.currentTarget.src = 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600'
+                    e.currentTarget.src = '/Images/model-detail/urus/exterior.webp'
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
@@ -137,10 +138,13 @@ export function NewsGrid({ items }: NewsGridProps) {
                 </p>
 
                 {/* Read More Link */}
-                <div className="flex items-center gap-2 text-lambo-primary group-hover:gap-3 transition-all uppercase text-xs font-barlow font-bold tracking-wider">
+                <Link
+                  to="/news"
+                  className="flex items-center gap-2 text-lambo-primary group-hover:gap-3 transition-all uppercase text-xs font-barlow font-bold tracking-wider"
+                >
                   <span>Đọc thêm</span>
                   <ArrowRight className="w-4 h-4" />
-                </div>
+                </Link>
               </div>
 
               {/* Hover accent line */}
@@ -151,10 +155,13 @@ export function NewsGrid({ items }: NewsGridProps) {
 
         {/* View All Button */}
         <div className="text-center">
-          <button className="group border-2 border-lambo-primary hover:bg-lambo-primary text-lambo-primary hover:text-lambo-bold-black font-barlow font-bold px-10 py-4 uppercase tracking-wider text-sm transition-all duration-300 inline-flex items-center gap-2">
+          <Link
+            to="/news"
+            className="group border-2 border-lambo-primary hover:bg-lambo-primary text-lambo-primary hover:text-lambo-bold-black font-barlow font-bold px-10 py-4 uppercase tracking-wider text-sm transition-all duration-300 inline-flex items-center gap-2"
+          >
             <span>Xem tất cả tin tức</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
+          </Link>
         </div>
       </div>
     </section>

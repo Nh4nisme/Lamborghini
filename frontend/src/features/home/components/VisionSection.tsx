@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { AnimatedSection } from '../../../components/sections'
 
 export function VisionSection() {
@@ -10,8 +11,8 @@ export function VisionSection() {
           <div>
             <AnimatedSection animation="fadeLeft">
               <h2 className="font-barlow font-bold text-4xl sm:text-5xl lg:text-6xl uppercase text-white mb-6 tracking-tight leading-tight">
-                YOUR VISION.<br />
-                WITHOUT COMPROMISE.
+                TẦM NHÌN CỦA BẠN.<br />
+                KHÔNG THỎA HIỆP.
               </h2>
             </AnimatedSection>
             
@@ -53,14 +54,14 @@ export function VisionSection() {
             
             <AnimatedSection animation="fadeLeft" delay={0.4}>
               <div className="flex flex-col sm:flex-row gap-4">
-              <button className="group bg-lambo-primary hover:bg-lambo-hover text-lambo-bold-black font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center justify-center gap-2">
+              <Link to="/models" className="group bg-lambo-primary hover:bg-lambo-hover text-lambo-bold-black font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center justify-center gap-2">
                 <span>Xem nội thất</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-              <button className="group border-2 border-white hover:bg-white hover:text-lambo-bold-black text-white font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center justify-center gap-2">
+              </Link>
+              <Link to="/contact#enquiry" className="group border-2 border-white hover:bg-white hover:text-lambo-bold-black text-white font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center justify-center gap-2">
                 <span>Đặt lịch tham quan</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
+              </Link>
             </div>
             </AnimatedSection>
           </div>
@@ -70,8 +71,8 @@ export function VisionSection() {
             <div className="relative">
               <div className="relative aspect-[4/3] overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800"
-                  alt="Lamborghini Interior"
+                  src="/Images/model-detail/revuelto/interior.webp"
+                  alt="Nội thất Lamborghini"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-l from-black/60 to-transparent" />

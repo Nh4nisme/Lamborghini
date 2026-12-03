@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowLeft, ChevronRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { http } from '../../api/http'
 
 // Type definition
 interface DongXe {
@@ -40,8 +41,8 @@ const getCarImage = (tenDongXe: string): string => {
     }
   }
 
-  // Fallback to placeholder
-  return 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800'
+  // Fallback to local Lamborghini model image
+  return '/Images/models/Revuelto.png'
 }
 
 // Map car data to specs
@@ -50,47 +51,63 @@ const getCarSpecs = (dongXe: DongXe) => {
 
   if (name.includes('revuelto')) {
     return [
-      { value: 'V12', label: 'PLUG-IN HYBRID' },
-      { value: '1,015 CV', label: 'COMBINED POWER' },
-      { value: '2.5 S', label: '0-100 KM/H' },
-      { value: '>350 KM/H', label: 'TOP SPEED' }
+      { value: 'V12', label: 'HYBRID SẠC ĐIỆN' },
+      { value: '1,015 CV', label: 'CÔNG SUẤT KẾT HỢP' },
+      { value: '2.5 S', label: 'TĂNG TỐC 0-100 KM/H' },
+      { value: '>350 KM/H', label: 'TỐC ĐỘ TỐI ĐA' }
     ]
   } else if (name.includes('temerario')) {
     return [
-      { value: 'V8', label: 'TWIN-TURBO HYBRID' },
-      { value: '920 CV', label: 'COMBINED POWER' },
-      { value: '2.7 S', label: '0-100 KM/H' },
-      { value: '>340 KM/H', label: 'TOP SPEED' }
+      { value: 'V8', label: 'HYBRID TĂNG ÁP KÉP' },
+      { value: '920 CV', label: 'CÔNG SUẤT KẾT HỢP' },
+      { value: '2.7 S', label: 'TĂNG TỐC 0-100 KM/H' },
+      { value: '>340 KM/H', label: 'TỐC ĐỘ TỐI ĐA' }
     ]
   } else if (name.includes('urus')) {
     return [
-      { value: 'V8', label: 'PLUG-IN HYBRID' },
-      { value: '800 CV', label: 'COMBINED POWER' },
-      { value: '3.4 S', label: '0-100 KM/H' },
-      { value: '312 KM/H', label: 'TOP SPEED' }
+      { value: 'V8', label: 'HYBRID SẠC ĐIỆN' },
+      { value: '800 CV', label: 'CÔNG SUẤT KẾT HỢP' },
+      { value: '3.4 S', label: 'TĂNG TỐC 0-100 KM/H' },
+      { value: '312 KM/H', label: 'TỐC ĐỘ TỐI ĐA' }
     ]
   } else if (name.includes('hurac')) {
     return [
-      { value: 'V10', label: 'NATURALLY ASPIRATED' },
-      { value: '640 CV', label: 'MAX POWER' },
-      { value: '2.9 S', label: '0-100 KM/H' },
-      { value: '325 KM/H', label: 'TOP SPEED' }
+      { value: 'V10', label: 'HÚT KHÍ TỰ NHIÊN' },
+      { value: '640 CV', label: 'CÔNG SUẤT TỐI ĐA' },
+      { value: '2.9 S', label: 'TĂNG TỐC 0-100 KM/H' },
+      { value: '325 KM/H', label: 'TỐC ĐỘ TỐI ĐA' }
     ]
   }
 
   // Default specs
   return [
-    { value: 'V12', label: 'ENGINE' },
-    { value: '700+ CV', label: 'POWER' },
-    { value: '<3 S', label: '0-100 KM/H' },
-    { value: '>300 KM/H', label: 'TOP SPEED' }
+    { value: 'V12', label: 'ĐỘNG CƠ' },
+    { value: '700+ CV', label: 'CÔNG SUẤT TỐI ĐA' },
+    { value: '<3 S', label: 'TĂNG TỐC 0-100 KM/H' },
+    { value: '>300 KM/H', label: 'TỐC ĐỘ TỐI ĐA' }
   ]
 }
 
 export function FeaturedModelsCarousel({ items }: FeaturedModelsCarouselProps) {
+  const navigate = useNavigate()
   const [activeIndex, setActiveIndex] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const [isOpeningConfigurator, setIsOpeningConfigurator] = useState(false)
   const [direction, setDirection] = useState<'left' | 'right'>('right')
+
+  const handleOpenConfigurator = async (maDongXe: number) => {
+    if (isOpeningConfigurator) return
+    setIsOpeningConfigurator(true)
+    try {
+      const detail = await http<{ xe?: { maXe?: number } }>(`/model/${maDongXe}/modeldetail`)
+      const maXe = detail?.xe?.maXe
+      navigate(maXe ? `/configurator/${maXe}` : `/models/${maDongXe}`)
+    } catch {
+      navigate(`/models/${maDongXe}`)
+    } finally {
+      setIsOpeningConfigurator(false)
+    }
+  }
 
   // Filter displayed models
   const displayedModels = items.filter(xe => xe.trangThai === 'HIEN_THI' && xe.noiBat)
@@ -172,7 +189,7 @@ export function FeaturedModelsCarousel({ items }: FeaturedModelsCarouselProps) {
             <div className="text-center mb-8 animate-fadeInUp">
 
               <h2 className="text-5xl lg:text-7xl font-barlow font-bold uppercase tracking-tight text-white mb-3">
-                FROM NOW ON
+                TỪ NGAY HÔM NAY
               </h2>
               <p className="text-sm text-gray-400 uppercase tracking-widest font-barlow">
                 {activeModel.danhMuc}
@@ -205,11 +222,16 @@ export function FeaturedModelsCarousel({ items }: FeaturedModelsCarouselProps) {
                 to={`/models/${activeModel.maDongXe}`}
                 className="group bg-lambo-primary hover:bg-lambo-hover active:bg-lambo-pressed text-lambo-bold-black font-barlow font-bold px-10 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center gap-2"
               >
-                <span>Explore Model</span>
+                <span>Khám phá dòng xe</span>
                 <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Link>
-              <button className="group border-2 border-white hover:bg-white hover:text-lambo-bold-black text-white font-barlow font-bold px-10 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center gap-2">
-                <span>Configure Yours</span>
+              <button
+                type="button"
+                onClick={() => handleOpenConfigurator(activeModel.maDongXe)}
+                disabled={isOpeningConfigurator}
+                className="group border-2 border-white hover:bg-white hover:text-lambo-bold-black text-white font-barlow font-bold px-10 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center gap-2 disabled:opacity-60"
+              >
+                <span>{isOpeningConfigurator ? 'Đang mở...' : 'Tùy chỉnh xe'}</span>
                 <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

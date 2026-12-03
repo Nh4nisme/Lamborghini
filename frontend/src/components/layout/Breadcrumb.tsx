@@ -165,7 +165,7 @@ export default function Breadcrumb() {
 
     return (
         <nav
-            className="relative z-50 py-5 animate-fadeIn"
+            className="relative z-10 py-5 animate-fadeIn"
             aria-label="Breadcrumb"
         >
             <div className="max-w-[1440px] mx-auto sm:px-6 lg:px-10">
