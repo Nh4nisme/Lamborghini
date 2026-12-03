@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Navbar, Footer, Breadcrumb } from './components/layout'
+import { AuthModal } from './components/auth/AuthModal'
 import { ChatWindow } from './features/ai-assistant/components'
-import { AuthProvider } from './contexts/AuthContext'
+import { AuthProvider, useAuth, type AuthModalMode } from './contexts/AuthContext'
 import { ToastProvider } from './contexts/ToastContext'
 import { NotificationAutoToaster } from './features/notifications'
 import HomePage from './pages/HomePage'
@@ -14,8 +15,6 @@ import AboutBrandPage from "./pages/AboutBrandPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import NewsPage from "./pages/NewsPage.tsx";
-import LoginPage from "./pages/LoginPage.tsx";
-import RegisterPage from "./pages/RegisterPage.tsx";
 import MySpaceLayout from "./pages/MySpaceLayout.tsx";
 import {
     AppointmentPage,
@@ -52,20 +51,25 @@ function ConfiguratorFallback() {
     )
 }
 
+function AuthRouteFallback({ mode }: { mode: AuthModalMode }) {
+    const { openAuthModal } = useAuth()
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+
+    useEffect(() => {
+        const redirect = searchParams.get('redirect')
+        const safeRedirect = redirect && /^\/(?![/\\])/.test(redirect) ? redirect : undefined
+        openAuthModal(mode, safeRedirect ? { redirectTo: safeRedirect } : {})
+        navigate('/', { replace: true })
+    }, [mode, navigate, openAuthModal, searchParams])
+
+    return null
+}
+
 function AppContent() {
     const location = useLocation()
     const isConfigurator = location.pathname.startsWith('/configurator')
     const isMySpace = location.pathname.startsWith('/my-space')
-    const isAuth = location.pathname === '/login' || location.pathname === '/register'
-
-    if (isAuth) {
-        return (
-            <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-            </Routes>
-        )
-    }
 
     if (isConfigurator) {
         return (
@@ -134,6 +138,8 @@ function AppContent() {
                     <Route path="/news" element={<NewsPage />} />
                     <Route path="/news/:slug" element={<NewsPage />} />
                     <Route path="/newsroom" element={<NewsPage />} />
+                    <Route path="/login" element={<AuthRouteFallback mode="login" />} />
+                    <Route path="/register" element={<AuthRouteFallback mode="register" />} />
                 </Routes>
             </main>
             <Footer />
@@ -148,6 +154,7 @@ function App() {
             <ToastProvider>
                 <NotificationAutoToaster />
                 <AppContent />
+                <AuthModal />
             </ToastProvider>
         </AuthProvider>
     )

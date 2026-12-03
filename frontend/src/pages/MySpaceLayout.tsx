@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, useLocation, Link, Navigate } from 'react-router-dom'
 import { Menu, X, LayoutGrid, Car, Key, FileText, LogOut, Users, CalendarDays, Building2, BarChart3 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -70,7 +70,13 @@ const roleConfigs: Record<UserRole, {
 export default function MySpaceLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const location = useLocation()
-  const { user, logout, isLoading } = useAuth()
+  const { user, logout, isLoading, openAuthModal } = useAuth()
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      openAuthModal('login', { redirectTo: '/my-space' })
+    }
+  }, [isLoading, user, openAuthModal])
   
   // Map backend role to frontend role format
   const userRole: UserRole = user?.vaiTro === 'CUSTOMER' ? 'customer' 
@@ -87,7 +93,7 @@ export default function MySpaceLayout() {
   // Chặn theo vai trò: chưa đăng nhập thì về trang đăng nhập; mở trang của vai trò khác (gõ URL)
   // thì về trang chính của mình, nếu trang đó cũng không hợp lệ thì về /my-space
   if (isLoading) return null
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) return <Navigate to="/" replace />
   if (!duocVao(location.pathname, user.vaiTro)) {
     return <Navigate to={duocVao(config.defaultPath, user.vaiTro) ? config.defaultPath : '/my-space'} replace />
   }

@@ -1,21 +1,30 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AuthHeading, AuthLayout } from '../components/auth/AuthLayout'
+import { AuthHeading } from '../components/auth/AuthLayout'
 import { Checkbox, EmailField, PasswordField, PrimaryButton, SelectField, TextField } from '../components/auth/Fields'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{12,}$/
 
-export default function RegisterPage() {
+interface RegisterFormProps {
+  onSwitchToLogin: () => void
+}
+
+export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   const { register } = useAuth()
   const toast = useToast()
-  const navigate = useNavigate()
+  const switchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      if (switchTimerRef.current) clearTimeout(switchTimerRef.current)
+    }
+  }, [])
   
   // Email verification state
   const [emailToVerify, setEmailToVerify] = useState('')
@@ -127,9 +136,9 @@ export default function RegisterPage() {
         emailVerificationToken: verificationToken
       })
       
-      setSuccess('Đăng ký thành công! Đang chuyển đến trang đăng nhập...')
+      setSuccess('Đăng ký thành công! Đang chuyển sang đăng nhập...')
       toast.success('Đăng ký tài khoản thành công! Vui lòng đăng nhập.', 'Chào mừng thành viên mới')
-      setTimeout(() => navigate('/login'), 1800)
+      switchTimerRef.current = setTimeout(() => onSwitchToLogin(), 1800)
     } catch (err: any) {
       setError(err.message || 'Đăng ký thất bại')
       toast.error(err.message || 'Đăng ký thất bại')
@@ -139,7 +148,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout headline={['YOUR WORLD.', 'YOUR LEGACY.']} overline="LAMBORGHINI / EXCLUSIVE ACCESS">
+    <>
       <AuthHeading overline="PRIVATE AREA / CUSTOMER" title="Tạo tài khoản" subtitle="Lưu cấu hình xe và quản lý trải nghiệm của bạn." />
       
       {error && (
@@ -305,9 +314,11 @@ export default function RegisterPage() {
       
       <p className="mt-8 text-sm font-medium tracking-[0.01em] text-lambo-secondary">
         Đã có tài khoản?{' '}
-        <Link to="/login" className="transition-colors hover:text-lambo-primary">Đăng nhập →</Link>
+        <button type="button" onClick={onSwitchToLogin} className="transition-colors hover:text-lambo-primary">
+          Đăng nhập →
+        </button>
       </p>
-      <p className="mt-8 text-sm text-lambo-hover">Dealer và Admin sử dụng tài khoản do quản trị viên cấp.</p>
-    </AuthLayout>
+      <p className="mt-6 text-sm text-lambo-hover">Dealer và Admin sử dụng tài khoản do quản trị viên cấp.</p>
+    </>
   )
 }

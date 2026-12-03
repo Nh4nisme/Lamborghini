@@ -7,6 +7,13 @@ interface User {
   vaiTro: 'CUSTOMER' | 'DEALER' | 'ADMIN' | 'SUPER_ADMIN' | 'ADMIN_QUAN_LY_SHOWROOM'
 }
 
+export type AuthModalMode = 'login' | 'register'
+
+export interface OpenAuthModalOptions {
+  stayOnPage?: boolean
+  redirectTo?: string
+}
+
 interface AuthContextType {
   user: User | null
   token: string | null
@@ -18,6 +25,12 @@ interface AuthContextType {
   // Son - UC013: cập nhật thông tin user đang lưu (state + localStorage) sau khi sửa hồ sơ
   capNhatThongTinUser: (thongTin: Partial<Pick<User, 'hoTen'>>) => void
   isLoading: boolean
+  authModalOpen: boolean
+  authModalMode: AuthModalMode
+  authModalOptions: OpenAuthModalOptions
+  openAuthModal: (mode?: AuthModalMode, options?: OpenAuthModalOptions) => void
+  closeAuthModal: () => void
+  switchAuthModalMode: (mode: AuthModalMode) => void
 }
 
 interface RegisterData {
@@ -37,6 +50,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login')
+  const [authModalOptions, setAuthModalOptions] = useState<OpenAuthModalOptions>({})
+
+  const openAuthModal = (mode: AuthModalMode = 'login', options: OpenAuthModalOptions = {}) => {
+    setAuthModalMode(mode)
+    setAuthModalOptions(options)
+    setAuthModalOpen(true)
+  }
+
+  const closeAuthModal = () => {
+    setAuthModalOpen(false)
+    setAuthModalOptions({})
+  }
+
+  const switchAuthModalMode = (mode: AuthModalMode) => {
+    setAuthModalMode(mode)
+  }
 
   // Load user from localStorage on mount
   useEffect(() => {
@@ -48,6 +79,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(JSON.parse(storedUser))
     }
     setIsLoading(false)
+  }, [])
+
+  // Mở modal đăng nhập ngay tại chỗ khi phiên hết hạn (401 từ http.ts)
+  useEffect(() => {
+    const handleExpired = () => {
+      setUser(null)
+      setToken(null)
+      setAuthModalMode('login')
+      setAuthModalOptions({})
+      setAuthModalOpen(true)
+    }
+
+    window.addEventListener('auth:expired', handleExpired)
+    return () => window.removeEventListener('auth:expired', handleExpired)
   }, [])
 
   const login = async (email: string, matKhau: string) => {
@@ -167,7 +212,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         register,
         capNhatThongTinUser,
-        isLoading
+        isLoading,
+        authModalOpen,
+        authModalMode,
+        authModalOptions,
+        openAuthModal,
+        closeAuthModal,
+        switchAuthModalMode
       }}
     >
       {children}

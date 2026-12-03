@@ -16,7 +16,7 @@ export function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const { data: dongXeList } = useDongXe()
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, logout, openAuthModal } = useAuth()
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -39,7 +39,7 @@ export function Navbar() {
     if (isAuthenticated) {
       navigate('/my-space')
     } else {
-      navigate('/login')
+      openAuthModal('login')
     }
   }
 

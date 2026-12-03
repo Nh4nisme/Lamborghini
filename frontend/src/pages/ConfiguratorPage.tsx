@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 import { StudioScene } from '../features/configurator/3d/StudioScene'
 import { FigmaHeader } from '../features/configurator/components/FigmaHeader'
 import type { ConfigStep } from '../features/configurator/components/FigmaHeader'
@@ -212,7 +213,7 @@ export default function ConfiguratorPage() {
     const [selectedShowroom, setSelectedShowroom] = useState<number | null>(null)
     const { data: showrooms = [] } = useShowroom()
     const summaryShowroom = showrooms.find((s) => s.maShowroom === selectedShowroom) ?? showrooms[0] ?? null
-    const isLoggedIn = !!localStorage.getItem('accessToken')
+    const { isAuthenticated: isLoggedIn, openAuthModal } = useAuth()
 
     const { data: carData, isPlaceholderData: isCarPlaceholder } = useXeConfigurator(carId)
     // Real version name only: the hook's placeholder is a hard-coded Revuelto.
@@ -436,10 +437,9 @@ export default function ConfiguratorPage() {
         return { message: saveRes.message, maChiaSe: saveRes.maChiaSe }
     }
 
-    // UC014: chưa đăng nhập thì sang trang đăng nhập, xong quay lại đúng trang này.
-    // Cấu hình đang chọn vẫn còn vì đã lưu tạm trong sessionStorage (EX08).
+    // UC014: chưa đăng nhập thì mở modal đăng nhập ngay tại chỗ, xong lưu cấu hình tiếp mà không mất trạng thái.
     const handleRequestLogin = () => {
-        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+        openAuthModal('login', { stayOnPage: true })
     }
 
     const isLight = theme === 'light'

@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AuthHeading, AuthLayout } from '../components/auth/AuthLayout'
+import { AuthHeading } from '../components/auth/AuthLayout'
 import { Checkbox, EmailField, PasswordField, PrimaryButton } from '../components/auth/Fields'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
@@ -24,18 +23,14 @@ function GoogleIcon() {
   )
 }
 
-// Trang gọi tới (vd. configurator) truyền ?redirect=/duong-dan để đăng nhập xong quay lại.
-// Chỉ nhận đường dẫn nội bộ: bắt đầu bằng "/" nhưng không phải "//" hay "/\" (tránh chuyển sang trang ngoài).
-function trangSauDangNhap(redirect: string | null) {
-  return redirect && /^\/(?![/\\])/.test(redirect) ? redirect : '/my-space'
+interface LoginFormProps {
+  onSuccess: () => void
+  onSwitchToRegister: () => void
 }
 
-export default function LoginPage() {
+export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
   const { login, loginWithGoogle } = useAuth()
   const toast = useToast()
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const sauDangNhap = trangSauDangNhap(searchParams.get('redirect'))
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -74,7 +69,7 @@ export default function LoginPage() {
     try {
       await loginWithGoogle(response.credential)
       toast.success('Đăng nhập Google thành công')
-      navigate(sauDangNhap)
+      onSuccess()
     } catch (err: any) {
       setError(err.message || 'Đăng nhập Google thất bại')
       toast.error(err.message || 'Đăng nhập Google thất bại')
@@ -103,7 +98,7 @@ export default function LoginPage() {
     try {
       await login(email, matKhau)
       toast.success('Đăng nhập thành công')
-      navigate(sauDangNhap)
+      onSuccess()
     } catch (err: any) {
       setError(err.message || 'Đăng nhập thất bại')
       toast.error(err.message || 'Đăng nhập thất bại')
@@ -113,7 +108,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout headline={['WELCOME', 'TO YOUR WORLD.']} overline="LAMBORGHINI / EXCLUSIVE ACCESS">
+    <>
       <AuthHeading overline="PRIVATE AREA / SIGN IN" title="Chào mừng trở lại" subtitle="Đăng nhập để tiếp tục hành trình Lamborghini." />
       
       {error && (
@@ -122,7 +117,7 @@ export default function LoginPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-20 flex flex-col gap-6">
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
         <EmailField label="Email" name="email" placeholder="Nhập địa chỉ email" required autoComplete="email" />
         <PasswordField label="Mật khẩu" name="password" placeholder="Nhập mật khẩu" required autoComplete="current-password" />
         <div className="flex items-center justify-between">
@@ -148,15 +143,17 @@ export default function LoginPage() {
         <GoogleIcon />
         Đăng nhập bằng Google
       </button>
-      <p className="mt-8 text-sm font-medium tracking-[0.01em] text-lambo-secondary">
+      <p className="mt-6 text-sm font-medium tracking-[0.01em] text-lambo-secondary">
         Chưa có tài khoản?{' '}
-        <Link to="/register" className="transition-colors hover:text-lambo-primary">Đăng ký →</Link>
+        <button type="button" onClick={onSwitchToRegister} className="transition-colors hover:text-lambo-primary">
+          Đăng ký →
+        </button>
       </p>
-      <p className="mt-12 text-sm leading-5 text-lambo-hover">
+      <p className="mt-8 text-sm leading-5 text-lambo-hover">
         Dành cho nhân viên &amp; quản trị viên
         <br />
         Chọn vai trò phù hợp và dùng email được cấp.
       </p>
-    </AuthLayout>
+    </>
   )
 }
