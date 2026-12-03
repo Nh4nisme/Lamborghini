@@ -343,3 +343,27 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #F9CE5C;
 }
+
+/* ─── 3D Flipcard for About Us team portraits ─── */
+.flip-card-perspective {
+  perspective: 1100px;
+}
+
+.flip-card-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-trigger:hover .flip-card-inner,
+.flip-card-trigger:focus-within .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}

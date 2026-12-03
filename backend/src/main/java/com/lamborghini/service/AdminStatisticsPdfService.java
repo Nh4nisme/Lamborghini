@@ -13,6 +13,8 @@ import com.lamborghini.dto.admin.statistics.ConfigurationStatisticsResponse.Popu
 import com.lamborghini.dto.admin.statistics.ConfigurationStatisticsResponse.TopModelConfigItem;
 import com.lamborghini.dto.admin.statistics.OverviewStatisticsResponse;
 import com.lamborghini.dto.admin.statistics.OverviewStatisticsResponse.QuarterTrendItem;
+import com.lamborghini.entity.TaiKhoan;
+import com.lamborghini.repository.TaiKhoanRepository;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Element;
@@ -20,6 +22,7 @@ import com.lowagie.text.Font;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
+import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.BaseFont;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
@@ -70,7 +73,14 @@ public class AdminStatisticsPdfService {
             "accounts", "Tài khoản & nội dung"
     );
 
+    private static final Map<String, String> ROLE_LABELS = Map.of(
+            "SUPER_ADMIN", "Quản trị viên cấp cao (Super Admin)",
+            "ADMIN", "Quản trị viên (Admin)",
+            "ADMIN_QUAN_LY_SHOWROOM", "Quản lý Showroom"
+    );
+
     private final AdminStatisticsService statisticsService;
+    private final TaiKhoanRepository taiKhoanRepository;
 
     /**
      * Tổng hợp dữ liệu thống kê theo bộ lọc (quarter, year) và phân quyền hiện tại, sau đó kết xuất ra mảng byte PDF.
@@ -88,7 +98,20 @@ public class AdminStatisticsPdfService {
             accounts = statisticsService.getAccounts(quarter, year);
         }
 
-        return renderPdf(overview, appointments, configurations, catalog, accounts, tab);
+        String exporterName = resolveExporterName(maTK);
+        String exporterRole = ROLE_LABELS.getOrDefault(role != null ? role : "", role != null ? role : "Quản trị viên");
+
+        return renderPdf(overview, appointments, configurations, catalog, accounts, tab, exporterName, exporterRole);
+    }
+
+    private String resolveExporterName(Integer maTK) {
+        if (maTK == null || taiKhoanRepository == null) {
+            return "Quản trị viên hệ thống";
+        }
+        return taiKhoanRepository.findById(maTK)
+                .map(TaiKhoan::getHoTen)
+                .filter(name -> name != null && !name.isBlank())
+                .orElse("Quản trị viên #" + maTK);
     }
 
     private byte[] renderPdf(
@@ -97,55 +120,84 @@ public class AdminStatisticsPdfService {
             ConfigurationStatisticsResponse configurations,
             CatalogStatisticsResponse catalog,
             AccountStatisticsResponse accounts,
-            String tab
+            String tab,
+            String exporterName,
+            String exporterRole
     ) {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             BaseFont bfRegular = loadFont("fonts/arial.ttf");
             BaseFont bfBold = loadFont("fonts/arialbd.ttf");
 
-            Font brandFont = new Font(bfBold, 9, Font.NORMAL, COLOR_GOLD);
-            Font titleFont = new Font(bfBold, 18, Font.NORMAL, COLOR_DARK);
-            Font sectionFont = new Font(bfBold, 12, Font.NORMAL, COLOR_DARK);
-            Font subSectionFont = new Font(bfBold, 10, Font.NORMAL, COLOR_HEADER_BG);
+            Font brandFont = new Font(bfBold, 11, Font.NORMAL, COLOR_DARK);
+            Font deptFont = new Font(bfRegular, 9, Font.NORMAL, COLOR_MUTED);
+            Font reportCodeFont = new Font(bfBold, 9.5f, Font.NORMAL, COLOR_GOLD);
+            Font titleFont = new Font(bfBold, 16, Font.NORMAL, COLOR_DARK);
+            Font subtitleFont = new Font(bfRegular, 10, Font.ITALIC, COLOR_MUTED);
+            Font sectionFont = new Font(bfBold, 11.5f, Font.NORMAL, COLOR_DARK);
+            Font sectionDescFont = new Font(bfRegular, 8.5f, Font.ITALIC, COLOR_MUTED);
+            Font tableTitleFont = new Font(bfBold, 9.5f, Font.NORMAL, COLOR_HEADER_BG);
             Font bodyFont = new Font(bfRegular, 9.5f, Font.NORMAL, COLOR_TEXT);
             Font bodyBoldFont = new Font(bfBold, 9.5f, Font.NORMAL, COLOR_TEXT);
             Font mutedFont = new Font(bfRegular, 8.5f, Font.NORMAL, COLOR_MUTED);
+            Font italicMutedFont = new Font(bfRegular, 8.5f, Font.ITALIC, COLOR_MUTED);
             Font tableHeaderFont = new Font(bfBold, 9, Font.NORMAL, Color.WHITE);
             Font kpiLabelFont = new Font(bfBold, 8, Font.NORMAL, COLOR_GOLD);
             Font kpiValueFont = new Font(bfBold, 16, Font.NORMAL, COLOR_DARK);
-            Font footerFont = new Font(bfRegular, 8, Font.NORMAL, COLOR_MUTED);
+            Font headerFooterFont = new Font(bfRegular, 8, Font.NORMAL, COLOR_MUTED);
 
-            Document document = new Document(PageSize.A4, 36, 36, 36, 42);
+            LocalDateTime now = LocalDateTime.now();
+            String reportCode = String.format("BC-TK-Q%d/%d", overview.quarter(), overview.year());
+
+            Document document = new Document(PageSize.A4, 36, 36, 48, 44);
             PdfWriter writer = PdfWriter.getInstance(document, out);
-            writer.setPageEvent(new FooterPageEvent(footerFont, overview.quarter(), overview.year()));
+            writer.setPageEvent(new ReportPageEvent(headerFooterFont, overview.quarter(), overview.year(), reportCode));
             document.open();
 
-            // 1. Tiêu đề báo cáo, thời gian xuất và bộ lọc đang áp dụng
-            addHeaderAndMetadata(document, overview, tab, brandFont, titleFont, bodyFont, bodyBoldFont, mutedFont);
+            // 1. Tiêu đề báo cáo chuẩn doanh nghiệp, thông tin kỳ & người xuất
+            addHeaderAndMetadata(document, overview, tab, reportCode, now, exporterName, exporterRole,
+                    brandFont, deptFont, reportCodeFont, titleFont, subtitleFont, bodyFont, bodyBoldFont, mutedFont);
+
+            int[] tableCounter = {0};
 
             // 2. Phần tổng quan KPIs
-            addSectionHeading(document, "1. TỔNG QUAN KPIs", sectionFont);
+            addSectionHeading(document, "I. TỔNG QUAN KPIs & CHỈ SỐ HIỆU SUẤT",
+                    "Tổng hợp các chỉ số cốt lõi về khách hàng, lịch hẹn, cấu hình xe và nguồn lực vận hành trong kỳ.",
+                    sectionFont, sectionDescFont);
             addKpiGrid(document, overview, kpiLabelFont, kpiValueFont, bodyFont, mutedFont);
 
-            // 3. Bảng số liệu thống kê chi tiết
-            addSectionHeading(document, "2. XU HƯỚNG & TRẠNG THÁI LỊCH HẸN", sectionFont);
-            addTrendTable(document, overview, subSectionFont, tableHeaderFont, bodyFont, bodyBoldFont);
+            // 3. Xu hướng & trạng thái lịch hẹn
+            addSectionHeading(document, "II. XU HƯỚNG TƯƠNG TÁC & TRẠNG THÁI LỊCH HẸN",
+                    "Theo dõi biến động tương tác qua 4 quý trong năm và tỷ lệ xử lý trạng thái lịch hẹn.",
+                    sectionFont, sectionDescFont);
+            addTrendTable(document, overview, tableCounter, tableTitleFont, tableHeaderFont, bodyFont, bodyBoldFont);
             addStatusSummaryTable(document, overview.statusSummary(), overview.quarter(), overview.year(),
-                    subSectionFont, tableHeaderFont, bodyFont, bodyBoldFont);
+                    tableCounter, tableTitleFont, tableHeaderFont, bodyFont, bodyBoldFont);
 
-            addSectionHeading(document, "3. CHI TIẾT LỊCH HẸN & ĐIỀU CHUYỂN", sectionFont);
-            addAppointmentsDetailTables(document, appointments, subSectionFont, tableHeaderFont, bodyFont, bodyBoldFont, mutedFont);
+            // 4. Chi tiết lịch hẹn & điều chuyển
+            addSectionHeading(document, "III. CHI TIẾT LỊCH HẸN & ĐIỀU CHUYỂN SHOWROOM",
+                    "Thống kê phân bổ lịch hẹn theo showroom, hiệu suất xử lý của Dealer và hàng đợi chờ duyệt.",
+                    sectionFont, sectionDescFont);
+            addAppointmentsDetailTables(document, appointments, tableCounter, tableTitleFont, tableHeaderFont, bodyFont, bodyBoldFont, mutedFont);
 
             if (!overview.showroomScoped() && configurations != null && catalog != null && accounts != null) {
-                addSectionHeading(document, "4. THỐNG KÊ CẤU HÌNH XE", sectionFont);
-                addConfigurationsTables(document, configurations, subSectionFont, tableHeaderFont, bodyFont, bodyBoldFont);
+                addSectionHeading(document, "IV. THỐNG KÊ CẤU HÌNH XE",
+                        "Đánh giá nhu cầu cá nhân hóa xe, giá trị ước tính và các tùy chọn được quan tâm.",
+                        sectionFont, sectionDescFont);
+                addConfigurationsTables(document, configurations, tableCounter, tableTitleFont, tableHeaderFont, bodyFont, bodyBoldFont);
 
-                addSectionHeading(document, "5. DANH MỤC XE & KHO", sectionFont);
-                addCatalogTables(document, catalog, subSectionFont, tableHeaderFont, bodyFont, bodyBoldFont);
+                addSectionHeading(document, "V. DANH MỤC XE & NGUỒN LỰC KHO",
+                        "Hiện trạng danh mục dòng xe, phiên bản, tùy chọn và phụ tùng đang vận hành.",
+                        sectionFont, sectionDescFont);
+                addCatalogTables(document, catalog, tableCounter, tableTitleFont, tableHeaderFont, bodyFont, bodyBoldFont);
 
-                addSectionHeading(document, "6. TÀI KHOẢN & KHÁCH HÀNG", sectionFont);
-                addAccountsTable(document, accounts, tableHeaderFont, bodyFont, bodyBoldFont);
+                addSectionHeading(document, "VI. TÀI KHOẢN HỆ THỐNG & KHÁCH HÀNG",
+                        "Thống kê cơ cấu tài khoản theo vai trò, trạng thái hoạt động và tăng trưởng khách hàng mới.",
+                        sectionFont, sectionDescFont);
+                addAccountsTable(document, accounts, tableCounter, tableTitleFont, tableHeaderFont, bodyFont, bodyBoldFont);
             }
+
+            // 5. Khối chữ ký xác nhận cuối báo cáo
+            addSignatureBlock(document, now, exporterName, bodyFont, bodyBoldFont, italicMutedFont);
 
             document.close();
             return out.toByteArray();
@@ -166,33 +218,92 @@ public class AdminStatisticsPdfService {
             Document document,
             OverviewStatisticsResponse overview,
             String tab,
+            String reportCode,
+            LocalDateTime now,
+            String exporterName,
+            String exporterRole,
             Font brandFont,
+            Font deptFont,
+            Font reportCodeFont,
             Font titleFont,
+            Font subtitleFont,
             Font bodyFont,
             Font bodyBoldFont,
             Font mutedFont
     ) throws DocumentException {
-        Paragraph brand = new Paragraph("LAMBORGHINI VIETNAM · HỆ THỐNG QUẢN TRỊ", brandFont);
-        brand.setSpacingAfter(4);
-        document.add(brand);
+        // Phần đầu 2 cột chuẩn báo cáo nội bộ doanh nghiệp
+        PdfPTable topHeader = new PdfPTable(2);
+        topHeader.setWidthPercentage(100);
+        topHeader.setWidths(new float[]{1.25f, 1f});
+        topHeader.setSpacingAfter(8);
+
+        PdfPCell leftCell = new PdfPCell();
+        leftCell.setBorder(Rectangle.BOTTOM);
+        leftCell.setBorderColor(COLOR_GOLD);
+        leftCell.setBorderWidthBottom(1.2f);
+        leftCell.setPaddingBottom(8);
+        leftCell.setPaddingLeft(0);
+        leftCell.setPaddingRight(8);
+
+        Paragraph pBrand = new Paragraph("LAMBORGHINI VIETNAM", brandFont);
+        pBrand.setSpacingAfter(2);
+        leftCell.addElement(pBrand);
+
+        Paragraph pDept = new Paragraph("Hệ thống Quản trị & Vận hành Showroom", deptFont);
+        leftCell.addElement(pDept);
+        topHeader.addCell(leftCell);
+
+        PdfPCell rightCell = new PdfPCell();
+        rightCell.setBorder(Rectangle.BOTTOM);
+        rightCell.setBorderColor(COLOR_GOLD);
+        rightCell.setBorderWidthBottom(1.2f);
+        rightCell.setPaddingBottom(8);
+        rightCell.setPaddingLeft(8);
+        rightCell.setPaddingRight(0);
+
+        Paragraph pCode = new Paragraph("Số hiệu: " + reportCode, reportCodeFont);
+        pCode.setAlignment(Element.ALIGN_RIGHT);
+        pCode.setSpacingAfter(2);
+        rightCell.addElement(pCode);
+
+        String dateStr = String.format("Ngày %02d tháng %02d năm %d", now.getDayOfMonth(), now.getMonthValue(), now.getYear());
+        Paragraph pDate = new Paragraph(dateStr, deptFont);
+        pDate.setAlignment(Element.ALIGN_RIGHT);
+        rightCell.addElement(pDate);
+        topHeader.addCell(rightCell);
+
+        document.add(topHeader);
+
+        // Tiêu đề chính căn giữa
+        String scopeText = overview.showroomScoped() ? "Showroom được phân công" : "Toàn hệ thống";
 
         Paragraph title = new Paragraph("BÁO CÁO THỐNG KÊ HOẠT ĐỘNG", titleFont);
-        title.setSpacingAfter(10);
+        title.setAlignment(Element.ALIGN_CENTER);
+        title.setSpacingBefore(6);
+        title.setSpacingAfter(4);
         document.add(title);
 
+        Paragraph subtitle = new Paragraph(
+                "Kỳ báo cáo: Quý " + overview.quarter() + " / Năm " + overview.year() + "  ·  Phạm vi: " + scopeText,
+                subtitleFont
+        );
+        subtitle.setAlignment(Element.ALIGN_CENTER);
+        subtitle.setSpacingAfter(12);
+        document.add(subtitle);
+
+        // Bảng thông tin chung của báo cáo
         PdfPTable metaTable = new PdfPTable(2);
         metaTable.setWidthPercentage(100);
         metaTable.setWidths(new float[]{1f, 1f});
         metaTable.setSpacingAfter(14);
 
-        String scopeText = overview.showroomScoped() ? "Showroom được phân công" : "Toàn hệ thống";
-        String exportTime = LocalDateTime.now().format(EXPORT_TIME_FMT);
+        String exportTime = now.format(EXPORT_TIME_FMT);
         String tabLabel = (tab != null && TAB_LABELS.containsKey(tab)) ? TAB_LABELS.get(tab) : "Tất cả mục thống kê";
 
         addMetaCell(metaTable, "Kỳ báo cáo (Bộ lọc):", "Quý " + overview.quarter() + " / Năm " + overview.year(), bodyBoldFont, bodyFont);
         addMetaCell(metaTable, "Thời gian xuất báo cáo:", exportTime, bodyBoldFont, bodyFont);
-        addMetaCell(metaTable, "Phạm vi dữ liệu:", scopeText, bodyBoldFont, bodyFont);
-        addMetaCell(metaTable, "Chế độ xem hiện tại:", tabLabel, bodyBoldFont, mutedFont);
+        addMetaCell(metaTable, "Người xuất báo cáo:", exporterName + " (" + exporterRole + ")", bodyBoldFont, bodyFont);
+        addMetaCell(metaTable, "Phạm vi & chế độ xem:", scopeText + " · " + tabLabel, bodyBoldFont, mutedFont);
 
         document.add(metaTable);
     }
@@ -209,17 +320,48 @@ public class AdminStatisticsPdfService {
         table.addCell(cell);
     }
 
-    private void addSectionHeading(Document document, String text, Font sectionFont) throws DocumentException {
-        Paragraph p = new Paragraph(text, sectionFont);
-        p.setSpacingBefore(12);
-        p.setSpacingAfter(6);
-        p.setKeepTogether(true);
-        document.add(p);
+    private void addSectionHeading(
+            Document document,
+            String title,
+            String description,
+            Font sectionFont,
+            Font descFont
+    ) throws DocumentException {
+        PdfPTable sectionBox = new PdfPTable(1);
+        sectionBox.setWidthPercentage(100);
+        sectionBox.setSpacingBefore(12);
+        sectionBox.setSpacingAfter(6);
+        sectionBox.setKeepTogether(true);
+
+        PdfPCell cell = new PdfPCell();
+        cell.setBorder(Rectangle.LEFT | Rectangle.BOTTOM);
+        cell.setBorderColorLeft(COLOR_GOLD);
+        cell.setBorderWidthLeft(3f);
+        cell.setBorderColorBottom(COLOR_BORDER);
+        cell.setBorderWidthBottom(0.6f);
+        cell.setBackgroundColor(COLOR_ALT_ROW);
+        cell.setPaddingTop(6);
+        cell.setPaddingBottom(6);
+        cell.setPaddingLeft(8);
+        cell.setPaddingRight(8);
+
+        Paragraph pTitle = new Paragraph(title, sectionFont);
+        pTitle.setSpacingAfter(2);
+        cell.addElement(pTitle);
+
+        if (description != null && !description.isBlank()) {
+            Paragraph pDesc = new Paragraph(description, descFont);
+            cell.addElement(pDesc);
+        }
+
+        sectionBox.addCell(cell);
+        document.add(sectionBox);
     }
 
-    private void addSubHeading(Document document, String text, Font subFont) throws DocumentException {
-        Paragraph p = new Paragraph(text, subFont);
-        p.setSpacingBefore(8);
+    private void addTableTitle(Document document, int[] tableCounter, String title, Font tableTitleFont) throws DocumentException {
+        tableCounter[0]++;
+        Paragraph p = new Paragraph("Bảng " + tableCounter[0] + ": " + title, tableTitleFont);
+        p.setSpacingBefore(6);
         p.setSpacingAfter(4);
         p.setKeepTogether(true);
         document.add(p);
@@ -303,14 +445,18 @@ public class AdminStatisticsPdfService {
     private void addTrendTable(
             Document document,
             OverviewStatisticsResponse overview,
-            Font subFont,
+            int[] tableCounter,
+            Font tableTitleFont,
             Font headerFont,
             Font bodyFont,
             Font boldFont
     ) throws DocumentException {
-        addSubHeading(document, "Xu hướng tương tác 4 Quý năm " + overview.year(), subFont);
-
         boolean scoped = overview.showroomScoped();
+        String trendTitle = scoped
+                ? "Xu hướng lịch hẹn 4 Quý năm " + overview.year()
+                : "Xu hướng lịch hẹn và cấu hình xe 4 Quý năm " + overview.year();
+        addTableTitle(document, tableCounter, trendTitle, tableTitleFont);
+
         PdfPTable table = new PdfPTable(scoped ? 2 : 3);
         table.setWidthPercentage(100);
         table.setWidths(scoped ? new float[]{1.5f, 1.5f} : new float[]{1.5f, 1.2f, 1.2f});
@@ -344,12 +490,13 @@ public class AdminStatisticsPdfService {
             AppointmentStatusSummary summary,
             int quarter,
             int year,
-            Font subFont,
+            int[] tableCounter,
+            Font tableTitleFont,
             Font headerFont,
             Font bodyFont,
             Font boldFont
     ) throws DocumentException {
-        addSubHeading(document, "Phân bố trạng thái lịch hẹn Quý " + quarter + "/" + year, subFont);
+        addTableTitle(document, tableCounter, "Phân bố trạng thái lịch hẹn Quý " + quarter + "/" + year, tableTitleFont);
 
         PdfPTable table = new PdfPTable(3);
         table.setWidthPercentage(100);
@@ -381,7 +528,8 @@ public class AdminStatisticsPdfService {
     private void addAppointmentsDetailTables(
             Document document,
             AppointmentStatisticsResponse appts,
-            Font subFont,
+            int[] tableCounter,
+            Font tableTitleFont,
             Font headerFont,
             Font bodyFont,
             Font boldFont,
@@ -399,7 +547,7 @@ public class AdminStatisticsPdfService {
         document.add(trNote);
 
         // Bảng theo Showroom
-        addSubHeading(document, "Lịch hẹn theo Showroom", subFont);
+        addTableTitle(document, tableCounter, "Thống kê số lượng lịch hẹn theo Showroom", tableTitleFont);
         if (appts.byShowroom().isEmpty()) {
             document.add(new Paragraph("Chưa có dữ liệu lịch hẹn theo showroom trong quý này.", mutedFont));
         } else {
@@ -425,7 +573,7 @@ public class AdminStatisticsPdfService {
         }
 
         // Bảng hiệu suất Dealer
-        addSubHeading(document, "Hiệu suất phân công Dealer (Top 4)", subFont);
+        addTableTitle(document, tableCounter, "Hiệu suất phân công nhân viên tư vấn / Dealer (Top 4)", tableTitleFont);
         if (appts.byDealer().isEmpty()) {
             document.add(new Paragraph("Chưa có dữ liệu phân công Dealer trong quý này.", mutedFont));
         } else {
@@ -463,7 +611,7 @@ public class AdminStatisticsPdfService {
 
         // Hàng đợi cần xử lý
         if (!appts.queue().isEmpty()) {
-            addSubHeading(document, "Hàng đợi cần xử lý gần nhất", subFont);
+            addTableTitle(document, tableCounter, "Danh sách hàng đợi cần xử lý gần nhất", tableTitleFont);
             PdfPTable qTable = new PdfPTable(4);
             qTable.setWidthPercentage(100);
             qTable.setWidths(new float[]{0.9f, 1.1f, 2f, 2.5f});
@@ -492,11 +640,13 @@ public class AdminStatisticsPdfService {
     private void addConfigurationsTables(
             Document document,
             ConfigurationStatisticsResponse cfg,
-            Font subFont,
+            int[] tableCounter,
+            Font tableTitleFont,
             Font headerFont,
             Font bodyFont,
             Font boldFont
     ) throws DocumentException {
+        addTableTitle(document, tableCounter, "Chỉ số tổng hợp cấu hình xe Quý " + cfg.quarter() + "/" + cfg.year(), tableTitleFont);
         PdfPTable summaryTable = new PdfPTable(2);
         summaryTable.setWidthPercentage(100);
         summaryTable.setWidths(new float[]{2.5f, 1.5f});
@@ -523,7 +673,7 @@ public class AdminStatisticsPdfService {
 
         document.add(summaryTable);
 
-        addSubHeading(document, "Top 5 mẫu xe được quan tâm", subFont);
+        addTableTitle(document, tableCounter, "Top 5 mẫu xe được quan tâm và cấu hình nhiều nhất", tableTitleFont);
         if (cfg.topModels().isEmpty()) {
             document.add(new Paragraph("Chưa có cấu hình nào trong quý này.", bodyFont));
         } else {
@@ -551,7 +701,7 @@ public class AdminStatisticsPdfService {
         }
 
         if (!cfg.popularOptions().isEmpty()) {
-            addSubHeading(document, "Tùy chọn cấu hình phổ biến", subFont);
+            addTableTitle(document, tableCounter, "Nhóm tùy chọn cấu hình phổ biến", tableTitleFont);
             PdfPTable optTable = new PdfPTable(4);
             optTable.setWidthPercentage(100);
             optTable.setWidths(new float[]{1.5f, 2.5f, 1f, 1f});
@@ -579,11 +729,13 @@ public class AdminStatisticsPdfService {
     private void addCatalogTables(
             Document document,
             CatalogStatisticsResponse catalog,
-            Font subFont,
+            int[] tableCounter,
+            Font tableTitleFont,
             Font headerFont,
             Font bodyFont,
             Font boldFont
     ) throws DocumentException {
+        addTableTitle(document, tableCounter, "Tổng hợp chỉ tiêu danh mục xe và kho", tableTitleFont);
         PdfPTable catTable = new PdfPTable(2);
         catTable.setWidthPercentage(100);
         catTable.setWidths(new float[]{2.5f, 1.5f});
@@ -614,7 +766,7 @@ public class AdminStatisticsPdfService {
         document.add(catTable);
 
         if (!catalog.carsBySeries().isEmpty()) {
-            addSubHeading(document, "Phân bố mẫu xe theo dòng", subFont);
+            addTableTitle(document, tableCounter, "Phân bố số lượng mẫu xe theo từng dòng", tableTitleFont);
             PdfPTable seriesTable = new PdfPTable(3);
             seriesTable.setWidthPercentage(100);
             seriesTable.setWidths(new float[]{0.6f, 3.2f, 1.2f});
@@ -640,10 +792,13 @@ public class AdminStatisticsPdfService {
     private void addAccountsTable(
             Document document,
             AccountStatisticsResponse accounts,
+            int[] tableCounter,
+            Font tableTitleFont,
             Font headerFont,
             Font bodyFont,
             Font boldFont
     ) throws DocumentException {
+        addTableTitle(document, tableCounter, "Cơ cấu tài khoản hệ thống và khách hàng Quý " + accounts.quarter() + "/" + accounts.year(), tableTitleFont);
         PdfPTable accTable = new PdfPTable(2);
         accTable.setWidthPercentage(100);
         accTable.setWidths(new float[]{2.5f, 1.5f});
@@ -674,6 +829,75 @@ public class AdminStatisticsPdfService {
         addDataCell(accTable, "+" + fmtNum(accounts.newCustomersInQuarter()), boldFont, COLOR_ALT_ROW, Element.ALIGN_RIGHT);
 
         document.add(accTable);
+    }
+
+    private void addSignatureBlock(
+            Document document,
+            LocalDateTime now,
+            String exporterName,
+            Font bodyFont,
+            Font boldFont,
+            Font italicMutedFont
+    ) throws DocumentException {
+        PdfPTable sigTable = new PdfPTable(2);
+        sigTable.setWidthPercentage(100);
+        sigTable.setWidths(new float[]{1f, 1f});
+        sigTable.setSpacingBefore(18);
+        sigTable.setKeepTogether(true);
+
+        String dateStr = String.format("Ngày %02d tháng %02d năm %d",
+                now.getDayOfMonth(), now.getMonthValue(), now.getYear());
+
+        PdfPCell leftCell = new PdfPCell();
+        leftCell.setBorder(Rectangle.NO_BORDER);
+        leftCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        leftCell.setPaddingTop(8);
+
+        Paragraph pLeftSpacer = new Paragraph(" ", bodyFont);
+        pLeftSpacer.setSpacingAfter(2);
+        leftCell.addElement(pLeftSpacer);
+
+        Paragraph pLeftTitle = new Paragraph("NGƯỜI LẬP BÁO CÁO", boldFont);
+        pLeftTitle.setAlignment(Element.ALIGN_CENTER);
+        pLeftTitle.setSpacingAfter(2);
+        leftCell.addElement(pLeftTitle);
+
+        Paragraph pLeftNote = new Paragraph("(Ký và ghi rõ họ tên)", italicMutedFont);
+        pLeftNote.setAlignment(Element.ALIGN_CENTER);
+        pLeftNote.setSpacingAfter(36);
+        leftCell.addElement(pLeftNote);
+
+        Paragraph pLeftName = new Paragraph(exporterName, boldFont);
+        pLeftName.setAlignment(Element.ALIGN_CENTER);
+        leftCell.addElement(pLeftName);
+
+        PdfPCell rightCell = new PdfPCell();
+        rightCell.setBorder(Rectangle.NO_BORDER);
+        rightCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        rightCell.setPaddingTop(8);
+
+        Paragraph pRightDate = new Paragraph(dateStr, italicMutedFont);
+        pRightDate.setAlignment(Element.ALIGN_CENTER);
+        pRightDate.setSpacingAfter(2);
+        rightCell.addElement(pRightDate);
+
+        Paragraph pRightTitle = new Paragraph("XÁC NHẬN CỦA QUẢN LÝ / BAN GIÁM ĐỐC", boldFont);
+        pRightTitle.setAlignment(Element.ALIGN_CENTER);
+        pRightTitle.setSpacingAfter(2);
+        rightCell.addElement(pRightTitle);
+
+        Paragraph pRightNote = new Paragraph("(Ký, đóng dấu xác nhận)", italicMutedFont);
+        pRightNote.setAlignment(Element.ALIGN_CENTER);
+        pRightNote.setSpacingAfter(36);
+        rightCell.addElement(pRightNote);
+
+        Paragraph pRightLine = new Paragraph("..................................................", bodyFont);
+        pRightLine.setAlignment(Element.ALIGN_CENTER);
+        rightCell.addElement(pRightLine);
+
+        sigTable.addCell(leftCell);
+        sigTable.addCell(rightCell);
+        document.add(sigTable);
     }
 
     private void addHeaderCell(PdfPTable table, String text, Font font, int align) {
@@ -716,34 +940,66 @@ public class AdminStatisticsPdfService {
     }
 
     /**
-     * Đánh số trang ở chân trang cho báo cáo PDF nhiều trang.
+     * Vẽ header lặp lại từ trang 2 và đánh số trang ở chân trang cho báo cáo PDF nhiều trang.
      */
-    private static class FooterPageEvent extends PdfPageEventHelper {
-        private final Font footerFont;
+    private static class ReportPageEvent extends PdfPageEventHelper {
+        private final Font headerFooterFont;
         private final int quarter;
         private final int year;
+        private final String reportCode;
 
-        FooterPageEvent(Font footerFont, int quarter, int year) {
-            this.footerFont = footerFont;
+        ReportPageEvent(Font headerFooterFont, int quarter, int year, String reportCode) {
+            this.headerFooterFont = headerFooterFont;
             this.quarter = quarter;
             this.year = year;
+            this.reportCode = reportCode;
         }
 
         @Override
         public void onEndPage(PdfWriter writer, Document document) {
+            float contentWidth = document.right() - document.left();
+
+            if (writer.getPageNumber() > 1) {
+                PdfPTable runningHeader = new PdfPTable(2);
+                try {
+                    runningHeader.setTotalWidth(contentWidth);
+                    runningHeader.setWidths(new float[]{1.4f, 1f});
+
+                    PdfPCell hLeft = new PdfPCell(new Phrase(
+                            "LAMBORGHINI VIETNAM · BÁO CÁO THỐNG KÊ HOẠT ĐỘNG", headerFooterFont));
+                    hLeft.setBorder(PdfPCell.BOTTOM);
+                    hLeft.setBorderColor(COLOR_BORDER);
+                    hLeft.setPaddingBottom(4);
+                    hLeft.setHorizontalAlignment(Element.ALIGN_LEFT);
+
+                    PdfPCell hRight = new PdfPCell(new Phrase(
+                            "Kỳ: Quý " + quarter + "/" + year + " · Số: " + reportCode, headerFooterFont));
+                    hRight.setBorder(PdfPCell.BOTTOM);
+                    hRight.setBorderColor(COLOR_BORDER);
+                    hRight.setPaddingBottom(4);
+                    hRight.setHorizontalAlignment(Element.ALIGN_RIGHT);
+
+                    runningHeader.addCell(hLeft);
+                    runningHeader.addCell(hRight);
+                    runningHeader.writeSelectedRows(0, -1, document.left(), document.top() + 18, writer.getDirectContent());
+                } catch (DocumentException ignored) {
+                    // Bỏ qua nếu không thể vẽ running header
+                }
+            }
+
             PdfPTable footer = new PdfPTable(2);
             try {
-                footer.setTotalWidth(document.right() - document.left());
-                footer.setWidths(new float[]{1f, 1f});
+                footer.setTotalWidth(contentWidth);
+                footer.setWidths(new float[]{1.5f, 0.5f});
 
                 PdfPCell left = new PdfPCell(new Phrase(
-                        "Lamborghini Vietnam · Báo cáo thống kê Quý " + quarter + "/" + year, footerFont));
+                        "Lamborghini Vietnam · Tài liệu lưu hành nội bộ · Quý " + quarter + "/" + year, headerFooterFont));
                 left.setBorder(PdfPCell.TOP);
                 left.setBorderColor(COLOR_BORDER);
                 left.setPaddingTop(5);
                 left.setHorizontalAlignment(Element.ALIGN_LEFT);
 
-                PdfPCell right = new PdfPCell(new Phrase("Trang " + writer.getPageNumber(), footerFont));
+                PdfPCell right = new PdfPCell(new Phrase("Trang " + writer.getPageNumber(), headerFooterFont));
                 right.setBorder(PdfPCell.TOP);
                 right.setBorderColor(COLOR_BORDER);
                 right.setPaddingTop(5);
