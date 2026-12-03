@@ -2,28 +2,28 @@ const CONDENSED = { fontFamily: "'Barlow Condensed', sans-serif" };
 const BODY = { fontFamily: 'Barlow, sans-serif' };
 
 const milestones = [
-  { year: '1963', title: 'THE BEGINNING', description: 'Ferruccio Lamborghini founds the company in Sant’Agata Bolognese.', nodeId: '8:49536' },
-  { year: '1964', title: '350 GT', description: 'The first production model begins a grand touring story.', nodeId: '8:49541' },
-  { year: '1966', title: 'MIURA', description: 'A new perspective on the super sports car.', nodeId: '8:49546' },
-  { year: '1971', title: 'COUNTACH', description: 'A radical shape for a new era.', nodeId: '8:49551' },
-  { year: '1990', title: 'DIABLO', description: 'A new chapter in a lineage of unmistakable design.', nodeId: '8:49556' },
-  { year: '2003', title: 'GALLARDO / CENTRO STILE', description: 'A new model and the establishment of Centro Stile.', nodeId: '8:49561' },
-  { year: '2011', title: 'AVENTADOR', description: 'The V12 story enters another generation.', nodeId: '8:49566' },
-  { year: '2014', title: 'HURACÁN', description: 'A new expression of the super sports car.', nodeId: '8:49571' },
-  { year: '2018', title: 'URUS', description: 'The horizon expands with the Super SUV.', nodeId: '8:49576' },
-  { year: '2024', title: 'URUS SE / TEMERARIO', description: 'Electrification shapes the next chapter.', nodeId: '8:49581' },
+  { year: '1963', title: 'KHỞI NGUỒN', description: 'Ferruccio Lamborghini thành lập công ty tại Sant’Agata Bolognese.', nodeId: '8:49536' },
+  { year: '1964', title: '350 GT', description: 'Mẫu xe thương mại đầu tiên mở ra câu chuyện Grand Touring huyền thoại.', nodeId: '8:49541' },
+  { year: '1966', title: 'MIURA', description: 'Định nghĩa lại khái niệm siêu xe thể thao hiện đại.', nodeId: '8:49546' },
+  { year: '1971', title: 'COUNTACH', description: 'Ngôn ngữ thiết kế táo bạo cho một kỷ nguyên mới.', nodeId: '8:49551' },
+  { year: '1990', title: 'DIABLO', description: 'Chương mới trong dòng chảy thiết kế không thể nhầm lẫn.', nodeId: '8:49556' },
+  { year: '2003', title: 'GALLARDO / CENTRO STILE', description: 'Mẫu xe mới cùng sự ra đời của trung tâm thiết kế Centro Stile.', nodeId: '8:49561' },
+  { year: '2011', title: 'AVENTADOR', description: 'Huyền thoại động cơ V12 bước sang thế hệ mới.', nodeId: '8:49566' },
+  { year: '2014', title: 'HURACÁN', description: 'Biểu đạt mới của siêu xe thể thao thuần khiết.', nodeId: '8:49571' },
+  { year: '2018', title: 'URUS', description: 'Mở rộng chân trời với khái niệm Super SUV đầu tiên.', nodeId: '8:49576' },
+  { year: '2024', title: 'URUS SE / TEMERARIO', description: 'Điện hóa định hình chương tiếp theo của thương hiệu.', nodeId: '8:49581' },
 ];
 
 const brandValues = [
-  { id: '8:49590', title: 'BRAVE' },
-  { id: '8:49591', title: 'UNEXPECTED' },
-  { id: '8:49592', title: 'AUTHENTIC' },
+  { id: '8:49590', title: 'BẢN LĨNH' },
+  { id: '8:49591', title: 'ĐỘT PHÁ' },
+  { id: '8:49592', title: 'NGUYÊN BẢN' },
 ];
 
 const companyResources = [
-  { id: '8:49640', title: 'COMPANY PROFILE' },
-  { id: '8:49641', title: 'RESPONSIBILITY' },
-  { id: '8:49642', title: 'CAREERS & FINANCIALS' },
+  { id: '8:49640', title: 'HỒ SƠ CÔNG TY' },
+  { id: '8:49641', title: 'TRÁCH NHIỆM XÃ HỘI' },
+  { id: '8:49642', title: 'NGHỀ NGHIỆP & TÀI CHÍNH' },
 ];
 
 export default function AboutBrandPage() {
@@ -44,16 +44,16 @@ export default function AboutBrandPage() {
               className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase"
               style={BODY}
             >
-              COMPANY / SANT’AGATA BOLOGNESE, ITALY
+              THƯƠNG HIỆU / SANT’AGATA BOLOGNESE, Ý
             </div>
             <h1
               data-node-id="8:49506"
               className="mt-10 text-5xl sm:text-7xl lg:text-[80px] lg:leading-[80px] font-bold uppercase text-[#f7de9f] tracking-[-0.01em] leading-[0.95]"
               style={CONDENSED}
             >
-              DARE TO
+              DÁM VƯỢT
               <br />
-              GO BEYOND.
+              MỌI GIỚI HẠN.
             </h1>
           </div>
           <div
@@ -62,35 +62,34 @@ export default function AboutBrandPage() {
             style={BODY}
           >
             <span data-node-id="8:49511">01 / 03</span>
-            <span data-node-id="8:49512">SCROLL TO EXPLORE ↓</span>
+            <span data-node-id="8:49512">CUỘN ĐỂ KHÁM PHÁ ↓</span>
           </div>
         </div>
       </section>
 
-      <section data-node-id="8:49513" aria-label="Page introduction" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-[120px] pt-24 pb-14">
+      <section data-node-id="8:49513" aria-label="Giới thiệu thương hiệu" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-[120px] pt-24 pb-14">
         <div data-node-id="8:49515" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase" style={BODY}>
-          ABOUT THE BRAND
+          VỀ THƯƠNG HIỆU
         </div>
         <h2
           data-node-id="8:49516"
           className="mt-10 text-5xl sm:text-7xl lg:text-[80px] lg:leading-[80px] font-bold uppercase text-[#f7de9f] leading-[0.95]"
           style={CONDENSED}
         >
-          AN INSTINCT.
+          MỘT BẢN NĂNG.
           <br />
-          SINCE 1963.
+          TỪ NĂM 1963.
         </h2>
         <p
           data-node-id="8:49518"
           className="mt-14 max-w-[680px] text-lg leading-7 text-[#f7de9f]"
           style={BODY}
         >
-          Born from Ferruccio Lamborghini’s ambition in Sant’Agata Bolognese, the story is one of unexpected ideas,
-          engineering conviction and an uncompromising belief in design.
+          Bắt nguồn từ khát vọng của Ferruccio Lamborghini tại Sant’Agata Bolognese, câu chuyện của chúng tôi là hành trình của những ý tưởng táo bạo, bản lĩnh kỹ thuật và niềm tin không thỏa hiệp vào thiết kế.
         </p>
       </section>
 
-      <section data-node-id="8:49519" aria-label="From the beginning" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 py-20">
+      <section data-node-id="8:49519" aria-label="Từ những ngày đầu" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-[660px_476px] lg:justify-between gap-12 items-center">
           <div data-node-id="8:49521" className="overflow-hidden">
             <img
@@ -102,45 +101,43 @@ export default function AboutBrandPage() {
           </div>
           <div data-node-id="8:49524" className="lg:mt-16">
             <div data-node-id="8:49525" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase" style={BODY}>
-              01 / FROM THE BEGINNING
+              01 / TỪ NHỮNG NGÀY ĐẦU
             </div>
             <h3
               data-node-id="8:49526"
               className="mt-10 text-5xl font-bold uppercase leading-[52px] text-[#f7de9f]"
               style={CONDENSED}
             >
-              A PLACE.
+              MỘT VÙNG ĐẤT.
               <br />
-              A VISION. A LEGACY.
+              MỘT TẦM NHÌN. MỘT DI SẢN.
             </h3>
             <p data-node-id="8:49527" className="mt-10 text-lg leading-7 text-[#f7de9f]" style={BODY}>
-              In 1963, Ferruccio Lamborghini founded a company with the ambition to create extraordinary cars. From the
-              first grand tourers to today’s electrified super sports cars, Sant’Agata Bolognese remains the home of that
-              vision.
+              Năm 1963, Ferruccio Lamborghini thành lập công ty với khát vọng kiến tạo những chiếc xe phi thường. Từ những mẫu Grand Tourer đầu tiên đến các siêu xe thể thao điện hóa ngày nay, Sant’Agata Bolognese vẫn là cái nôi của tầm nhìn ấy.
             </p>
           </div>
         </div>
       </section>
 
-      <section data-node-id="8:49529" aria-label="Heritage timeline" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 pb-24">
+      <section data-node-id="8:49529" aria-label="Dòng thời gian di sản" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 pb-24">
         <div data-node-id="8:49530" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase mb-2" style={BODY}>
-          02 / MILESTONES
+          02 / CỘT MỐC LỊCH SỬ
         </div>
         <h2 data-node-id="8:49531" className="text-5xl font-bold uppercase leading-[52px] text-[#f7de9f]" style={CONDENSED}>
-          THE FUTURE HAS
+          TƯƠNG LAI ĐƯỢC XÂY TỪ
           <br />
-          A REMARKABLE PAST.
+          QUÁ KHỨ RỰC RỠ.
         </h2>
 
         <figure data-node-id="8:49532" className="mt-16">
           <img
             data-node-id="8:49533"
             src="/about-brand/heritage.jpg"
-            alt="Heritage / original period-inspired concept image"
+            alt="Di sản / hình ảnh ý tưởng mang dấu ấn nguyên bản"
             className="w-full h-auto aspect-[1200/440] object-cover"
           />
           <figcaption data-node-id="8:49534" className="mt-3 text-xs leading-4 text-[#f9ce5c]" style={BODY}>
-            Heritage / original period-inspired concept image
+            Di sản / hình ảnh ý tưởng mang dấu ấn nguyên bản qua từng thời kỳ
           </figcaption>
         </figure>
 
@@ -167,13 +164,13 @@ export default function AboutBrandPage() {
         </ol>
       </section>
 
-      <section data-node-id="8:49586" aria-label="Brand values" className="bg-[#282928] py-20">
+      <section data-node-id="8:49586" aria-label="Giá trị thương hiệu" className="bg-[#282928] py-20">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0">
           <div data-node-id="8:49587" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase mb-2" style={BODY}>
-            03 / WHAT DRIVES US
+            03 / GIÁ TRỊ CỐT LÕI
           </div>
           <h2 data-node-id="8:49588" className="text-5xl font-bold uppercase leading-[52px] text-[#f7de9f]" style={CONDENSED}>
-            BE BRAVE. BE UNEXPECTED. BE AUTHENTIC.
+            BẢN LĨNH. ĐỘT PHÁ. NGUYÊN BẢN.
           </h2>
           <div data-node-id="8:49589" className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
             {brandValues.map((value) => (
@@ -202,14 +199,12 @@ export default function AboutBrandPage() {
               className="mt-10 text-5xl font-bold uppercase leading-[52px] text-[#f7de9f]"
               style={CONDENSED}
             >
-              DESIGN IS
+              THIẾT KẾ LÀ
               <br />
-              OUR LANGUAGE.
+              NGÔN NGỮ CỦA CHÚNG TÔI.
             </h3>
             <p data-node-id="8:49598" className="mt-10 text-lg leading-7 text-[#f7de9f]" style={BODY}>
-              Defined proportions. Precise contours. Pure surfaces. Centro Stile translates a distinctive design DNA into
-              each new model, from the first sketch to the final form. The hexagon and Y-shaped signatures connect an
-              evolving family of ideas.
+              Tỷ lệ chuẩn xác. Đường nét sắc sảo. Bề mặt thuần khiết. Centro Stile chuyển hóa DNA thiết kế đặc trưng vào từng mẫu xe mới, từ nét phác thảo đầu tiên đến hình khối hoàn thiện. Dấu ấn hình lục giác và chữ Y kết nối dòng chảy sáng tạo không ngừng.
             </p>
           </div>
           <div data-node-id="8:49600" className="order-1 lg:order-2 overflow-hidden">
@@ -223,12 +218,12 @@ export default function AboutBrandPage() {
         </div>
       </section>
 
-      <section data-node-id="8:49603" aria-label="Design process" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pb-20">
+      <section data-node-id="8:49603" aria-label="Quy trình thiết kế" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pb-20">
         <div data-node-id="8:49604" className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            { id: '8:49605', eyebrow: '01 / SKETCH', description: 'An idea takes shape through proportion and a clear creative intent.' },
-            { id: '8:49608', eyebrow: '02 / SCULPT', description: 'Surfaces, volumes and light are explored through physical form.' },
-            { id: '8:49611', eyebrow: '03 / REFINE', description: 'Design and engineering converge in precise, functional details.' },
+            { id: '8:49605', eyebrow: '01 / PHÁC THẢO', description: 'Ý tưởng thành hình qua tỷ lệ cân đối và chủ đích sáng tạo rõ nét.' },
+            { id: '8:49608', eyebrow: '02 / ĐIÊU KHẮC', description: 'Bề mặt, khối hình và ánh sáng được nghiên cứu qua mô hình thực tế.' },
+            { id: '8:49611', eyebrow: '03 / HOÀN THIỆN', description: 'Thiết kế và kỹ thuật hội tụ trong từng chi tiết chính xác và giàu công năng.' },
           ].map((stage) => (
             <div key={stage.id} data-node-id={stage.id} className="border-t border-[#9f6b08] pt-6">
               <div className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase" style={BODY}>
@@ -242,7 +237,7 @@ export default function AboutBrandPage() {
         </div>
       </section>
 
-      <section data-node-id="8:49614" aria-label="Innovation" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 py-20">
+      <section data-node-id="8:49614" aria-label="Đổi mới" className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-[660px_476px] lg:justify-between gap-12 items-center">
           <div data-node-id="8:49616" className="overflow-hidden">
             <img
@@ -254,27 +249,25 @@ export default function AboutBrandPage() {
           </div>
           <div data-node-id="8:49619" className="lg:mt-16">
             <div data-node-id="8:49620" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase" style={BODY}>
-              05 / INNOVATION
+              05 / ĐỔI MỚI CÔNG NGHỆ
             </div>
             <h3
               data-node-id="8:49621"
               className="mt-10 text-5xl font-bold uppercase leading-[52px] text-[#f7de9f]"
               style={CONDENSED}
             >
-              NEW ENERGY.
+              NĂNG LƯỢNG MỚI.
               <br />
-              THE SAME INSTINCT.
+              CÙNG MỘT BẢN NĂNG.
             </h3>
             <p data-node-id="8:49622" className="mt-10 text-lg leading-7 text-[#f7de9f]" style={BODY}>
-              Electrification opens new possibilities for performance and emotion. Revuelto, Urus SE and Temerario show
-              different expressions of this evolving journey, with design and engineering working toward a new driving
-              experience.
+              Điện hóa mở ra những chân trời mới cho hiệu năng và cảm xúc. Revuelto, Urus SE và Temerario thể hiện những sắc thái khác nhau trên hành trình ấy, nơi thiết kế và kỹ thuật cùng hướng đến trải nghiệm lái đột phá.
             </p>
           </div>
         </div>
       </section>
 
-      <section data-node-id="8:49624" aria-label="Motorsport" className="relative overflow-hidden h-[560px]">
+      <section data-node-id="8:49624" aria-label="Đường đua Motorsport" className="relative overflow-hidden h-[560px]">
         <img
           data-node-id="8:49625"
           src="/about-brand/closing-campaign.jpg"
@@ -285,16 +278,16 @@ export default function AboutBrandPage() {
         <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-[120px] h-full">
           <div data-node-id="8:49627" className="absolute left-4 sm:left-6 lg:left-[120px] top-[168px] max-w-[650px]">
             <div data-node-id="8:49628" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase" style={BODY}>
-              06 / MOTORSPORT
+              06 / ĐƯỜNG ĐUA MOTORSPORT
             </div>
             <h2
               data-node-id="8:49629"
               className="mt-10 text-5xl sm:text-7xl lg:text-[80px] lg:leading-[80px] font-bold uppercase text-[#f7de9f] leading-[0.95]"
               style={CONDENSED}
             >
-              THE CIRCUIT.
+              ĐƯỜNG ĐUA.
               <br />
-              OUR PROVING GROUND.
+              NƠI KIỂM CHỨNG ĐỈNH CAO.
             </h2>
           </div>
           <div
@@ -303,17 +296,17 @@ export default function AboutBrandPage() {
             style={BODY}
           >
             <span data-node-id="8:49634">01 / 03</span>
-            <span data-node-id="8:49635">SCROLL TO EXPLORE ↓</span>
+            <span data-node-id="8:49635">CUỘN ĐỂ KHÁM PHÁ ↓</span>
           </div>
         </div>
       </section>
 
-      <section data-node-id="8:49636" aria-label="The company" className="bg-[#040404] max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 pb-20">
+      <section data-node-id="8:49636" aria-label="Về tập đoàn" className="bg-[#040404] max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 pb-20">
         <div data-node-id="8:49637" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase mb-2" style={BODY}>
-          07 / THE COMPANY
+          07 / TẬP ĐOÀN
         </div>
         <h2 data-node-id="8:49638" className="text-5xl font-bold uppercase leading-[52px] text-[#f7de9f]" style={CONDENSED}>
-          BEHIND THE EXTRAORDINARY.
+          PHÍA SAU NHỮNG ĐIỀU PHI THƯỜNG.
         </h2>
         <div data-node-id="8:49639" className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
           {companyResources.map((resource) => (
@@ -330,16 +323,16 @@ export default function AboutBrandPage() {
         </div>
       </section>
 
-      <section data-node-id="8:49643" aria-label="Closing invitation" className="bg-[#282928] py-20">
+      <section data-node-id="8:49643" aria-label="Lời mời kết nối" className="bg-[#282928] py-20">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0">
           <div data-node-id="8:49644" className="text-xs font-semibold tracking-[0.08em] text-[#d8a016] uppercase mb-2" style={BODY}>
-            BEYOND THE EXPECTED
+            VƯỢT NGOÀI MỌI KỲ VỌNG
           </div>
           <h2 data-node-id="8:49645" className="text-5xl font-bold uppercase leading-[52px] text-[#f7de9f]" style={CONDENSED}>
-            BECOME PART OF THE STORY.
+            TRỞ THÀNH MỘT PHẦN CỦA CÂU CHUYỆN.
           </h2>
           <p data-node-id="8:49646" className="mt-6 text-lg leading-7 text-[#f7de9f]" style={BODY}>
-            Explore your configuration, or start a conversation with a showroom.
+            Khám phá cấu hình xe của riêng bạn hoặc bắt đầu trò chuyện cùng showroom gần nhất.
           </p>
         </div>
       </section>
