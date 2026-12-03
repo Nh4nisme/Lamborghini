@@ -4,7 +4,7 @@ import { cultureResources } from '../data'
 
 export function CultureResourcesSection() {
   return (
-    <section data-node-id="8:48218" className="bg-lambo-tertiary py-20">
+    <section data-node-id="8:48218" className="bg-lambo-dark border-y border-[#1a1a1a] py-20">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-[120px]">
         <SectionHeading>Khám phá thế giới rộng mở.</SectionHeading>
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

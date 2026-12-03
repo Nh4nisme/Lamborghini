@@ -118,7 +118,7 @@ export default function MySpaceLayout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-16 h-[calc(100vh-4rem)] bg-[#282928] border-r border-lambo-primary/30 transition-all duration-300 ease-in-out z-40 overflow-hidden ${
+        className={`fixed left-0 top-16 h-[calc(100vh-4rem)] bg-lambo-dark border-r border-[#1a1a1a] transition-all duration-300 ease-in-out z-40 overflow-hidden ${
           sidebarOpen ? 'w-[280px]' : 'w-0'
         }`}
       >

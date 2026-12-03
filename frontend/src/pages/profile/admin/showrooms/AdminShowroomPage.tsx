@@ -72,14 +72,14 @@ export default function AdminShowroomPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center gap-2 border border-lambo-pressed bg-lambo-tertiary px-5 py-12 text-sm text-lambo-secondary">
+                  <div className="flex items-center justify-center gap-2 border border-[#1a1a1a] bg-lambo-dark-light px-5 py-12 text-sm text-[#a3a3a3]">
                     <SearchX size={18} className="text-lambo-primary" aria-hidden="true" />
                     Không tìm thấy showroom phù hợp.
                   </div>
                 )}
               </section>
 
-              <p className="text-base leading-6 text-lambo-hover">Thông tin showroom được dùng trong form enquiry và khi phân công Dealer.</p>
+              <p className="text-base leading-6 text-[#a3a3a3]">Thông tin showroom được dùng trong form enquiry và khi phân công Dealer.</p>
               <ShowroomPageFooter />
             </>
           )}

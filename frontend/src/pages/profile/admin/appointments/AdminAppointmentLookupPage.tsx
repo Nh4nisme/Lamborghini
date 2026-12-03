@@ -11,7 +11,7 @@ export default function AdminAppointmentLookupPage() {
                     <header>
                         <Eyebrow className="mb-2">Admin / Khu vực riêng</Eyebrow>
                         <SectionHeading as="h1">Tra cứu yêu cầu</SectionHeading>
-                        <p className="mt-3 text-base leading-6 text-lambo-hover">
+                        <p className="mt-3 text-base leading-6 text-[#a3a3a3]">
                             Tính năng đang phát triển. Vui lòng sử dụng danh sách yêu cầu.
                         </p>
                     </header>

@@ -25,13 +25,13 @@ export function FAQAccordion({
   const [openIndex, setOpenIndex] = useState<number | null>(defaultOpenIndex)
 
   return (
-    <div className={`border border-lambo-pressed bg-lambo-tertiary ${className}`}>
+    <div className={`border border-[#1a1a1a] bg-lambo-dark-light ${className}`}>
       {items.map((item, index) => {
         const isOpen = openIndex === index
         return (
           <div
             key={index}
-            className={index < items.length - 1 ? 'border-b border-lambo-pressed' : ''}
+            className={index < items.length - 1 ? 'border-b border-[#1a1a1a]' : ''}
           >
             <button
               type="button"
@@ -39,7 +39,7 @@ export function FAQAccordion({
               onClick={() => setOpenIndex(isOpen ? null : index)}
               className="flex w-full items-center justify-between gap-6 px-8 py-6 text-left focus:outline-none focus:ring-1 focus:ring-lambo-primary"
             >
-              <span className="text-[22px] font-semibold leading-7 text-lambo-secondary" style={{ fontFamily: 'Barlow, sans-serif' }}>
+              <span className="text-[22px] font-semibold leading-7 text-white" style={{ fontFamily: 'Barlow, sans-serif' }}>
                 {item.question}
               </span>
               {isOpen ? (
@@ -50,7 +50,7 @@ export function FAQAccordion({
             </button>
             {isOpen && (
               <div className="px-8 pb-6 animate-fadeIn">
-                <p className="text-base leading-6 text-lambo-secondary/80" style={{ fontFamily: 'Barlow, sans-serif' }}>
+                <p className="text-base leading-6 text-[#a3a3a3]" style={{ fontFamily: 'Barlow, sans-serif' }}>
                   {item.answer}
                 </p>
               </div>

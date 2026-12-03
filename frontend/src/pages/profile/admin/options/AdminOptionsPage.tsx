@@ -41,7 +41,7 @@ export default function AdminOptionsPage() {
                         </Link>
                         <Eyebrow className="mb-2">Admin / Khu vực riêng</Eyebrow>
                         <SectionHeading as="h1">Tùy chọn cấu hình</SectionHeading>
-                        <p className="mt-3 text-base leading-6 text-lambo-hover">Màu sơn, mâm, nội thất, phanh, gói và lốp mà khách chọn khi cấu hình xe.</p>
+                        <p className="mt-3 text-base leading-6 text-[#a3a3a3]">Màu sơn, mâm, nội thất, phanh, gói và lốp mà khách chọn khi cấu hình xe.</p>
                     </header>
 
                     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -76,7 +76,7 @@ export default function AdminOptionsPage() {
                     {isLoading && <AdminLoading label="Đang tải danh sách tùy chọn" />}
                     {error && <AdminError message={error.message} />}
                     {data && visible.length === 0 && (
-                        <p role="status" className="border border-lambo-pressed bg-lambo-tertiary p-6 font-barlow-body text-lambo-primary/80">
+                        <p role="status" className="border border-[#1a1a1a] bg-lambo-dark-light p-6 font-barlow-body text-[#a3a3a3]">
                             Chưa có tùy chọn nào trong nhóm này.
                         </p>
                     )}

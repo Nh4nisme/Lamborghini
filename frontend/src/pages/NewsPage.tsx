@@ -512,7 +512,7 @@ export default function NewsPage() {
                         {/* Iterated Sections */}
                         {selectedArticle.content.sections.map((sec, idx) => (
                             <div key={idx} className="space-y-4 pt-4">
-                                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-[0.06em] text-lambo-primary font-barlow">
+                                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-[0.06em] text-white font-barlow">
                                     {sec.heading}
                                 </h2>
 
@@ -638,7 +638,7 @@ export default function NewsPage() {
                     <span className="text-xs font-bold uppercase tracking-[0.24em] text-lambo-primary block mb-2 font-barlow">
                         TIN TỨC
                     </span>
-                    <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-[0.04em] text-lambo-primary leading-none font-barlow">
+                    <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-[0.04em] text-white leading-none font-barlow">
                         NHỮNG CÂU CHUYỆN VƯỢT GIỚI HẠN.
                     </h1>
                     <p className="mt-4 text-sm md:text-base text-neutral-400 max-w-2xl font-light leading-relaxed">

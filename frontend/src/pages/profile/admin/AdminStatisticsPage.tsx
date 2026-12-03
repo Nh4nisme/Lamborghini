@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
@@ -24,10 +24,10 @@ const ALL_TABS = [
   { key: 'accounts', label: 'Tài khoản & nội dung', title: 'TÀI KHOẢN & NỘI DUNG', nodeId: '529:16856' },
 ] as const
 
-const panel = 'stat-panel border border-lambo-pressed bg-lambo-tertiary p-6'
-const heading = 'font-barlow text-[28px] font-semibold leading-8 text-lambo-secondary'
-const subtitle = 'mt-1.5 text-sm leading-5 text-lambo-hover'
-const overline = 'text-xs font-semibold tracking-[0.08em] text-lambo-hover'
+const panel = 'stat-panel border border-[#1a1a1a] bg-lambo-dark-light p-6'
+const heading = 'font-barlow text-[28px] font-semibold leading-8 text-white'
+const subtitle = 'mt-1.5 text-sm leading-5 text-[#a3a3a3]'
+const overline = 'text-xs font-semibold tracking-[0.08em] text-lambo-primary'
 
 /** Định dạng số nguyên theo chuẩn Việt Nam (dấu chấm ngăn cách hàng nghìn). */
 const fmtNum = (n: number | null | undefined) =>
@@ -71,7 +71,7 @@ function KPI({
       <p className={`${overline} text-lambo-primary`}>{label}</p>
       <p className="mt-4 font-barlow text-5xl font-bold leading-none">{value}</p>
       <p className="mt-4 text-lg font-semibold">{unit}</p>
-      <p className="mt-4 border-t border-lambo-pressed pt-4 text-xs">{note}</p>
+      <p className="mt-4 border-t border-[#1a1a1a] pt-4 text-xs">{note}</p>
     </div>
   )
 }
@@ -163,11 +163,11 @@ function StatusChart({
           className="relative grid h-[184px] w-[184px] shrink-0 place-items-center rounded-full"
           style={{ background: `conic-gradient(${buildGradient(1)})` }}
         >
-          <div className="grid h-[140px] w-[140px] place-content-center rounded-full bg-lambo-tertiary text-center">
+          <div className="grid h-[140px] w-[140px] place-content-center rounded-full bg-lambo-dark-light text-center">
             <strong ref={totalRef} className="font-barlow text-4xl font-semibold leading-10">
               {fmtNum(total)}
             </strong>
-            <span className="text-xs text-lambo-hover">lịch hẹn</span>
+            <span className="text-xs text-[#a3a3a3]">lịch hẹn</span>
           </div>
         </div>
         <div className="min-w-[150px] flex-1 space-y-5">
@@ -249,15 +249,15 @@ function TrendChart({
         </div>
       </div>
       <div className="mt-5 flex h-[235px] gap-2">
-        <div className="flex flex-col justify-between pb-7 text-xs text-lambo-hover">
+        <div className="flex flex-col justify-between pb-7 text-xs text-[#a3a3a3]">
           {ticks.map((n) => (
             <span key={n}>{fmtNum(n)}</span>
           ))}
         </div>
-        <div className="relative flex flex-1 items-end justify-around border-b border-lambo-pressed pb-7">
+        <div className="relative flex flex-1 items-end justify-around border-b border-[#1a1a1a] pb-7">
           <div className="pointer-events-none absolute inset-x-0 bottom-7 top-2 flex flex-col justify-between">
             {[0, 1, 2, 3, 4].map((n) => (
-              <div key={n} className="border-t border-lambo-pressed" />
+              <div key={n} className="border-t border-[#1a1a1a]" />
             ))}
           </div>
           {data.quarterlyTrend.map((q) => (
@@ -280,7 +280,7 @@ function TrendChart({
                   </span>
                 </div>
               )}
-              <span className="absolute -bottom-7 whitespace-nowrap text-xs text-lambo-hover">{q.label}</span>
+              <span className="absolute -bottom-7 whitespace-nowrap text-xs text-[#a3a3a3]">{q.label}</span>
             </div>
           ))}
         </div>
@@ -309,7 +309,7 @@ function BarRows({ rows }: { rows: { label: string; value: string; percentage: n
   )
 
   if (rows.length === 0) {
-    return <p className="mt-6 text-sm text-lambo-hover">Chưa có dữ liệu trong quý này.</p>
+    return <p className="mt-6 text-sm text-[#a3a3a3]">Chưa có dữ liệu trong quý này.</p>
   }
   return (
     <div ref={containerRef} className="mt-6 space-y-5">
@@ -320,7 +320,7 @@ function BarRows({ rows }: { rows: { label: string; value: string; percentage: n
         >
           <span>
             {row.label}
-            {row.detail && <small className="ml-3 text-lambo-hover">{row.detail}</small>}
+            {row.detail && <small className="ml-3 text-[#a3a3a3]">{row.detail}</small>}
           </span>
           <div className="h-1.5 bg-lambo-bold-black">
             <div
@@ -415,16 +415,16 @@ function AppointmentSection({ data }: { data: AppointmentStatisticsResponse }) {
           />
           <div className="mt-5">
             {data.queue.length === 0 ? (
-              <p className="py-6 text-sm text-lambo-hover">Không có lịch hẹn hoặc yêu cầu điều chuyển đang chờ.</p>
+              <p className="py-6 text-sm text-[#a3a3a3]">Không có lịch hẹn hoặc yêu cầu điều chuyển đang chờ.</p>
             ) : (
               data.queue.map((item) => (
                 <div
                   key={`${item.type}-${item.code}`}
-                  className="flex flex-wrap items-center justify-between gap-3 border-b border-lambo-pressed py-4"
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1a1a1a] py-4"
                 >
                   <div>
                     <p>{item.title}</p>
-                    <p className="mt-1 text-sm text-lambo-hover">{item.detail}</p>
+                    <p className="mt-1 text-sm text-[#a3a3a3]">{item.detail}</p>
                   </div>
                   <button
                     onClick={() => navigate('/my-space/admin/appointments')}
@@ -436,7 +436,7 @@ function AppointmentSection({ data }: { data: AppointmentStatisticsResponse }) {
               ))
             )}
           </div>
-          <p className="mt-6 text-xs text-lambo-hover">
+          <p className="mt-6 text-xs text-[#a3a3a3]">
             Điều chuyển Quý {data.quarter}/{data.year}: {fmtNum(data.transferSummary.pending)} chờ duyệt /{' '}
             {fmtNum(data.transferSummary.approved)} đã duyệt / {fmtNum(data.transferSummary.rejected)} từ chối
           </p>
@@ -475,7 +475,7 @@ function AppointmentSection({ data }: { data: AppointmentStatisticsResponse }) {
             }))}
           />
           {data.otherDealersAppointmentsCount > 0 && (
-            <p className="mt-4 text-xs text-lambo-hover">
+            <p className="mt-4 text-xs text-[#a3a3a3]">
               Các Dealer còn lại đang phụ trách tổng cộng {fmtNum(data.otherDealersAppointmentsCount)} lịch hẹn.
             </p>
           )}
@@ -519,12 +519,12 @@ function ConfigurationSection({ data }: { data: ConfigurationStatisticsResponse 
         </div>
         <div className="mt-4 space-y-4">
           {data.topModels.length === 0 ? (
-            <p className="text-sm text-lambo-hover">Chưa có cấu hình nào trong quý này.</p>
+            <p className="text-sm text-[#a3a3a3]">Chưa có cấu hình nào trong quý này.</p>
           ) : (
             data.topModels.map((m, i) => (
               <div key={m.maXe} className="grid grid-cols-[1fr_75px_65px] text-sm">
                 <div className="flex gap-3">
-                  <span className="text-xs text-lambo-hover">0{i + 1}</span>
+                  <span className="text-xs text-[#a3a3a3]">0{i + 1}</span>
                   <div className="flex-1 pr-4">
                     <span>{m.tenPhienBan}</span>
                     <div className="stat-bar-x mt-1 h-1 bg-lambo-hover" style={{ width: `${(m.configCount / maxConfig) * 100}%` }} />
@@ -545,12 +545,12 @@ function ConfigurationSection({ data }: { data: ConfigurationStatisticsResponse 
           />
           <div className="mt-4">
             {data.popularOptions.length === 0 ? (
-              <p className="text-sm text-lambo-hover">Chưa có dữ liệu tùy chọn trong quý này.</p>
+              <p className="text-sm text-[#a3a3a3]">Chưa có dữ liệu tùy chọn trong quý này.</p>
             ) : (
               data.popularOptions.map((opt) => (
                 <div
                   key={opt.groupName}
-                  className="grid grid-cols-[110px_1fr_auto] items-center gap-2 border-b border-lambo-pressed py-4 last:border-0"
+                  className="grid grid-cols-[110px_1fr_auto] items-center gap-2 border-b border-[#1a1a1a] py-4 last:border-0"
                 >
                   <span className={overline}>{opt.groupName}</span>
                   <span>{opt.optionName}</span>
@@ -570,11 +570,11 @@ function ConfigurationSection({ data }: { data: ConfigurationStatisticsResponse 
           <div className="mt-5 grid grid-cols-2 gap-4">
             <div>
               <strong className="font-barlow text-4xl font-semibold">{fmtVndShort(data.averageValue)}</strong>
-              <p className="text-sm text-lambo-hover">Giá trị cấu hình trung bình</p>
+              <p className="text-sm text-[#a3a3a3]">Giá trị cấu hình trung bình</p>
             </div>
             <div>
               <strong className="font-barlow text-4xl font-semibold">{fmtVndShort(data.totalValue)}</strong>
-              <p className="text-sm text-lambo-hover">
+              <p className="text-sm text-[#a3a3a3]">
                 Tổng giá trị {fmtNum(data.totalConfigurationsInQuarter)} cấu hình
               </p>
             </div>
@@ -612,23 +612,23 @@ function ModelSection({ data }: { data: CatalogStatisticsResponse }) {
         <div className="mt-5 grid grid-cols-2 gap-4">
           <div>
             <strong className="font-barlow text-4xl font-semibold">{fmtNum(data.activeCars)}</strong>
-            <p className="text-xs text-lambo-hover">Đang hiển thị</p>
+            <p className="text-xs text-[#a3a3a3]">Đang hiển thị</p>
           </div>
           <div>
             <strong className="font-barlow text-4xl font-semibold">{fmtNum(data.draftCars)}</strong>
-            <p className="text-xs text-lambo-hover">Bản nháp</p>
+            <p className="text-xs text-[#a3a3a3]">Bản nháp</p>
           </div>
         </div>
-        <div className="mt-5 border-t border-lambo-pressed pt-4">
+        <div className="mt-5 border-t border-[#1a1a1a] pt-4">
           <p className={overline}>MẪU XE THEO DÒNG</p>
           <p className="mt-3 text-sm leading-6">
             {data.carsBySeries.map((s) => `${s.tenDongXe} ${s.count}`).join('  ·  ')}
           </p>
           <p className={`${overline} mt-6`}>TÙY CHỌN & PHỤ TÙNG</p>
-          <p className="mt-3 text-sm text-lambo-hover">
+          <p className="mt-3 text-sm text-[#a3a3a3]">
             Tùy chọn: {fmtNum(data.availableOptions)} khả dụng / {fmtNum(data.hiddenOptions)} tạm ẩn
           </p>
-          <p className="mt-2 text-sm text-lambo-hover">Phụ tùng cơ bản: {fmtNum(data.availableParts)} mục</p>
+          <p className="mt-2 text-sm text-[#a3a3a3]">Phụ tùng cơ bản: {fmtNum(data.availableParts)} mục</p>
         </div>
       </div>
       <div className="space-y-6 lg:col-span-2">
@@ -648,9 +648,9 @@ function ModelSection({ data }: { data: CatalogStatisticsResponse }) {
             nodeId="529:16536"
           />
         </div>
-        <div data-node-id="529:17308" className="bg-lambo-tertiary p-6 border border-lambo-pressed">
+        <div data-node-id="529:17308" className="bg-lambo-dark-light p-6 border border-[#1a1a1a]">
           <h2 className={heading}>TÌNH TRẠNG KHẢ DỤNG</h2>
-          <p className="mt-2 text-lambo-hover">
+          <p className="mt-2 text-[#a3a3a3]">
             {fmtNum(data.availableOptions)} tùy chọn và {fmtNum(data.availableParts)} phụ tùng cơ bản khả dụng.
             <br />
             {fmtNum(data.hiddenOptions)} tùy chọn đang tạm ẩn.
@@ -681,14 +681,14 @@ function CustomerSection({ data }: { data: AccountStatisticsResponse }) {
             </div>
           ))}
         </div>
-        <div className="mt-5 border-t border-lambo-pressed pt-4">
+        <div className="mt-5 border-t border-[#1a1a1a] pt-4">
           <p className={overline}>TRẠNG THÁI TÀI KHOẢN</p>
           {[
             ['Đang hoạt động', fmtNum(data.activeAccounts)],
             ['Bị khóa', fmtNum(data.lockedAccounts)],
           ].map(([label, value]) => (
             <div key={label} className="mt-3 flex justify-between text-sm">
-              <span className="text-lambo-hover">{label}</span>
+              <span className="text-[#a3a3a3]">{label}</span>
               <span>{value}</span>
             </div>
           ))}
@@ -941,14 +941,14 @@ export default function AdminStatisticsPage() {
     <main
       ref={pageRef}
       data-node-id={activeTab.nodeId}
-      className="min-h-screen bg-lambo-bold-black px-4 pb-16 pt-7 font-barlow-text text-lambo-secondary sm:px-8"
+      className="min-h-screen bg-lambo-bold-black px-4 pb-16 pt-7 font-barlow-text text-white sm:px-8"
     >
       <div className="mx-auto max-w-[1276px]">
         <header className="stat-header flex flex-wrap items-start justify-between gap-5">
           <div>
             <p className={overline}>ADMIN / THỐNG KÊ HỆ THỐNG</p>
             <h1 className="mt-1 font-barlow text-[40px] font-bold leading-[1.08] sm:text-5xl">{activeTab.title}</h1>
-            <p className="mt-2 text-base text-lambo-hover">
+            <p className="mt-2 text-base text-[#a3a3a3]">
               Quý {quarter}/{year} · {isShowroomAdmin ? 'Showroom được phân công' : 'Toàn hệ thống'}
             </p>
           </div>
@@ -957,7 +957,7 @@ export default function AdminStatisticsPage() {
               aria-label="Chọn quý"
               value={quarter}
               onChange={(e) => setQuarter(Number(e.target.value))}
-              className="h-12 border border-lambo-primary bg-lambo-bold-black px-4 text-sm font-semibold text-lambo-secondary focus:outline-none"
+              className="h-12 border border-lambo-primary bg-lambo-bold-black px-4 text-sm font-semibold text-white focus:outline-none"
             >
               {[1, 2, 3, 4].map((q) => (
                 <option key={q} value={q}>
@@ -969,7 +969,7 @@ export default function AdminStatisticsPage() {
               aria-label="Chọn năm"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="h-12 border border-lambo-primary bg-lambo-bold-black px-4 text-sm font-semibold text-lambo-secondary focus:outline-none"
+              className="h-12 border border-lambo-primary bg-lambo-bold-black px-4 text-sm font-semibold text-white focus:outline-none"
             >
               {yearOptions.map((y) => (
                 <option key={y} value={y}>
@@ -981,7 +981,7 @@ export default function AdminStatisticsPage() {
               type="button"
               onClick={handleRefresh}
               disabled={loading}
-              className="h-12 border border-lambo-primary px-5 text-sm font-semibold text-lambo-secondary hover:bg-lambo-tertiary disabled:opacity-50"
+              className="h-12 border border-lambo-primary px-5 text-sm font-semibold text-white hover:bg-lambo-dark-light disabled:opacity-50"
             >
               LÀM MỚI
             </button>
@@ -999,7 +999,7 @@ export default function AdminStatisticsPage() {
         <div
           role="tablist"
           aria-label="Thống kê hệ thống"
-          className="stat-tablist mt-8 flex overflow-x-auto border-b border-lambo-pressed"
+          className="stat-tablist mt-8 flex overflow-x-auto border-b border-[#1a1a1a]"
         >
           {visibleTabs.map((tab, i) => (
             <button
@@ -1008,7 +1008,7 @@ export default function AdminStatisticsPage() {
               aria-selected={active === i}
               onClick={() => setActive(i)}
               className={`min-h-14 min-w-[180px] flex-1 border-b-[3px] px-4 text-sm font-semibold transition-colors ${
-                active === i ? 'border-lambo-primary bg-lambo-tertiary' : 'border-transparent hover:bg-lambo-tertiary'
+                active === i ? 'border-lambo-primary bg-lambo-dark-light' : 'border-transparent hover:bg-lambo-dark-light'
               }`}
             >
               {tab.label}
@@ -1020,7 +1020,7 @@ export default function AdminStatisticsPage() {
           {error && (
             <div className="mb-6 border border-red-500/50 bg-red-950/30 p-4 text-sm text-red-200">{error}</div>
           )}
-          {loading && <div className={`${panel} text-sm text-lambo-hover`}>Đang tải dữ liệu thống kê...</div>}
+          {loading && <div className={`${panel} text-sm text-[#a3a3a3]`}>Đang tải dữ liệu thống kê...</div>}
           {!loading && !error && activeTab.key === 'overview' && overview && <SummarySection data={overview} />}
           {!loading && !error && activeTab.key === 'appointments' && appointments && (
             <AppointmentSection data={appointments} />

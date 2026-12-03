@@ -24,7 +24,7 @@ export function TeamSection() {
           <div className="text-xs font-semibold tracking-[0.08em] text-lambo-primary uppercase mb-2 font-[Barlow,sans-serif]">
             THÀNH VIÊN NÒNG CỐT
           </div>
-          <p className="text-[28px] leading-8 font-semibold uppercase text-lambo-secondary font-barlow">
+          <p className="text-[28px] leading-8 font-semibold uppercase text-white font-barlow">
             Ba thành viên chủ chốt đang trực tiếp dẫn dắt quá trình phát triển.
           </p>
         </div>
@@ -47,7 +47,7 @@ export function TeamSection() {
           <div className="text-xs font-semibold tracking-[0.08em] text-lambo-primary uppercase mb-2 font-[Barlow,sans-serif]">
             TRI ÂN / TOÀN ĐỘI NGŨ
           </div>
-          <p className="text-[28px] leading-8 font-semibold uppercase text-lambo-secondary font-barlow">
+          <p className="text-[28px] leading-8 font-semibold uppercase text-white font-barlow">
             Chín thành viên. Một hành trình chung. Lời tri ân đến toàn thể đội ngũ.
           </p>
         </div>

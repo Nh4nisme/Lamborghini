@@ -17,7 +17,7 @@ export default function SavedConfigurationsPage() {
                 <header className="pt-10 pb-8">
                     <Eyebrow className="mb-2">Khách hàng / Khu vực riêng</Eyebrow>
                     <SectionHeading as="h1">Cấu hình đã lưu</SectionHeading>
-                    <p className="mt-3 text-base leading-6 text-lambo-hover">
+                    <p className="mt-3 text-base leading-6 text-[#a3a3a3]">
                         Những lựa chọn mang dấu ấn riêng. Sẵn sàng cho bước tiếp theo.
                     </p>
                 </header>
@@ -42,7 +42,7 @@ export default function SavedConfigurationsPage() {
                     )}
 
                     {!isLoading && configurations?.length === 0 && (
-                        <div className="border border-lambo-pressed bg-lambo-tertiary p-6 text-sm text-lambo-hover">
+                        <div className="border border-[#1a1a1a] bg-lambo-dark-light p-6 text-sm text-[#a3a3a3]">
                             Bạn chưa lưu cấu hình nào.
                         </div>
                     )}

@@ -102,7 +102,7 @@ export default function DealerAppointmentsPage() {
 
                 {!isLoading && !isError && (
                     <>
-                        <div className="hidden grid-cols-[110px_minmax(0,1.4fr)_minmax(0,1fr)_140px_auto] gap-6 border border-lambo-pressed bg-lambo-tertiary px-4 py-3 font-barlow text-sm font-medium tracking-[0.04em] text-lambo-hover md:grid">
+                        <div className="hidden grid-cols-[110px_minmax(0,1.4fr)_minmax(0,1fr)_140px_auto] gap-6 border border-[#1a1a1a] bg-lambo-dark-light px-4 py-3 font-barlow text-sm font-medium tracking-[0.04em] text-[#a3a3a3] md:grid">
                             <span>Mã lịch</span>
                             <span>Khách hàng</span>
                             <span>Thời gian</span>
@@ -111,7 +111,7 @@ export default function DealerAppointmentsPage() {
                         </div>
 
                         {pageItems.length === 0 ? (
-                            <div className="mt-4 border border-lambo-pressed bg-lambo-tertiary p-6 text-sm text-lambo-hover">
+                            <div className="mt-4 border border-[#1a1a1a] bg-lambo-dark-light p-6 text-sm text-[#a3a3a3]">
                                 Không có data
                             </div>
                         ) : (

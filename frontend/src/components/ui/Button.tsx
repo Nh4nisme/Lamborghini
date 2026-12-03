@@ -6,7 +6,7 @@ const variantClasses = {
   primary:
     'inline-flex items-center gap-3 bg-lambo-primary text-black transition-colors hover:bg-lambo-hover focus:outline-none focus:ring-1 focus:ring-lambo-hover',
   outline:
-    'inline-flex items-center gap-3 self-start border border-lambo-primary bg-black text-lambo-secondary transition-colors hover:bg-lambo-primary hover:text-black focus:outline-none focus:ring-1 focus:ring-lambo-primary',
+    'inline-flex items-center gap-3 self-start border border-lambo-primary bg-transparent text-lambo-primary transition-colors hover:bg-lambo-primary hover:text-lambo-bold-black focus:outline-none focus:ring-1 focus:ring-lambo-primary',
   secondary:
     'inline-flex items-center gap-3 border border-lambo-primary bg-transparent text-lambo-primary transition-colors hover:bg-lambo-primary hover:text-black focus:outline-none focus:ring-1 focus:ring-lambo-primary',
   light:

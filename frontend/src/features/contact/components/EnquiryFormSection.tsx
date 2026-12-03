@@ -144,18 +144,18 @@ export function EnquiryFormSection() {
     <section id="enquiry" data-node-id="8:48201" className="mx-auto max-w-[1440px] scroll-mt-24 px-6 py-20 lg:px-[120px]">
       <Eyebrow>Yêu cầu tư vấn / Đặt lịch hẹn</Eyebrow>
       <SectionHeading className="mt-4">Chia sẻ nhu cầu của bạn.</SectionHeading>
-      <p className="mt-6 text-lg leading-7 text-lambo-secondary">
+      <p className="mt-6 text-lg leading-7 text-[#e5e5e5]">
         Đặt lịch tư vấn hoặc lái thử tại showroom. Chuyên viên của showroom sẽ xác nhận lịch hẹn qua email.
       </p>
 
       {result && (
-        <div className="mt-10 flex items-start gap-3 border border-lambo-primary bg-lambo-tertiary p-5 text-lambo-secondary" role="status">
+        <div className="mt-10 flex items-start gap-3 border border-lambo-primary bg-lambo-dark-light p-5 text-[#e5e5e5]" role="status">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lambo-primary" />
           <div>
-            <p className="font-semibold">
+            <p className="font-semibold text-white">
               Đã gửi yêu cầu <span className="text-lambo-primary">{result.maYeuCau}</span>, trạng thái chờ xác nhận.
             </p>
-            <p className="mt-1 text-sm text-lambo-hover">{result.thongBao}</p>
+            <p className="mt-1 text-sm text-[#a3a3a3]">{result.thongBao}</p>
           </div>
         </div>
       )}
@@ -272,14 +272,14 @@ export function EnquiryFormSection() {
         </Field>
 
         <div>
-          <label className="flex items-start gap-3 text-base text-lambo-primary">
+          <label className="flex items-start gap-3 text-base text-[#e5e5e5]">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
               className="mt-1 h-5 w-5 shrink-0 accent-lambo-primary"
             />
-            <span>Tôi đồng ý để Lamborghini dùng thông tin trên để liên hệ về lịch hẹn. *</span>
+            <span>Tôi đồng ý để Lamborghini dùng thông tin trên để liên hệ về lịch hẹn. <span className="text-lambo-primary">*</span></span>
           </label>
           {errors.consent && <p className="mt-2 pl-8 text-xs text-red-500">{errors.consent}</p>}
         </div>
@@ -289,7 +289,7 @@ export function EnquiryFormSection() {
             {isSubmitting ? 'Đang gửi...' : 'Đặt lịch hẹn'}
           </PrimaryButton>
           {submitError && <p className="mt-4 text-sm text-red-500">{submitError}</p>}
-          <p className="mt-4 text-xs text-lambo-hover">* Trường bắt buộc.</p>
+          <p className="mt-4 text-xs text-[#a3a3a3]">* Trường bắt buộc.</p>
         </div>
       </form>
     </section>

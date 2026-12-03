@@ -69,7 +69,7 @@ export default function AdminCustomerDetailPage() {
                     {/* Back Button */}
                     <button
                         onClick={handleBack}
-                        className="mb-6 flex items-center gap-2 text-sm font-medium text-lambo-hover transition-colors hover:text-lambo-primary"
+                        className="mb-6 flex items-center gap-2 text-sm font-medium text-[#a3a3a3] transition-colors hover:text-lambo-primary"
                     >
                         <ArrowLeft size={16} />
                         Quay lại danh sách

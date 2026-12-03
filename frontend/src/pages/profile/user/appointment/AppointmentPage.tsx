@@ -72,7 +72,7 @@ export default function AppointmentPage() {
                 )}
 
                 {!isLoading && !isError && visibleAppointments.length === 0 && (
-                    <div className="border border-lambo-pressed bg-lambo-tertiary p-6 text-sm text-lambo-hover">
+                    <div className="border border-[#1a1a1a] bg-lambo-dark-light p-6 text-sm text-[#a3a3a3]">
                         {activeTabConfig?.emptyText}
                     </div>
                 )}
@@ -81,7 +81,7 @@ export default function AppointmentPage() {
                     <>
                         {nextAppointment && <NextAppointmentCard key={nextAppointment.id} appointment={nextAppointment} />}
 
-                        <h2 className="mb-5 mt-10 font-barlow text-[22px] font-semibold text-lambo-secondary">
+                        <h2 className="mb-5 mt-10 font-barlow text-[22px] font-semibold text-white">
                             {activeTabConfig?.heading}
                         </h2>
 
@@ -97,7 +97,7 @@ export default function AppointmentPage() {
                     </>
                 )}
 
-                <p className="mt-10 text-sm text-lambo-hover">
+                <p className="mt-10 text-sm text-[#a3a3a3]">
                     Cần thay đổi kế hoạch? Vui lòng cập nhật trước lịch hẹn ít nhất 24 giờ.
                 </p>
             </div>

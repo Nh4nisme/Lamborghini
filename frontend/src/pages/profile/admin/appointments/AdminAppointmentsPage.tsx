@@ -166,7 +166,7 @@ export default function AdminAppointmentsPage() {
 
                     <footer className="mt-5 flex flex-wrap justify-between gap-3 text-xs">
                         <span className="font-semibold tracking-[0.08em] text-lambo-primary">AUTOMOBILI LAMBORGHINI</span>
-                        <span className="text-lambo-hover">VIỆT NAM / VI &nbsp; • &nbsp; Dữ liệu minh họa</span>
+                        <span className="text-[#a3a3a3]">VIỆT NAM / VI &nbsp; • &nbsp; Dữ liệu minh họa</span>
                     </footer>
                 </div>
             </div>

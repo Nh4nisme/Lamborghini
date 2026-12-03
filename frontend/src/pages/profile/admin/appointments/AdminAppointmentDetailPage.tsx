@@ -49,7 +49,7 @@ export default function AdminAppointmentDetailPage() {
                     {/* Back Button */}
                     <button
                         onClick={handleCancel}
-                        className="mb-6 flex items-center gap-2 text-sm font-medium text-lambo-hover transition-colors hover:text-lambo-primary"
+                        className="mb-6 flex items-center gap-2 text-sm font-medium text-[#a3a3a3] transition-colors hover:text-lambo-primary"
                     >
                         <ArrowLeft size={16} />
                         Quay lại danh sách
@@ -103,14 +103,14 @@ export default function AdminAppointmentDetailPage() {
                             ) : (
                                 <div className="mt-[52px]">
                                     <section aria-labelledby="transfer-disabled">
-                                        <h2 id="transfer-disabled" className="text-[22px] font-semibold leading-7 text-lambo-secondary">
+                                        <h2 id="transfer-disabled" className="text-[22px] font-semibold leading-7 text-white">
                                             PHÂN / ĐIỀU CHUYỂN DEALER
                                         </h2>
-                                        <div className="mt-7 border border-lambo-pressed bg-lambo-tertiary p-6">
-                                            <p className="text-sm text-lambo-hover">
+                                        <div className="mt-7 border border-[#1a1a1a] bg-lambo-dark-light p-6">
+                                            <p className="text-sm text-[#e5e5e5]">
                                                 Chỉ có thể điều chuyển yêu cầu đang chờ xác nhận hoặc đã xác nhận.
                                             </p>
-                                            <p className="mt-2 text-sm text-lambo-secondary">
+                                            <p className="mt-2 text-sm text-[#a3a3a3]">
                                                 Trạng thái hiện tại: <span className="font-semibold">{detail.trangThai}</span>
                                             </p>
                                         </div>

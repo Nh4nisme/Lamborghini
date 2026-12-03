@@ -11,12 +11,12 @@ export function SectionHeader({ eyebrow, title, badge }: SectionHeaderProps) {
         <div className="text-xs font-semibold tracking-[0.08em] text-lambo-primary uppercase mb-2 font-[Barlow,sans-serif]">
           {eyebrow}
         </div>
-        <h2 className="text-5xl font-bold uppercase leading-[52px] text-lambo-secondary font-barlow">
+        <h2 className="text-5xl font-bold uppercase leading-[52px] text-white font-barlow">
           {title}
         </h2>
       </div>
       {badge && (
-        <div className="text-xs font-semibold tracking-[0.08em] text-lambo-hover uppercase font-[Barlow,sans-serif]">
+        <div className="text-xs font-semibold tracking-[0.08em] text-lambo-secondary uppercase font-[Barlow,sans-serif]">
           {badge}
         </div>
       )}

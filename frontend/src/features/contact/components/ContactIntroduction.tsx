@@ -13,7 +13,7 @@ export function ContactIntroduction() {
         <br />
         đồng hành cùng bạn.
       </SectionHeading>
-      <p className="mt-8 max-w-[680px] text-lg leading-7 text-lambo-secondary">
+      <p className="mt-8 max-w-[680px] text-lg leading-7 text-[#e5e5e5]">
         Từ câu hỏi đầu tiên đến chương tiếp theo trong hành trình sở hữu, hãy chọn điểm khởi đầu phù hợp. Liên hệ trụ sở chính, khám phá dịch vụ chăm sóc khách hàng hoặc đặt lịch tư vấn riêng.
       </p>
     </section>

@@ -42,7 +42,7 @@ export default function DealerAppointmentRefusePage() {
                 )}
 
                 {!isLoading && !isError && !data && (
-                    <div className="border border-lambo-pressed bg-lambo-tertiary p-6 text-sm text-lambo-hover">
+                    <div className="border border-[#1a1a1a] bg-lambo-dark-light p-6 text-sm text-[#a3a3a3]">
                         Không có data
                     </div>
                 )}

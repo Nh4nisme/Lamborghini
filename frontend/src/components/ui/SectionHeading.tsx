@@ -15,7 +15,7 @@ export function SectionHeading({
 }) {
   return (
     <Component
-      className={`text-[36px] font-bold uppercase leading-[40px] text-lambo-secondary md:text-[48px] md:leading-[52px] ${className}`}
+      className={`text-[36px] font-bold uppercase leading-[40px] text-white md:text-[48px] md:leading-[52px] ${className}`}
       style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
     >
       {children}
