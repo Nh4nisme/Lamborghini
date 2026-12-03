@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 export function CustomizationSection() {
   const imageRef = useRef<HTMLDivElement>(null)
@@ -66,8 +67,8 @@ export function CustomizationSection() {
               }}
             >
               <img
-                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800"
-                alt="Lamborghini Customization"
+                src="/Images/model-detail/revuelto/exterior.webp"
+                alt="Cá nhân hóa Lamborghini Ad Personam"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
@@ -82,18 +83,21 @@ export function CustomizationSection() {
           {/* Content Side */}
           <div className={`order-1 lg:order-2 ${isVisible ? 'animate-slideInRight' : 'opacity-0'}`}>
             <h2 className="font-barlow font-bold text-4xl sm:text-5xl lg:text-6xl uppercase text-white mb-6 tracking-tight leading-tight">
-              YOU CAN'T HIDE WHO YOU ARE.
+              KHÔNG THỂ CHE GIẤU CÁ TÍNH.
             </h2>
             <p className="text-gray-400 text-lg leading-relaxed mb-8">
               Lamborghini Ad Personam là chương trình cá nhân hóa cao cấp, cho phép bạn tạo ra một chiếc siêu xe độc nhất vô nhị phản ánh cá tính và phong cách riêng của mình.
             </p>
             <p className="text-gray-400 text-base leading-relaxed mb-8">
-              Từ màu sơn đặc biệt, nội thất da thủ công, đến các chi tiết carbon fiber và caliper phanh, mọi yếu tố đều có thể được tùy chỉnh theo ý muốn của bạn.
+              Từ màu sơn đặc biệt, nội thất da thủ công, đến các chi tiết sợi carbon và kẹp phanh, mọi yếu tố đều có thể được tùy chỉnh theo ý muốn của bạn.
             </p>
-            <button className="group border-2 border-lambo-primary hover:bg-lambo-primary text-lambo-primary hover:text-lambo-bold-black font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center gap-2 transform hover:scale-105">
+            <Link
+              to="/configurator/1"
+              className="group inline-flex border-2 border-lambo-primary hover:bg-lambo-primary text-lambo-primary hover:text-lambo-bold-black font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 items-center gap-2 transform hover:scale-105"
+            >
               <span>Khám phá Ad Personam</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
+            </Link>
           </div>
         </div>
       </div>

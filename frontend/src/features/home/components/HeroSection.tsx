@@ -1,11 +1,13 @@
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 interface HeroSectionProps {
     onOpenModels?: () => void
 }
 
 export function HeroSection({ onOpenModels }: HeroSectionProps) {
+  const navigate = useNavigate()
   const videoRef = useRef<HTMLVideoElement>(null)
   const [scrollY, setScrollY] = useState(0)
 
@@ -62,8 +64,8 @@ export function HeroSection({ onOpenModels }: HeroSectionProps) {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 w-full">
           <div className="max-w-2xl">
             <h1 className="font-barlow font-bold text-5xl sm:text-6xl lg:text-7xl xl:text-8xl uppercase tracking-tight text-white mb-6 leading-[0.95] animate-fadeInUp">
-              BOLD BY<br />
-              CONTRAST.
+              BẢN LĨNH TỪ<br />
+              SỰ KHÁC BIỆT.
             </h1>
             <p className="text-lg sm:text-xl text-gray-300 mb-8 max-w-xl leading-relaxed animate-fadeInUp" style={{ animationDelay: '0.2s' }}>
               Khám phá thế giới của những siêu xe đỉnh cao, nơi công nghệ hybrid tiên tiến kết hợp với di sản huyền thoại.
@@ -73,7 +75,7 @@ export function HeroSection({ onOpenModels }: HeroSectionProps) {
                 Khám phá dòng xe
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
-              <button className="group border-2 border-white hover:bg-white hover:text-lambo-bold-black text-white font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center justify-center gap-2 transform hover:scale-105">
+              <button onClick={() => navigate('/contact#enquiry')} className="group border-2 border-white hover:bg-white hover:text-lambo-bold-black text-white font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center justify-center gap-2 transform hover:scale-105">
                 Đặt lịch lái thử
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>

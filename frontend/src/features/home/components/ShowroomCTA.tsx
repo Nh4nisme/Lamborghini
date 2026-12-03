@@ -1,4 +1,6 @@
 import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import showroomImg from '../../../assets/auth-showroom.png'
 
 export function ShowroomCTA() {
   return (
@@ -9,8 +11,8 @@ export function ShowroomCTA() {
           <div className="relative order-2 lg:order-1">
             <div className="relative aspect-[4/3] overflow-hidden">
               <img
-                src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800"
-                alt="Lamborghini Showroom"
+                src={showroomImg}
+                alt="Showroom Lamborghini"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent" />
@@ -20,8 +22,8 @@ export function ShowroomCTA() {
           {/* Content Side */}
           <div className="order-1 lg:order-2">
             <h2 className="font-barlow font-bold text-4xl sm:text-5xl lg:text-6xl uppercase text-white mb-6 tracking-tight leading-tight">
-              MORE THAN A<br />
-              DESTINATION.
+              HƠN CẢ MỘT<br />
+              ĐIỂM ĐẾN.
             </h2>
             <p className="text-gray-400 text-lg leading-relaxed mb-6">
               Ghé thăm showroom Lamborghini để trải nghiệm trực tiếp sự hoàn hảo của nghệ thuật chế tạo siêu xe Ý. 
@@ -29,10 +31,13 @@ export function ShowroomCTA() {
             <p className="text-gray-400 text-base leading-relaxed mb-8">
               Đội ngũ chuyên gia của chúng tôi sẵn sàng tư vấn và hỗ trợ bạn tìm hiểu mọi chi tiết về các dòng xe, tùy chọn cá nhân hóa và dịch vụ sau bán hàng.
             </p>
-            <button className="group bg-lambo-primary hover:bg-lambo-hover text-lambo-bold-black font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 flex items-center gap-2">
+            <Link
+              to="/showroom"
+              className="group inline-flex bg-lambo-primary hover:bg-lambo-hover text-lambo-bold-black font-barlow font-bold px-8 py-4 uppercase tracking-wider text-sm transition-all duration-300 items-center gap-2"
+            >
               <span>Tìm showroom gần bạn</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
+            </Link>
           </div>
         </div>
       </div>
