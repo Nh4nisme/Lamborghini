@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 import { buildEnquiryLink } from '../features/contact/enquiryLink'
 import { ArrowLeft, Globe, KeyRound, X, Copy, Check, Bookmark, Share2, MessageSquare } from 'lucide-react'
 import { StudioScene } from '../features/configurator/3d/StudioScene'
@@ -48,7 +49,7 @@ export default function ConfiguratorIntroPage() {
     const [copiedShareLink, setCopiedShareLink] = useState(false)
     const [isSaveDrawerOpen, setIsSaveDrawerOpen] = useState(false)
 
-    const isLoggedIn = !!localStorage.getItem('accessToken')
+    const { isAuthenticated: isLoggedIn, openAuthModal } = useAuth()
 
     // Fetch car details & all option pools for this carId
     const { data: carData, isPlaceholderData: isCarPlaceholder } = useXeConfigurator(carId)
@@ -489,9 +490,7 @@ export default function ConfiguratorIntroPage() {
                     totalPriceVND={totalPriceVND}
                     onSaveAccount={handleSaveAccount}
                     onGuestSaveAndSendEmail={handleGuestSaveAndSendEmail}
-                    onRequestLogin={() =>
-                        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`)
-                    }
+                    onRequestLogin={() => openAuthModal('login', { stayOnPage: true })}
                 />
             </div>
         )
