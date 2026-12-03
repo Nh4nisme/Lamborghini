@@ -297,7 +297,6 @@ class AdminServiceDieuChuyenTest {
     // showroom, nhưng dieuChuyen thì chưa: admin showroom A vẫn điều chuyển được lịch của showroom B (IDOR).
 
     @Test
-    @Disabled("Chờ sửa code: AdminService.dieuChuyen kiểm tra phạm vi showroom của ADMIN_QUAN_LY_SHOWROOM, trả 403 (hiện vẫn điều chuyển được)")
     void dieuChuyen_adminShowroomKhacShowroomCuaLich_tra403() {
         int maTKAdminShowroom = 34;
         TaiKhoan adminShowroom = new TaiKhoan();

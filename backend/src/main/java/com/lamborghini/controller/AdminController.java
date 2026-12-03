@@ -135,7 +135,7 @@ public class AdminController {
     // Phân công Dealer cho yêu cầu chưa có người phụ trách
     @PutMapping("/appointments/{id}/assign")
     public AdminAppointmentDetailResponse phanCongYeuCau(@PathVariable Integer id,
-                                                         @Valid @RequestBody PhanCongRequest request,
+                                                        @Valid @RequestBody PhanCongRequest request,
                                                         @AuthenticationPrincipal Jwt jwt) {
         log.info("Admin {} phân công lịch hẹn {} cho dealer {}", jwt.getSubject(), id, request.maNv());
         return adminService.phanCong(id, request);

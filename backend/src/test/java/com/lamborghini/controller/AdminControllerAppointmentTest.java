@@ -135,7 +135,6 @@ class AdminControllerAppointmentTest {
     // nên body rỗng vẫn lọt vào service. Khi gắn @Valid thì GlobalExceptionHandler trả 400 trước khi gọi service.
 
     @Test
-    @Disabled("Chờ sửa code: gắn @Valid vào AdminController.dieuChuyenYeuCau (hiện trả 200)")
     void dieuChuyen_bodyRong_tra400VaKhongGoiService() throws Exception {
         mockMvc.perform(put("/api/admin/appointments/20/transfer").with(superAdmin(MA_TK_ADMIN))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -146,7 +145,6 @@ class AdminControllerAppointmentTest {
     }
 
     @Test
-    @Disabled("Chờ sửa code: gắn @Valid vào AdminController.phanCongYeuCau (hiện trả 200)")
     void phanCong_bodyRong_tra400VaKhongGoiService() throws Exception {
         mockMvc.perform(put("/api/admin/appointments/28/assign").with(superAdmin(MA_TK_ADMIN))
                         .contentType(MediaType.APPLICATION_JSON)
