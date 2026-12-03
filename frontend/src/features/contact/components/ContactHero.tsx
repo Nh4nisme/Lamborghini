@@ -11,7 +11,7 @@ export function ContactHero() {
         <div data-node-id="8:48175" className="max-w-[650px]">
           <Eyebrow>Liên hệ / Sant&apos;Agata Bolognese</Eyebrow>
           <h1
-            className="mt-4 text-[56px] font-bold uppercase leading-[56px] tracking-[-0.01em] text-lambo-secondary md:text-[80px] md:leading-[80px]"
+            className="mt-4 text-[56px] font-bold uppercase leading-[56px] tracking-[-0.01em] text-white md:text-[80px] md:leading-[80px]"
             style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
           >
             Khởi đầu của
@@ -21,7 +21,7 @@ export function ContactHero() {
           <div className="mt-8">
             <a
               href="#enquiry"
-              className="inline-flex h-12 items-center gap-3 bg-lambo-primary px-8 text-sm font-semibold uppercase tracking-[0.04em] text-black transition-colors hover:bg-lambo-hover"
+              className="inline-flex h-12 items-center gap-3 bg-lambo-primary px-8 text-sm font-semibold uppercase tracking-[0.04em] text-lambo-bold-black transition-colors hover:bg-lambo-hover active:bg-lambo-pressed"
               style={{ fontFamily: 'Barlow, sans-serif' }}
             >
               Gửi yêu cầu
@@ -29,9 +29,9 @@ export function ContactHero() {
             </a>
           </div>
         </div>
-        <div className="flex items-end justify-between text-xs font-semibold uppercase tracking-[0.08em] text-lambo-hover">
+        <div className="flex items-end justify-between text-xs font-semibold uppercase tracking-[0.08em] text-lambo-secondary">
           <span>01 / 03</span>
-          <a href="#contact-introduction" className="hover:text-lambo-secondary">
+          <a href="#contact-introduction" className="hover:text-lambo-hover transition-colors">
             Cuộn để khám phá ↓
           </a>
         </div>

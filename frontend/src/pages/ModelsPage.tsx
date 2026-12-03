@@ -17,7 +17,7 @@ export default function ModelsPage() {
   if (isError) {
     return (
         <div className="min-h-screen flex items-center justify-center bg-lambo-bold-black p-4">
-          <div className="max-w-md w-full bg-lambo-tertiary border border-red-600/30 rounded-lg p-8 text-center">
+          <div className="max-w-md w-full bg-lambo-dark-light border border-red-600/30 rounded-lg p-8 text-center">
             <p className="text-red-400 text-lg mb-6 font-barlow">Error: {error.message}</p>
             <button className="bg-lambo-primary hover:bg-lambo-hover text-lambo-bold-black font-barlow font-bold py-3 px-8 transition-all duration-300 uppercase tracking-wider">
               Retry

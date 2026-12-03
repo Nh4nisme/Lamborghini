@@ -65,7 +65,7 @@ export default function MyCustomerPage() {
 
                 {!isLoading && !isError && (
                     <>
-                        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_148px] gap-6 border border-lambo-pressed bg-lambo-tertiary px-4 py-3 font-barlow text-sm font-medium tracking-[0.04em] text-lambo-hover md:grid">
+                        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_148px] gap-6 border border-[#1a1a1a] bg-lambo-dark-light px-4 py-3 font-barlow text-sm font-medium tracking-[0.04em] text-[#a3a3a3] md:grid">
                             <span>Khách hàng</span>
                             <span>Liên hệ</span>
                             <span>Quan tâm</span>
@@ -74,7 +74,7 @@ export default function MyCustomerPage() {
                         </div>
 
                         {pageItems.length === 0 ? (
-                            <div className="mt-4 border border-lambo-pressed bg-lambo-tertiary p-6 text-sm text-lambo-hover">
+                            <div className="mt-4 border border-[#1a1a1a] bg-lambo-dark-light p-6 text-sm text-[#a3a3a3]">
                                 Không có data
                             </div>
                         ) : (

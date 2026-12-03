@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 
 const controlClass =
-  'w-full border border-lambo-primary bg-lambo-tertiary px-4 py-3 text-base text-lambo-secondary placeholder:text-lambo-secondary/60 focus:outline-none focus:ring-1 focus:ring-lambo-hover'
+  'w-full border border-[#1a1a1a] bg-lambo-dark-light px-4 py-3 text-base text-white placeholder:text-[#737373] transition-colors focus:border-lambo-primary focus:outline-none focus:ring-1 focus:ring-lambo-primary'
 
 interface FieldProps {
   id: string
@@ -26,7 +26,7 @@ export function Field({
 }: FieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium tracking-[0.01em] text-lambo-primary" style={{ fontFamily: 'Barlow, sans-serif' }}>
+      <label htmlFor={id} className="mb-2 block text-sm font-medium tracking-[0.01em] text-[#e5e5e5]" style={{ fontFamily: 'Barlow, sans-serif' }}>
         {label}
         {required && <span className="text-lambo-primary"> *</span>}
       </label>
@@ -37,7 +37,7 @@ export function Field({
         </p>
       )}
       {!error && hint && (
-        <p className="mt-2 text-xs text-lambo-primary/70" style={{ fontFamily: 'Barlow, sans-serif' }}>
+        <p className="mt-2 text-xs text-[#a3a3a3]" style={{ fontFamily: 'Barlow, sans-serif' }}>
           {hint}
         </p>
       )}

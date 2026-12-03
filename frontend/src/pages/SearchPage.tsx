@@ -199,7 +199,7 @@ const CarCard: React.FC<CarCardProps> = ({ car, onConfigure, onRequestQuote }) =
         <div
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className="group relative flex flex-col justify-between overflow-hidden rounded-xs border border-white/10 bg-[#0e0f13] transition-colors duration-300 hover:border-lambo-primary/50 hover:shadow-2xl hover:shadow-lambo-primary/10"
+            className="group relative flex flex-col justify-between overflow-hidden rounded-xs border border-[#1a1a1a] bg-lambo-dark-light transition-colors duration-300 hover:border-lambo-primary/50 hover:shadow-2xl hover:shadow-lambo-primary/10"
         >
             <div className="flex flex-col h-full justify-between">
                 {/* 1. Header Image Banner */}
@@ -542,7 +542,7 @@ export default function SearchPage() {
 
                         {/* Model Dropdown Menu */}
                         {isModelDropdownOpen && (
-                            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#16171c] border border-neutral-700 shadow-2xl p-2 animate-fade-in">
+                            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-lambo-dark-light border border-[#1a1a1a] shadow-2xl p-2 animate-fade-in">
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -608,7 +608,7 @@ export default function SearchPage() {
 
                         {/* Price Range Slider Popup */}
                         {isPriceDropdownOpen && (
-                            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#16171c] border border-neutral-700 shadow-2xl p-4 animate-fade-in space-y-4">
+                            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-lambo-dark-light border border-[#1a1a1a] shadow-2xl p-4 animate-fade-in space-y-4">
                                 <label className="block space-y-1.5">
                                     <span className="flex items-center justify-between text-xs font-mono text-neutral-300">
                                         <span>Từ</span>
@@ -698,7 +698,7 @@ export default function SearchPage() {
 
                         {/* More Filters Dropdown */}
                         {isMoreFiltersOpen && (
-                            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#16171c] border border-neutral-700 shadow-2xl p-4 animate-fade-in space-y-3">
+                            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-lambo-dark-light border border-[#1a1a1a] shadow-2xl p-4 animate-fade-in space-y-3">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
                                     LOẠI ĐỘNG CƠ
                                 </span>

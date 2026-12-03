@@ -3,12 +3,12 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react
 import { ChevronDown, Eye, EyeOff, Mail } from 'lucide-react'
 
 const controlClass =
-  'h-12 w-full border bg-lambo-tertiary px-4 text-sm text-lambo-secondary placeholder:text-lambo-primary/70 outline-none transition-colors ' +
-  'hover:border-lambo-hover focus:border-lambo-hover focus:ring-1 focus:ring-lambo-primary ' +
+  'h-12 w-full border bg-lambo-dark-light px-4 text-sm text-white placeholder:text-[#737373] outline-none transition-colors ' +
+  'hover:border-lambo-primary/50 focus:border-lambo-primary focus:ring-1 focus:ring-lambo-primary ' +
   'disabled:cursor-not-allowed disabled:opacity-50'
 
 function borderClass(error?: string) {
-  return error ? 'border-red-500' : 'border-lambo-pressed'
+  return error ? 'border-red-500' : 'border-[#1a1a1a]'
 }
 
 interface FieldShellProps {
@@ -23,15 +23,15 @@ interface FieldShellProps {
 function FieldShell({ id, label, required, error, hint, children }: FieldShellProps) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-xs font-medium text-lambo-secondary">
+      <label htmlFor={id} className="text-xs font-medium text-[#e5e5e5]">
         {label}
-        {required && ' *'}
+        {required && <span className="text-lambo-primary"> *</span>}
       </label>
       {children}
       {error ? (
         <p role="alert" className="text-xs text-red-400">{error}</p>
       ) : (
-        hint && <p className="text-[11px] text-lambo-hover">{hint}</p>
+        hint && <p className="text-[11px] text-[#a3a3a3]">{hint}</p>
       )}
     </div>
   )
@@ -101,10 +101,10 @@ export function SelectField({ label, error, hint, required, children, ...rest }:
 
 export function Checkbox({ label, ...rest }: { label: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 text-xs font-medium text-lambo-secondary">
+    <label className="flex cursor-pointer items-center gap-3 text-xs font-medium text-[#e5e5e5]">
       <input
         type="checkbox"
-        className="h-5 w-5 shrink-0 cursor-pointer appearance-none border border-lambo-pressed bg-lambo-tertiary transition-colors hover:border-lambo-hover checked:border-lambo-primary checked:bg-lambo-primary focus-visible:ring-2 focus-visible:ring-lambo-primary"
+        className="h-5 w-5 shrink-0 cursor-pointer appearance-none border border-[#1a1a1a] bg-lambo-dark-light transition-colors hover:border-lambo-primary checked:border-lambo-primary checked:bg-lambo-primary focus-visible:ring-2 focus-visible:ring-lambo-primary"
         {...rest}
       />
       {label}

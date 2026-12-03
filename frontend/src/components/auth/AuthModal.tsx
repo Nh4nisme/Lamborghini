@@ -60,7 +60,7 @@ export function AuthModal() {
           type="button"
           onClick={closeAuthModal}
           aria-label="Đóng hộp thoại"
-          className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center border border-[#2a2a2a] bg-lambo-bold-black/90 text-lambo-hover transition-colors hover:border-lambo-primary hover:text-lambo-primary"
+          className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center border border-[#2a2a2a] bg-lambo-bold-black/90 text-[#a3a3a3] transition-colors hover:border-lambo-primary hover:text-lambo-primary"
         >
           <X className="h-4 w-4" />
         </button>
@@ -73,19 +73,19 @@ export function AuthModal() {
               LAMBORGHINI / EXCLUSIVE ACCESS
             </p>
             <div>
-              <h1 className="font-['Barlow_Condensed',sans-serif] text-5xl font-bold uppercase leading-[48px] tracking-[-0.01em] text-lambo-secondary">
+              <h1 className="font-['Barlow_Condensed',sans-serif] text-5xl font-bold uppercase leading-[48px] tracking-[-0.01em] text-white">
                 {headline[0]}
                 <br />
                 {headline[1]}
               </h1>
-              <p className="mt-6 text-base leading-6 text-lambo-secondary/90">
+              <p className="mt-6 text-base leading-6 text-[#e5e5e5]">
                 Không chỉ là một chiếc xe.
                 <br />
                 Đó là dấu ấn của chính bạn.
               </p>
             </div>
             <div>
-              <ul className="space-y-3 text-xs font-medium tracking-[0.02em] text-lambo-hover">
+              <ul className="space-y-3 text-xs font-medium tracking-[0.02em] text-[#a3a3a3]">
                 {STEPS.map((s) => (
                   <li key={s}>{s}</li>
                 ))}

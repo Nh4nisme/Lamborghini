@@ -21,7 +21,7 @@ export function HeroSection({ eyebrow, subtitle, disclaimer, backgroundImage }: 
             <div className="text-xs font-semibold tracking-[0.08em] text-lambo-primary uppercase mb-9 font-[Barlow,sans-serif]">
               {eyebrow}
             </div>
-            <h1 className="text-5xl sm:text-7xl lg:text-[80px] lg:leading-[80px] font-bold uppercase text-lambo-secondary tracking-[-0.01em] leading-[0.95] font-barlow">
+            <h1 className="text-5xl sm:text-7xl lg:text-[80px] lg:leading-[80px] font-bold uppercase text-white tracking-[-0.01em] leading-[0.95] font-barlow">
               CHÍN TÂM HUYẾT.
               <br />
               MỘT TẦM NHÌN SỐ.
@@ -29,18 +29,18 @@ export function HeroSection({ eyebrow, subtitle, disclaimer, backgroundImage }: 
           </div>
 
           <div className="lg:w-[470px] lg:mt-[76px]">
-            <p className="text-lg leading-7 text-lambo-secondary font-[Barlow,sans-serif]">
+            <p className="text-lg leading-7 text-[#e5e5e5] font-[Barlow,sans-serif]">
               {subtitle}
             </p>
-            <p className="mt-5 text-xs leading-4 text-lambo-hover font-[Barlow,sans-serif]">
+            <p className="mt-5 text-xs leading-4 text-[#a3a3a3] font-[Barlow,sans-serif]">
               {disclaimer}
             </p>
           </div>
         </div>
 
-        <div className="mt-14 border border-lambo-pressed px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+        <div className="mt-14 border border-[#1a1a1a] bg-lambo-dark-light/80 px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
           <div className="flex items-center gap-4">
-            <span className="text-[28px] leading-8 font-semibold uppercase text-lambo-secondary font-barlow">
+            <span className="text-[28px] leading-8 font-semibold uppercase text-white font-barlow">
               LAMBORGHINI
             </span>
             <span className="text-[28px] leading-[34px] text-lambo-primary font-[Barlow,sans-serif]">
@@ -57,7 +57,7 @@ export function HeroSection({ eyebrow, subtitle, disclaimer, backgroundImage }: 
               </span>
             </div>
           </div>
-          <div className="text-xs font-semibold leading-4 tracking-[0.08em] text-lambo-hover uppercase sm:text-right font-[Barlow,sans-serif]">
+          <div className="text-xs font-semibold leading-4 tracking-[0.08em] text-lambo-secondary uppercase sm:text-right font-[Barlow,sans-serif]">
             THIẾT KẾ × PHÁT TRIỂN
             <br />
             KIẾN TẠO VỚI TÂM HUYẾT

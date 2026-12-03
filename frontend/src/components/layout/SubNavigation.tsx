@@ -40,7 +40,7 @@ export function SubNavigation({ onOpenConfigurator }: SubNavigationProps) {
   };
 
   return (
-    <div className="sticky top-14 left-0 right-0 z-40 bg-[#282928] border-b-2 border-[#9F6B08]">
+    <div className="sticky top-14 left-0 right-0 z-40 bg-lambo-dark border-b border-[#1a1a1a]">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between">
         <nav className="flex items-center gap-6 text-xs uppercase tracking-[0.2em] font-semibold font-barlow overflow-x-auto">
           <button

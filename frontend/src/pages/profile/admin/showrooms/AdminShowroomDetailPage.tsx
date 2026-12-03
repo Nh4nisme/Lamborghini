@@ -69,7 +69,7 @@ export default function AdminShowroomDetailPage() {
           {/* Back button */}
           <button
             onClick={() => navigate('/my-space/admin/showrooms')}
-            className="inline-flex items-center gap-2 text-sm text-lambo-hover hover:text-lambo-primary transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-[#a3a3a3] hover:text-lambo-primary transition-colors mb-6"
           >
             <ArrowLeft size={16} />
             <span>Quay lại danh sách</span>
@@ -95,7 +95,7 @@ export default function AdminShowroomDetailPage() {
                 />
               </div>
             ) : (
-              <div className="mt-12 border border-lambo-pressed bg-lambo-tertiary p-5 text-sm text-lambo-secondary">
+              <div className="mt-12 border border-[#1a1a1a] bg-lambo-dark-light p-5 text-sm text-[#a3a3a3]">
                 Không tìm thấy showroom.{' '}
                 <Link to="/my-space/admin/showrooms" className="text-lambo-primary underline">
                   Quay lại danh sách

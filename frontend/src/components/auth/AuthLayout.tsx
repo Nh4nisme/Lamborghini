@@ -20,19 +20,19 @@ export function AuthLayout({ headline, overline, children }: AuthLayoutProps) {
             {overline}
           </p>
           <div className="-mt-40">
-            <h1 className="font-['Barlow_Condensed',sans-serif] text-[64px] font-bold uppercase leading-[64px] tracking-[-0.01em] text-lambo-secondary">
+            <h1 className="font-['Barlow_Condensed',sans-serif] text-[64px] font-bold uppercase leading-[64px] tracking-[-0.01em] text-white">
               {headline[0]}
               <br />
               {headline[1]}
             </h1>
-            <p className="mt-16 text-lg leading-7 text-lambo-secondary">
+            <p className="mt-16 text-lg leading-7 text-[#e5e5e5]">
               Không chỉ là một chiếc xe.
               <br />
               Đó là dấu ấn của chính bạn.
             </p>
           </div>
           <div>
-            <ul className="space-y-5 text-sm font-medium tracking-[0.01em] text-lambo-hover">
+            <ul className="space-y-5 text-sm font-medium tracking-[0.01em] text-[#a3a3a3]">
               {STEPS.map((s) => (
                 <li key={s}>{s}</li>
               ))}
@@ -54,10 +54,10 @@ export function AuthHeading({ overline, title, subtitle }: { overline: string; t
   return (
     <header>
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-lambo-primary">{overline}</p>
-      <h2 className="mt-4 font-['Barlow_Condensed',sans-serif] text-5xl font-bold uppercase leading-[52px] text-lambo-secondary">
+      <h2 className="mt-4 font-['Barlow_Condensed',sans-serif] text-5xl font-bold uppercase leading-[52px] text-white">
         {title}
       </h2>
-      <p className="mt-4 text-base leading-6 text-lambo-hover">{subtitle}</p>
+      <p className="mt-4 text-base leading-6 text-[#a3a3a3]">{subtitle}</p>
     </header>
   )
 }

@@ -118,6 +118,7 @@ public class AdminController {
     }
     // UC037: điều chuyển yêu cầu sang Dealer khác
     @PutMapping("/appointments/{id}/transfer")
+    @PreAuthorize("hasRole('ADMIN_QUAN_LY_SHOWROOM')")
     public AdminAppointmentDetailResponse dieuChuyenYeuCau(@PathVariable Integer id,
                                                            @Valid @RequestBody DieuChuyenRequest request,
                                                            @AuthenticationPrincipal Jwt jwt) {
