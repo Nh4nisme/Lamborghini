@@ -27,6 +27,7 @@ const coreContributors: TeamMember[] = [
     number: '03',
     name: 'Nguyễn Hoàng Sơn',
     initials: 'HS',
+    image: '/Images/about-us/nguyen-hoang-son.jpg',
     nickname: 'Hậu phương vững chắc',
     bio: 'Hoàn thiện các chi tiết phía sau để trải nghiệm website luôn mượt mà.',
     caption: 'Thành viên nòng cốt',
